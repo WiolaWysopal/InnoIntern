@@ -1,0 +1,27 @@
+{
+  "name": "@org/core_microservice-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "name": "core_microservice-e2e",
+    "implicitDependencies": [
+      "core_microservice"
+    ],
+    "targets": {
+      "e2e": {
+        "executor": "@nx/jest:jest",
+        "outputs": [
+          "{projectRoot}/test-output/jest/coverage"
+        ],
+        "options": {
+          "jestConfig": "apps/core_microservice-e2e/jest.config.cts",
+          "passWithNoTests": true
+        },
+        "dependsOn": [
+          "core_microservice:build",
+          "core_microservice:serve"
+        ]
+      }
+    }
+  }
+}
