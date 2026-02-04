@@ -8,6 +8,12 @@
     },
     {
       "path": "./apps/core_microservice"
+    },
+    {
+      "path": "./apps/auth_microservice-e2e"
+    },
+    {
+      "path": "./apps/auth_microservice"
     }
   ]
 }

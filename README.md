@@ -132,4 +132,6 @@ nx g @nx/nest:app --name=core_microservice --directory=apps/core_microservice
 npx nx serve core_microservice (`npm install` was also required after switching branches and loosing locally stored packages)
 ```
 
+Going this way, I've created `auth_microservice` (`linter: none`, `unit test runner: none`).
+
 5. TO-DO add eslint back
