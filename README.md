@@ -129,7 +129,7 @@ nx g @nx/nest:app --name=core_microservice --directory=apps/core_microservice
 
 4. I wanted to run the app, but I had issues with eslint. So I got rid of it from the project (delted eslint config projects and any mentions in other files) - I will try to add it later - and now I was able to start the app using command:
 ```bash
-npx nx serve core_microservice
+npx nx serve core_microservice (`npm install` was also required after switching branches and loosing locally stored packages)
 ```
 
 5. TO-DO add eslint back
