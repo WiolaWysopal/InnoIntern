@@ -132,6 +132,29 @@ nx g @nx/nest:app --name=core_microservice --directory=apps/core_microservice
 npx nx serve core_microservice (`npm install` was also required after switching branches and loosing locally stored packages)
 ```
 
-Going this way, I've created `auth_microservice` (`nx g @nx/nest:app --name=auth_microservice --directory=apps/auth_microservice`, `linter: none`, `unit test runner: none`) and `notifications_consumer_microservice` (`nx g @nx/nest:app --name=notifications_consumer_microservice --directory=apps/notifications_consumer_microservice`, `linter: none`, `unit test runner: none`).
+5. Going this way, I've created remaining microservices with following commands:
+- **auth_microservice**:
 
-5. TO-DO add eslint back
+  ```bash
+  nx g @nx/nest:app --name=auth_microservice --directory=apps/auth_microservice
+  ```
+  - **linter**: none,
+  - **unit test runner**: none
+
+- **notifications_consumer_microservice**:
+  ```bash
+  nx g @nx/nest:app --name=notifications_consumer_microservice --directory=apps/notifications_consumer_microservice
+  ```
+  - **linter**: none
+  - **unit test runner**: none
+
+- **client_app**
+  ``` bash
+  nx g @nx/next:app --name=client_app --directory=apps/client_app --standalone=true
+  ```
+  **Atention**:next uses different command to run the app than nest! It is importnat to remember that when trying to run the app. Therefore instead of `serve` use: `start` keyword, so the command will be as follows:
+  ```bash
+  npx nx start client_app
+  ``` 
+
+7. TO-DO add eslint back

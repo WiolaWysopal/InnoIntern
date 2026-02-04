@@ -20,6 +20,9 @@
     },
     {
       "path": "./apps/notifications_consumer_microservice"
+    },
+    {
+      "path": "./apps/client_app"
     }
   ]
 }
