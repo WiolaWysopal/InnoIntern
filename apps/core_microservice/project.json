@@ -1,0 +1,16 @@
+{
+  "name": "core_microservice",
+  "root": "apps/core_microservice",
+  "sourceRoot": "apps/core_microservice/src",
+  "projectType": "application",
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": [
+          "apps/core_microservice/**/*.ts"
+        ]
+      }
+    }
+  }
+}
