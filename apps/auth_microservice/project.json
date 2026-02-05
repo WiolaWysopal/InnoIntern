@@ -1,0 +1,16 @@
+{
+  "name": "auth_microservice",
+  "root": "apps/auth_microservice",
+  "sourceRoot": "apps/auth_microservice/src",
+  "projectType": "application",
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": [
+          "apps/auth_microservice/**/*.ts"
+        ]
+      }
+    }
+  }
+}
