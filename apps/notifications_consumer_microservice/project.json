@@ -1,0 +1,16 @@
+{
+  "name": "notifications_consumer_microservice",
+  "root": "apps/notifications_consumer_microservice",
+  "sourceRoot": "apps/notifications_consumer_microservice/src",
+  "projectType": "application",
+  "targets": {
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "options": {
+        "lintFilePatterns": [
+          "apps/notifications_consumer_microservice/**/*.ts"
+        ]
+      }
+    }
+  }
+}
