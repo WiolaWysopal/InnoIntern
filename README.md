@@ -157,4 +157,140 @@ npx nx serve core_microservice (`npm install` was also required after switching 
   npx nx start client_app
   ``` 
 
-7. TO-DO add eslint back
+7. Adding `ESLint`:
+
+  - Adding `ESLint` in `next` app:
+
+    1. Change `npm` version: `npm install -g npm@9`.
+    2. To ensure that changes have been made:
+    ```bash
+       Remove-Item -Recurse -Force node_modules
+       Remove-Item package-lock.json
+       npm install
+       npm install -D @nx/eslint
+       npx nx g @nx/eslint:init
+    ```
+    3. Installing `ESLint`:
+
+    ```bash
+    nx add @nx/eslint
+    ```
+    4. After installing `ESLint`, I've tried:
+    ```bash
+    nx lint client_app
+    ```
+    But I've received an error:
+    ```bash
+    Cannot find configuration for task client_app:lint 
+    ```
+    To fix that bug I had to add an `target` section in `apps/client_app/package.json` - *this project is __package_based__ which means that instead of __workspace.json__ or __project.json__  we have __package.json__*:
+ 
+    ```json
+    "nx": {
+    "name": "client_app",
+    "targets": {
+      "lint": {
+        "executor": "@nx/eslint:lint",
+        "outputs": ["{options.outputFile}"],
+        "options": {
+          "lintFilePatterns": [
+            "apps/client_app/**/*.{ts,tsx,js,jsx}"
+            ]
+          }
+        }
+      } 
+    }
+    ```
+    After that I had to create a `intern_project/.eslintrc.json` with basic ESLint configuration:
+    ```json
+    {
+      "root": true,
+      "ignorePatterns": ["node_modules", "dist", ".next"],
+      "parser": "@typescript-eslint/parser",
+      "plugins": ["@typescript-eslint"],
+      "extends": [
+      "eslint:recommended",
+      "plugin:@typescript-eslint/recommended"
+      ],
+      "env": {
+      "node": true,
+      "es6": true
+      },
+      "rules": {
+        "@typescript-eslint/no-require-imports": "off",
+        "@typescript-eslint/no-unused-vars": [
+          "warn",
+          { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }
+        ]
+      }
+    }
+
+    ```
+    After running command:
+    ```bash
+    nx lint client_app
+    ```
+
+    I received no bugs and one warning:
+    ```bash
+    1:27  warning  'request' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars
+    ```
+    I have left it on purpose as a case study.
+  
+  - Adding `ESLint` in `nest` microservices:
+    
+    NestJS microservices in this workspace are **package-based projects**, so ESLint must be configured explicitly per project.
+
+    1. Add **.eslintrc.json**:
+
+    ```json
+    {
+      "root": true,
+      "extends": ["../../.eslintrc.json"]
+    }
+    ```
+    2. Add `lint` target to a NestJS microservice:
+
+    This step was related to create `project.json` file for each microservice. Example:
+
+    - **core_microservice/project.json**
+
+    ```json
+    {
+      "name": "core_microservice",
+      "root": "apps/core_microservice",
+      "sourceRoot": "apps/core_microservice/src",
+      "projectType": "application",
+      "targets": {
+        "lint": {
+          "executor": "@nx/eslint:lint",
+          "options": {
+            "lintFilePatterns": [
+              "apps/core_microservice/**/*.ts"
+            ]
+          }
+        }
+      }
+    }
+    ```
+
+    3. Running ESLint:
+
+    ```bash
+    nx reset
+    nx lint auth_microservice
+    ```
+    
+    Results:
+    ```json
+    nx lint auth_microservice
+
+    > nx run auth_microservice:lint
+
+    Linting "auth_microservice"...
+    ✔ All files pass linting
+
+    ———————————————————————————————————————————————————————
+
+    NX   Successfully ran target lint for project auth_microservice (2s)
+    ```
