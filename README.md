@@ -363,3 +363,8 @@ npx nx serve core_microservice (`npm install` was also required after switching 
  - `3002` - microservice name: `core_microservice`; run command: `docker compose up core`
  - `3003` - microservice name: `notifications_consumer_microservice`; run command: `docker compose up notifications`
  - **TO-DO:** `3000` - microservice name: `client_app`; run command: `docker compose client`
+
+3. Add `.gitignore`, `.env` and `.env.example`files:
+   1. Create `.env` and `.env.example` files
+   2. Modify `.gitignore` file by adding `.env` and `.env.example` files
+
