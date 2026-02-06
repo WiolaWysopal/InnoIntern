@@ -368,3 +368,7 @@ npx nx serve core_microservice (`npm install` was also required after switching 
    1. Create `.env` and `.env.example` files
    2. Modify `.gitignore` file by adding `.env` and `.env.example` files
 
+4. Add GitHub Actions workflow:
+   1. Create `yml` file in `.github/workflows` (sample file: `setup.yml`).
+   2. Do one of action mentioned in `on` section of workflow.
+   3. Check `Action` bookmark to see if it works.
