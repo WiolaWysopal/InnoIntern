@@ -21,7 +21,7 @@ jobs:
         run: npm install
 
       - name: Run Nx lint
-        run: npx nx affected:lint --all
+        run: npx nx lint --all
 
       - name: Run Nx tests
         run: npx nx test --all
