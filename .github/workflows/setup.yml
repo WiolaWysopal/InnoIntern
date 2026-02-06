@@ -2,8 +2,6 @@ name: CI
 
 on:
   push:
-    branches:
-      - '*'   # teraz każdy branch wyzwoli workflow
   pull_request:
 
 jobs:
