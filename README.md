@@ -294,3 +294,72 @@ npx nx serve core_microservice (`npm install` was also required after switching 
 
     NX   Successfully ran target lint for project auth_microservice (2s)
     ```
+## PR#1: Project Setup and Infrastructure
+
+ 1. Create **Dockerfile** for nest microservices:
+  
+  ```yaml
+  # EXAMPLE - auth_microservice/Dockerfile
+  FROM node:20-alpine
+  WORKDIR /app
+
+  # Copy necessary root files for NX monorepo
+  COPY package*.json ./
+  COPY nx.json ./
+  COPY tsconfig.base.json ./
+  COPY apps/auth_microservice ./apps/auth_microservice
+
+  # Install dependencies
+  RUN npm install
+
+  # Run the microservice directly via NX
+  CMD ["npx", "nx", "serve", "auth_microservice", "--host", "0.0.0.0"]
+
+  ```
+  **Explanation**:
+
+  - `Base image`: `node:20-alpine` is lightweight and contains Node.js 20. Good for production or dev.
+
+  - `WORKDIR: /app` – this is where your code lives inside the container.
+
+  - Copy files:
+
+    - `package*.json` → root dependencies (NX + NestJS).
+
+    - `nx.json` + `tsconfig.base.json` → NX monorepo configuration.
+
+    - `apps/auth_microservice` → the microservice’s source code.
+
+  - Install dependencies: `npm install` installs everything needed for NX + NestJS.
+
+  - Start command: `nx serve auth_microservice` runs the microservice directly.
+
+  - `--host 0.0.0.0` ensures the service is reachable from outside the container.
+
+2. Create **docker-compose.yml** file that containts configurations for all microservices on Docker:
+
+ ```yml
+ auth:
+  build:
+    context: .
+    dockerfile: apps/auth_microservice/Dockerfile
+  ports:
+    - "3002:3000"
+  environment:
+    - PUBLIC_PORT=3002
+ ```
+ **Explanation**:
+
+ - Service name: `auth` – corresponds to the auth microservice.
+
+ - `Build`: points to the Dockerfile of the microservice.
+
+ - `Ports`: maps internal port `3000` (default NestJS port) to host port `3002`.
+
+ - `Environment`: optional `env` variables like `PUBLIC_PORT`. Could be used inside the app for configuration.
+
+ 2. Docker ports:
+ - `3001` - microservice name: `auth_microservice`; run command: `docker compose up auth`
+ - `3002` - microservice name: `core_microservice`; run command: `docker compose up core`
+ - `3003` - microservice name: `notifications_consumer_microservice`; run command: `docker compose up notifications`
+ - **TO-DO:** `3000` - microservice name: `client_app`; run command: `docker compose client`
