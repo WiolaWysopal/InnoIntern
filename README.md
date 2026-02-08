@@ -156,6 +156,12 @@ npx nx serve core_microservice (`npm install` was also required after switching 
   ```bash
   npx nx start client_app
   ``` 
+  In case the command above doesn't work because of prerendering stuff, try:
+  ```bash
+  <!-- BEING IN PROJECT ROOT DIRECTORY -->
+  [...]\intern_project > cd apps/client_app
+  [...]\intern_project\apps\client_app > npx next dev -p 3000
+  ```
 
 7. Adding `ESLint`:
 
@@ -338,8 +344,8 @@ npx nx serve core_microservice (`npm install` was also required after switching 
 
 2. Create **docker-compose.yml** file that containts configurations for all microservices on Docker:
 
- ```yml
- auth:
+```yml
+auth:
   build:
     context: .
     dockerfile: apps/auth_microservice/Dockerfile
@@ -347,7 +353,7 @@ npx nx serve core_microservice (`npm install` was also required after switching 
     - "3002:3000"
   environment:
     - PUBLIC_PORT=3002
- ```
+```
  **Explanation**:
 
  - Service name: `auth` – corresponds to the auth microservice.
@@ -362,7 +368,32 @@ npx nx serve core_microservice (`npm install` was also required after switching 
  - `3001` - microservice name: `auth_microservice`; run command: `docker compose up auth`
  - `3002` - microservice name: `core_microservice`; run command: `docker compose up core`
  - `3003` - microservice name: `notifications_consumer_microservice`; run command: `docker compose up notifications`
- - **TO-DO:** `3000` - microservice name: `client_app`; run command: `docker compose client`
+ - `3004` - microservice name: `client_app`; run command: `docker compose client`
+
+    **DOCKER RUNNING**
+
+    ```bash
+    <!-- BEING IN PROJECT ROOT DIRECTORY -->
+   [...]\intern_project > docker compose up
+   ```
+   This command runs every container specified in **docker-compose.yml** file. 
+   
+   If you want to build container, use the following command:
+   ```bash
+   docker build -t <container's name> -f <path to app's Dockerfile> <context>
+   ```
+   for example:
+   ```bash
+   docker build -t client_app -f apps/client_app/Dockerfile .
+   ```
+  
+   **DOCKER URLs**
+   ```yml
+   http://localhost:3001/api -> core_microservice
+   http://localhost:3002/api -> auth_microservice
+   http://localhost:3003/api -> notifications_consumer_microservice
+   http://localhost:3004 -> client_app
+   ```
 
 3. Add `.gitignore`, `.env` and `.env.example`files:
    1. Create `.env` and `.env.example` files
