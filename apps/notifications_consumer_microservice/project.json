@@ -7,9 +7,7 @@
     "lint": {
       "executor": "@nx/eslint:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/notifications_consumer_microservice/**/*.ts"
-        ]
+        "lintFilePatterns": ["apps/notifications_consumer_microservice/**/*.ts"]
       }
     }
   }

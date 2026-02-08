@@ -17,7 +17,9 @@ async function bootstrap() {
   // Sprawdzamy, czy jest PUBLIC_PORT (Docker)
   const publicPort = process.env.PUBLIC_PORT || port;
 
-  Logger.log(`🚀 AUTH_MICROSERVICE: Application is running on: http://localhost:${publicPort}/${globalPrefix}`);
+  Logger.log(
+    `🚀 AUTH_MICROSERVICE: Application is running on: http://localhost:${publicPort}/${globalPrefix}`
+  );
 }
 
 bootstrap();
