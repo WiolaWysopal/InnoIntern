@@ -31,4 +31,4 @@ services:
       context: .
       dockerfile: apps/client_app/Dockerfile
     ports:
-      - "3000:3000"
+      - "3004:3000"
