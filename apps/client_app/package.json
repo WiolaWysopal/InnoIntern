@@ -1,0 +1,26 @@
+{
+  "name": "@org/client_app",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "name": "client_app",
+    "targets": {
+      "lint": {
+        "executor": "@nx/eslint:lint",
+        "outputs": [
+          "{options.outputFile}"
+        ],
+        "options": {
+          "lintFilePatterns": [
+            "apps/client_app/**/*.{ts,tsx,js,jsx}"
+          ]
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "next": "~16.0.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
