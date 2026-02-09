@@ -431,3 +431,78 @@ auth:
    1. Create `yml` file in `.github/workflows` (sample file: `setup.yml`).
    2. Do one of action mentioned in `on` section of workflow.
    3. Check `Action` bookmark to see if it works.
+
+## PR#2.1: Core Microservice Foundation part 1
+
+**Why Prisma?**
+
+Prisma was chosen as the ORM for the project to provide a type-safe database client, facilitate code-first migrations, and ensure consistent schema management across microservices in the NX monorepo.
+
+**Installation**
+
+1. Install Prisma and the client with pinned versions due to Node.js compatibility across the NX monorepo:
+```bash
+npm install prisma@5.10.2 @prisma/client@5.10.2
+```
+
+2. Check the installed version:
+```bash
+npx prisma -v
+```
+
+3. Initialize Prisma:
+```bash
+npx prisma init
+```
+
+**Prisma Locations**
+
+Prisma was initialized in two locations:
+
+- Root directory (`intern_project`) – to allow for potential global configuration across microservices.
+
+- `core_microservice` – because this microservice is the owner of all core entities and relations in the database and is responsible for Prisma migrations and schema management.
+
+**PostgreSQL Database**
+
+After initialization, a PostgreSQL database was set up in DBeaver:
+
+```bash
+Database type: PostgreSQL
+Host: localhost
+Port: 5432
+Database: postgres
+Authentication: Username/password
+Username: postgres
+Password: ********
+```
+
+**Prisma Schema**
+
+The `schema.prisma` file in `core_microservice` defines the following entities and relationships:
+
+- Core entities:
+  - `User`, `Account`, `Profile`, `Post`, `Comment`, `Asset`, `Chat`, `Message`, `Notification`
+
+- `Many-to-many` relationships:
+  - `PostAsset`, `ProfileFollow`, `ChatParticipant`, `MessageAsset`, `PostLike`, `CommentLike`, `ProfileToProfileConfiguration`
+
+**Migrations**
+
+Migrations ensure the database schema is always in sync with the Prisma schema. Create and apply migrations using:
+
+```bash
+npx prisma migrate dev --name <migration_name>
+```
+
+After running migrations, all tables are visible in **DBeaver**, and the database is ready for use by the `core_microservice`.
+
+**Generating Prisma Client**
+
+Generate the Prisma Client in each microservice to enable database queries from NestJS services:
+
+```bash
+npx prisma generate
+```
+
+The generated client provides type-safe queries and auto-completion for all entities defined in the schema.

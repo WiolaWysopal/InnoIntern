@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------
+// Core entities
+// ------------------------
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  password  String
+  accounts  Account[]
+  profile   Profile?
+  posts     Post[]
+  comments  Comment[]
+  messages  Message[]
+  notifications Notification[]
+  likesPosts    PostLike[]
+  likesComments CommentLike[]
+  profileConfigs ProfileToProfileConfiguration[] @relation("ProfileToProfileConfig_Profile")
+  targetConfigs  ProfileToProfileConfiguration[] @relation("ProfileToProfileConfig_TargetProfile")
+  chatParticipants ChatParticipant[] @relation("UserChatParticipant")
+}
+
+model Account {
+  id       Int    @id @default(autoincrement())
+  provider String
+  userId   Int
+  user     User   @relation(fields: [userId], references: [id])
+}
+
+model Profile {
+  id        Int      @id @default(autoincrement())
+  name      String
+  userId    Int      @unique
+  user      User     @relation(fields: [userId], references: [id])
+  posts     Post[]
+
+  followers ProfileFollow[] @relation("ProfileFollowers")   // Users following this profile
+  following ProfileFollow[] @relation("ProfileFollowing")   // Profiles this profile follows
+}
+
+model Post {
+  id        Int       @id @default(autoincrement())
+  title     String
+  content   String?
+  authorId  Int
+  author    User      @relation(fields: [authorId], references: [id])
+  profileId Int?
+  profile   Profile?  @relation(fields: [profileId], references: [id])
+  comments  Comment[]
+  assets    PostAsset[]
+  likes     PostLike[]
+}
+
+model Comment {
+  id       Int       @id @default(autoincrement())
+  text     String
+  postId   Int
+  post     Post      @relation(fields: [postId], references: [id])
+  authorId Int
+  author   User      @relation(fields: [authorId], references: [id])
+  likes    CommentLike[]
+}
+
+model Asset {
+  id       Int       @id @default(autoincrement())
+  url      String
+  posts    PostAsset[]
+  messages MessageAsset[]
+}
+
+model Chat {
+  id           Int           @id @default(autoincrement())
+  participants ChatParticipant[]
+  messages     Message[]
+}
+
+model Message {
+  id       Int           @id @default(autoincrement())
+  text     String
+  senderId Int
+  sender   User          @relation(fields: [senderId], references: [id])
+  chatId   Int
+  chat     Chat          @relation(fields: [chatId], references: [id])
+  assets   MessageAsset[]
+}
+
+model Notification {
+  id       Int    @id @default(autoincrement())
+  message  String
+  userId   Int
+  user     User   @relation(fields: [userId], references: [id])
+}
+
+// ------------------------
+// Many-to-many relation tables
+// ------------------------
+
+model PostAsset {
+  postId  Int
+  assetId Int
+  post    Post   @relation(fields: [postId], references: [id])
+  asset   Asset  @relation(fields: [assetId], references: [id])
+  @@id([postId, assetId])
+}
+
+model ProfileFollow {
+  followerId  Int
+  followingId Int
+
+  follower   Profile @relation("ProfileFollowing", fields: [followerId], references: [id])
+  following  Profile @relation("ProfileFollowers", fields: [followingId], references: [id])
+
+  @@id([followerId, followingId])
+}
+
+model ChatParticipant {
+  chatId Int
+  userId Int
+  chat   Chat @relation(fields: [chatId], references: [id])
+  user   User @relation("UserChatParticipant", fields: [userId], references: [id])
+  @@id([chatId, userId])
+}
+
+model MessageAsset {
+  messageId Int
+  assetId   Int
+  message   Message @relation(fields: [messageId], references: [id])
+  asset     Asset   @relation(fields: [assetId], references: [id])
+  @@id([messageId, assetId])
+}
+
+model PostLike {
+  postId Int
+  userId Int
+  post   Post @relation(fields: [postId], references: [id])
+  user   User @relation(fields: [userId], references: [id])
+  @@id([postId, userId])
+}
+
+model CommentLike {
+  commentId Int
+  userId    Int
+  comment   Comment @relation(fields: [commentId], references: [id])
+  user      User    @relation(fields: [userId], references: [id])
+  @@id([commentId, userId])
+}
+
+model ProfileToProfileConfiguration {
+  profileId       Int
+  targetProfileId Int
+  config          String
+
+  profile       User @relation("ProfileToProfileConfig_Profile", fields: [profileId], references: [id])
+  targetProfile User @relation("ProfileToProfileConfig_TargetProfile", fields: [targetProfileId], references: [id])
+
+  @@id([profileId, targetProfileId])
+}
