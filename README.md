@@ -441,16 +441,19 @@ Prisma was chosen as the ORM for the project to provide a type-safe database cli
 **Installation**
 
 1. Install Prisma and the client with pinned versions due to Node.js compatibility across the NX monorepo:
+
 ```bash
 npm install prisma@5.10.2 @prisma/client@5.10.2
 ```
 
 2. Check the installed version:
+
 ```bash
 npx prisma -v
 ```
 
 3. Initialize Prisma:
+
 ```bash
 npx prisma init
 ```
@@ -482,6 +485,7 @@ Password: ********
 The `schema.prisma` file in `core_microservice` defines the following entities and relationships:
 
 - Core entities:
+
   - `User`, `Account`, `Profile`, `Post`, `Comment`, `Asset`, `Chat`, `Message`, `Notification`
 
 - `Many-to-many` relationships:
