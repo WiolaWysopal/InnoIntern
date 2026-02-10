@@ -12,7 +12,7 @@ async function bootstrap() {
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
   const port = process.env.PORT || 3000;
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
 
   // Sprawdzamy, czy jest PUBLIC_PORT (Docker)
   const publicPort = process.env.PUBLIC_PORT || port;
