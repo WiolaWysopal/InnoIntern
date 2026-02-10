@@ -510,3 +510,53 @@ npx prisma generate
 ```
 
 The generated client provides type-safe queries and auto-completion for all entities defined in the schema.
+
+## PR#2.2: Core Microservice Foundation part 2
+
+**NestJS Modules, Services, and Controllers**
+
+- Modules (`*.module.ts`)
+
+  Modules are responsible for organizing related parts of the application into cohesive blocks. Each module groups its controllers and services, defining which providers are available and which components can be imported by other modules.
+
+- Services (`*.service.ts`)
+
+  Services contain the business logic and handle data access. They interact with the database (through Prisma, for example) and provide reusable methods for controllers.
+
+- Controllers (`*.controller.ts`)
+
+  Controllers handle incoming HTTP requests, map them to service methods, and return responses. They are the interface between the outside world (e.g., API consumers) and the service layer.
+
+**How Modules, Services, and Controllers Work Together**
+
+A typical flow:
+
+```bash
+HTTP request → Controller → Service → Prisma/Database → Service → Controller → HTTP response
+```
+
+1. The controller receives the request.
+2. It calls the appropriate service method.
+3. The service interacts with the database via Prisma.
+4. The result is returned back through the service to the controller, which sends it to the client.
+
+**Why Dedicated Folders for Each Feature**
+
+I created separate folders for each feature (e.g., `auth.module.ts`, `auth.service.ts`, `auth.controller.ts`) because:
+
+- It keeps related logic together and improves code readability.
+- It avoids clutter in the root apps/ folders.
+- It allows independent testing and scaling of each module.
+- Each module can be imported where needed without circular dependencies or confusion.
+
+**Prisma Migration & Docker**
+
+To deploy the database schema and start the service in Docker, we use the command in `core_microservice/Dockerfile`:
+
+```bash
+sh -c "npx prisma migrate deploy --schema=./apps/core_microservice/prisma/schema.prisma && npx nx serve core_microservice --host 0.0.0.0"
+```
+
+- This ensures migrations run before the application starts, so the database is always up-to-date.
+- Eliminates errors like P2001 or missing tables during container startup.
+- Simplifies Docker setup: one command handles both database migration and service launch.
