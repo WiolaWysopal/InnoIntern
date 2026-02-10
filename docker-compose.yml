@@ -5,8 +5,13 @@ services:
       dockerfile: apps/core_microservice/Dockerfile
     ports:
       - '3001:3000'
+    env_file:
+      - .env.docker
+    depends_on:
+      - db
     environment:
       - PUBLIC_PORT=3001
+    command: sh -c "npx prisma migrate deploy --schema=./apps/core_microservice/prisma/schema.prisma && npx nx serve core_microservice --host 0.0.0.0"
 
   auth:
     build:
@@ -33,3 +38,19 @@ services:
       dockerfile: apps/client_app/Dockerfile
     ports:
       - '3004:3000'
+
+  db:
+    image: postgres:15
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - '5432:5432'
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:
