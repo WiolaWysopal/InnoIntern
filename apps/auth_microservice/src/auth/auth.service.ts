@@ -1,15 +1,14 @@
-// auth.service.ts
 import { Injectable } from '@nestjs/common';
+import { LoginDto } from './dto/login.dto';
+import { RegisterDto } from './dto/register.dto';
 
 @Injectable()
 export class AuthService {
-  login(body: any) {
-    // tymczasowo zwracamy body, później wstawisz logikę logowania
+  login(body: LoginDto) {
     return { message: 'login not implemented yet', data: body };
   }
 
-  register(body: any) {
-    // tymczasowo zwracamy body, później wstawisz logikę rejestracji
+  register(body: RegisterDto) {
     return { message: 'register not implemented yet', data: body };
   }
 }
