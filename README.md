@@ -460,11 +460,7 @@ npx prisma init
 
 **Prisma Locations**
 
-Prisma was initialized in two locations:
-
-- Root directory (`intern_project`) – to allow for potential global configuration across microservices.
-
-- `core_microservice` – because this microservice is the owner of all core entities and relations in the database and is responsible for Prisma migrations and schema management.
+Prisma was initialized in root directory because I want it to be global available in project.
 
 **PostgreSQL Database**
 
@@ -482,7 +478,7 @@ Password: ********
 
 **Prisma Schema**
 
-The `schema.prisma` file in `core_microservice` defines the following entities and relationships:
+The `schema.prisma` file in `packages/db/prisma` defines the following entities and relationships:
 
 - Core entities:
 
@@ -499,7 +495,7 @@ Migrations ensure the database schema is always in sync with the Prisma schema. 
 npx prisma migrate dev --name <migration_name>
 ```
 
-After running migrations, all tables are visible in **DBeaver**, and the database is ready for use by the `core_microservice`.
+After running migrations, all tables are visible in **DBeaver**, and the database is ready for use by the microservices.
 
 **Generating Prisma Client**
 
@@ -551,12 +547,12 @@ I created separate folders for each feature (e.g., `auth.module.ts`, `auth.servi
 
 **Prisma Migration & Docker**
 
-To deploy the database schema and start the service in Docker, we use the command in `core_microservice/Dockerfile`:
+To deploy the database schema and start the service in Docker, we use the command in `docker-compose.yml`:
 
 ```bash
-sh -c "npx prisma migrate deploy --schema=./apps/core_microservice/prisma/schema.prisma && npx nx serve core_microservice --host 0.0.0.0"
+command: sh -c "npx prisma migrate deploy --schema=./packages/db/prisma/schema.prisma && npx nx serve core_microservice --host 0.0.0.0"
 ```
 
 - This ensures migrations run before the application starts, so the database is always up-to-date.
-- Eliminates errors like P2001 or missing tables during container startup.
+- Eliminates errors like `P2001` or missing tables during container startup.
 - Simplifies Docker setup: one command handles both database migration and service launch.
