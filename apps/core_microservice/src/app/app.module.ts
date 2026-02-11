@@ -12,10 +12,12 @@ import { PostsController } from '../posts/posts.controller';
 import { PostsService } from '../posts/posts.service';
 import { CommentsController } from '../comments/comments.controller';
 import { CommentsService } from '../comments/comments.service';
+import { ChatsController } from '../chats/chats.controller';
+import { ChatsService } from '../chats/chats.service';
 
 @Module({
   imports: [DbModule],
-  controllers: [AppController, HealthController, AuthController, UsersController, PostsController, CommentsController],
-  providers: [AppService, HealthService, AuthService, UsersService, PostsService, CommentsService],
+  controllers: [AppController, HealthController, AuthController, UsersController, PostsController, CommentsController, ChatsController],
+  providers: [AppService, HealthService, AuthService, UsersService, PostsService, CommentsService, ChatsService],
 })
 export class AppModule {}
