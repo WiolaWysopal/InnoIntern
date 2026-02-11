@@ -556,3 +556,29 @@ command: sh -c "npx prisma migrate deploy --schema=./packages/db/prisma/schema.p
 - This ensures migrations run before the application starts, so the database is always up-to-date.
 - Eliminates errors like `P2001` or missing tables during container startup.
 - Simplifies Docker setup: one command handles both database migration and service launch.
+
+**Health Endpoints**
+
+While basic modules were establishing, I created basic `/endpoints` to test them:
+
+```bash
+HEALTH endpoints:
+DOCKER
+http://localhost:3001/auth/health
+http://localhost:3001/users/health
+http://localhost:3001/posts/health
+http://localhost:3001/comments/health
+http://localhost:3001/chats/health
+http://localhost:3001/notifications/health
+
+LOCALHOST
+http://localhost:3000/auth/health
+http://localhost:3000/users/health
+http://localhost:3000/posts/health
+http://localhost:3000/comments/health
+http://localhost:3000/comments/health
+http://localhost:3000/chats/health
+http://localhost:3000/notifications/health
+```
+
+`/Endpoints` above were tested in Postman.
