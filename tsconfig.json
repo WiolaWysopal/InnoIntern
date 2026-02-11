@@ -23,6 +23,9 @@
     },
     {
       "path": "./apps/client_app"
+    },
+    {
+      "path": "./packages/db"
     }
   ]
 }
