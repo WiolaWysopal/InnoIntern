@@ -14,10 +14,12 @@ import { CommentsController } from '../comments/comments.controller';
 import { CommentsService } from '../comments/comments.service';
 import { ChatsController } from '../chats/chats.controller';
 import { ChatsService } from '../chats/chats.service';
+import { NotificationsController } from '../notifications/notifications.controller';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Module({
   imports: [DbModule],
-  controllers: [AppController, HealthController, AuthController, UsersController, PostsController, CommentsController, ChatsController],
-  providers: [AppService, HealthService, AuthService, UsersService, PostsService, CommentsService, ChatsService],
+  controllers: [AppController, HealthController, AuthController, UsersController, PostsController, CommentsController, ChatsController, NotificationsController],
+  providers: [AppService, HealthService, AuthService, UsersService, PostsService, CommentsService, ChatsService, NotificationsService],
 })
 export class AppModule {}
