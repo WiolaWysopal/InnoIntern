@@ -8,10 +8,12 @@ import { AuthController } from '../auth/auth.controller';
 import { AuthService } from '../auth/auth.service';
 import { UsersController } from '../users/users.controller';
 import { UsersService } from '../users/users.service';
+import { PostsController } from '../posts/posts.controller';
+import { PostsService } from '../posts/posts.service';
 
 @Module({
   imports: [DbModule],
-  controllers: [AppController, HealthController, AuthController, UsersController],
-  providers: [AppService, HealthService, AuthService, UsersService],
+  controllers: [AppController, HealthController, AuthController, UsersController, PostsController],
+  providers: [AppService, HealthService, AuthService, UsersService, PostsService],
 })
 export class AppModule {}
