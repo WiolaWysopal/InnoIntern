@@ -590,21 +590,25 @@ http://localhost:3000/notifications/health
 ### Implementation basic CRUD operation
 
 **Model Users**
+
 - added Swagger:
+
   - NX - localhost:3000/swagger
   - DOCKER - http://localhost:3001/swagger - core_microservice
 
 - In Swagger testen the following endpoints:
   ```bash
   GET/users/health   - service health check
-  POST/users         - creating new user 
+  POST/users         - creating new user
   GET/users          - get all users
   GET/users/{id}     - get one user by id
   PATCH/users/{id}   - update user by id
   DELETE/users/{id}  - delete user by id
   ```
 - To test the `users` endpoints you can use the followind inputs:
+
   - test `POST/users`
+
   ```bash
   POST /users        - create new user
   {
@@ -615,14 +619,17 @@ http://localhost:3000/notifications/health
     "birthday": "2000-01-01"
   }
   ```
+
   - to test `GET/user` endpoint you have to click _Execute_ button - Swagger returns all lists of users or an empty array.
 
   - To test `GET/user/{id}` you need to copy the id field e.g. from the `GET/user` endpoint and click _Excecute_.
 
   - To test `PATCH/user/{id}` you need to copy the user id field, e.g. from the `GET/user` (endpoint), and enter the modifying data in the Edit Value field and click _Excecute_, e.g.:
+
   ```bash
   {
     "role": "Admin"
   }
   ```
+
   - To test `DELETE/user/{id}` you need to copy the id field e.g. from the `GET/user ()` endpoint and click _Excecute_.
