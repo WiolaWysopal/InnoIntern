@@ -7,7 +7,7 @@ export class HealthService {
 
   async db() {
     return {
-      users: await this.prisma.user.count()
+      users: await this.prisma.user.count(),
     };
   }
 }

@@ -16,10 +16,29 @@ import { ChatsController } from '../chats/chats.controller';
 import { ChatsService } from '../chats/chats.service';
 import { NotificationsController } from '../notifications/notifications.controller';
 import { NotificationsService } from '../notifications/notifications.service';
+import { PrismaModule } from '../prisma/prisma.module';
 
 @Module({
-  imports: [DbModule],
-  controllers: [AppController, HealthController, AuthController, UsersController, PostsController, CommentsController, ChatsController, NotificationsController],
-  providers: [AppService, HealthService, AuthService, UsersService, PostsService, CommentsService, ChatsService, NotificationsService],
+  imports: [DbModule, PrismaModule],
+  controllers: [
+    AppController,
+    HealthController,
+    AuthController,
+    UsersController,
+    PostsController,
+    CommentsController,
+    ChatsController,
+    NotificationsController,
+  ],
+  providers: [
+    AppService,
+    HealthService,
+    AuthService,
+    UsersService,
+    PostsService,
+    CommentsService,
+    ChatsService,
+    NotificationsService,
+  ],
 })
 export class AppModule {}
