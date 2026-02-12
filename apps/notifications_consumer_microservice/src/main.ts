@@ -9,8 +9,8 @@ import { AppModule } from './app/app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  const globalPrefix = 'api';
-  app.setGlobalPrefix(globalPrefix);
+  // const globalPrefix = 'api';
+  // app.setGlobalPrefix(globalPrefix);
   const port = process.env.PORT || 3000;
   await app.listen(port);
 
@@ -18,7 +18,7 @@ async function bootstrap() {
   const publicPort = process.env.PUBLIC_PORT || port;
 
   Logger.log(
-    `🚀 NOTIFICATIONS_CONSUMER_MICROSERVICE: Application is running on: http://localhost:${publicPort}/${globalPrefix}`
+    `🚀 NOTIFICATIONS_CONSUMER_MICROSERVICE: Application is running on: http://localhost:${publicPort}`
   );
 }
 

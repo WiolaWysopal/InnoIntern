@@ -416,9 +416,9 @@ auth:
   **DOCKER URLs**
 
   ```yml
-  http://localhost:3001/ -> core_microservice
-  http://localhost:3002/api -> auth_microservice
-  http://localhost:3003/api -> notifications_consumer_microservice
+  http://localhost:3001 -> core_microservice
+  http://localhost:3002 -> auth_microservice
+  http://localhost:3003 -> notifications_consumer_microservice
   http://localhost:3004 -> client_app
   ```
 
@@ -562,6 +562,8 @@ command: sh -c "npx prisma migrate deploy --schema=./packages/db/prisma/schema.p
 While basic modules were establishing, I created basic `/endpoints` to test them:
 
 ```bash
+core_microservice/src/users
+
 HEALTH endpoints:
 DOCKER
 http://localhost:3001/auth/health
@@ -588,7 +590,9 @@ http://localhost:3000/notifications/health
 ### Implementation basic CRUD operation
 
 **Model Users**
-- added Swagger
+- added Swagger:
+  - NX - localhost:3000/swagger
+  - DOCKER - http://localhost:3001/swagger - core_microservice
 
 - In Swagger testen the following endpoints:
   ```bash
