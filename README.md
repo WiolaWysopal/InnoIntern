@@ -589,12 +589,12 @@ http://localhost:3000/notifications/health
 
 ### Implementation basic CRUD operation
 
-**Model Users**
+**Core Microservice**
 
 - added Swagger:
 
   - NX - localhost:3000/swagger
-  - DOCKER - http://localhost:3001/swagger - core_microservice
+  - DOCKER - http://localhost:3001/swagger - `core_microservice`
 
 - In Swagger testen the following endpoints:
   ```bash
@@ -633,3 +633,49 @@ http://localhost:3000/notifications/health
   ```
 
   - To test `DELETE/user/{id}` you need to copy the id field e.g. from the `GET/user ()` endpoint and click _Excecute_.
+
+
+**Auth Microservice**
+
+- Added swagger - available at `http://localhost:3002/swagger`
+
+- To test `auth microservice` you can use the following inputs:
+  ```bash
+  1. GET /internal/auth/health -> just press Execute
+
+  2. POST /internal/auth/register
+
+  {
+    "email": "test@example.com",
+    "password": "StrongPass123!",
+    "username": "testuser",
+    "birthday": "2000-01-15"
+  }
+
+  3. POST /internal/auth/login
+
+  {
+    "email": "test@example.com",
+    "password": "StrongPass123!"
+  }
+
+  4. POST /internal/auth/refresh
+
+  {
+    "refreshTokenId": "PASTE_REFRESH_TOKEN" - you can take it from /login or /register answer
+  }
+
+  5. POST /internal/auth/validate
+
+  {
+    "accessToken": "PASTE_ACCESS_TOKEN" - - you can take it from /login answer
+  }
+
+  6. POST /internal/auth/logout
+
+  {
+    "refreshTokenId": "PASTE_REFRESH_TOKEN_ID"
+  }
+  ```
+
+
