@@ -4,6 +4,7 @@ import { LoginDto } from './dto/login.dto';
 import { ValidateDto } from './dto/validate.dto';
 import { RefreshDto } from './dto/refresh.dto';
 import { LogoutDto } from './dto/logout.dto';
+import { RegisterDto } from './dto/register.dto';
 
 @Controller('internal/auth')
 export class AuthController {
@@ -38,5 +39,10 @@ export class AuthController {
   @Post('logout')
   logout(@Body() dto: LogoutDto) {
     return this.authService.logout(dto.refreshTokenId);
+  }
+  
+  @Post('register')
+  register(@Body() dto: RegisterDto) {
+    return this.authService.register(dto);
   }
 }
