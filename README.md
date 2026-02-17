@@ -633,7 +633,43 @@ http://localhost:3000/notifications/health
   ```
 
   - To test `DELETE/user/{id}` you need to copy the id field e.g. from the `GET/user ()` endpoint and click _Excecute_.
+  
+  **Comments Module**
 
+  `Comments` Module Endpoints test:
+  ```bash
+    1. GET /comments/health -> press Execute Button
+    
+    2. POST /comments
+    Required parameters: userId and profileId - you can get it from GET /users Endpoint.
+    Sample Body:
+    POST_UUID - you can get it from 
+    {
+      "postId": "POST_UUID", -> you can get it from POST /posts (Create post endpoint)
+     "content": "First Comment"
+    }
+
+    3. GET /comments
+    Required parameters:
+    postId - you can get it from POST /posts (Create post endpoint), parentCommentId (you can set 'null' value), x-profile-id - you can get it from GET /users Endpoint
+
+    4. GET /comments/{id}
+    Required parameter: id - youcan get it from GET /comments
+
+    5. PATCH /comments/{id}
+    Required parameters: 
+    userId and profileId - you can get it from GET /users Endpoint
+    id - id comment, you can retrieve it from GET /comments Endpoint
+    Request body:
+    {
+      "content": "Chagned Comment 123"
+    }
+
+    6. DELETE /comments/{id}
+    Required parameters: 
+    userId and profileId - you can get it from GET /users Endpoint
+    id - id comment, you can retrieve it from GET /comments Endpoint
+  ```
 
 **Auth Microservice**
 
