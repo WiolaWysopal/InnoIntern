@@ -670,6 +670,48 @@ http://localhost:3000/notifications/health
     userId and profileId - you can get it from GET /users Endpoint
     id - id comment, you can retrieve it from GET /comments Endpoint
   ```
+  
+  **Notifications Module**
+
+  ```bash
+    1. GET /notifications/health - just press Execute button
+
+    2. POST /notifications
+    Required parameters:
+    userId - you can retrieve it from GET /users
+    Request Body:
+    {
+      "type": "INFO",
+      "title": "Test",
+      "message": "Hello"
+    }
+
+    3. GET /notifications
+    Required parameters:
+    userId - you can retrieve it from GET /users
+
+    4. GET/notifications/{id}
+    required parameters:
+    userId - you can retrieve it from GET /users
+    id - notifications id; you can get it from GET  /notifications
+
+    5. PATCH /notifications/{id}
+    required parameters:
+    userId - you can retrieve it from GET /users
+    id - notifications id; you can get it from GET  /notifications
+
+    Request Body:
+    {
+       "isRead": true,
+       "title": "Patched notifications",
+       "message": "Patched Hello"
+    }
+
+    6. DELETE /notifications/{id}
+    required parameters:
+    userId - you can retrieve it from GET /users
+    id - notifications id; you can get it from GET  /notifications
+  ```
 
 **Auth Microservice**
 
