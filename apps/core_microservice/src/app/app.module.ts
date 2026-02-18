@@ -17,6 +17,8 @@ import { ChatsService } from '../chats/chats.service';
 import { NotificationsController } from '../notifications/notifications.controller';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaModule } from '../prisma/prisma.module';
+import { MessagesController } from '../messages/messages.controller';
+import { MessagesService } from '../messages/messages.service';
 
 @Module({
   imports: [DbModule, PrismaModule],
@@ -29,6 +31,7 @@ import { PrismaModule } from '../prisma/prisma.module';
     CommentsController,
     ChatsController,
     NotificationsController,
+    MessagesController
   ],
   providers: [
     AppService,
@@ -39,6 +42,7 @@ import { PrismaModule } from '../prisma/prisma.module';
     CommentsService,
     ChatsService,
     NotificationsService,
+    MessagesService
   ],
 })
 export class AppModule {}
