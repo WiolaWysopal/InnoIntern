@@ -712,6 +712,49 @@ http://localhost:3000/notifications/health
     userId - you can retrieve it from GET /users
     id - notifications id; you can get it from GET  /notifications
   ```
+  **Chats Module**
+
+  ```bash
+  1. GET /chats/health
+  Required parameters:
+  There are no parameters you have to pass; just press Execute button.
+
+  2. POST /chats
+  Required parameters:
+  userId and profileId - you can get it from GET /users Endpoint
+  Request Body:
+  {
+    "name": "Test chat",
+    "description": "Chat created from Swagger",
+    "type": "private",
+    "participantProfileIds": [
+      "profileId_OF_ANOTHER_USER"
+    ]
+  }
+
+  3. GET /chats
+  Required parameters:
+  userId - you can get it from GET /users Endpoint
+
+  4. GET /chats/{id}
+  Reqired parameters:
+  chatId, profileId - you can get it from GET /chats Endpoint
+
+  5. PATCH /chats/{id}
+  Required parameters:
+  chatId, profileId, userId - you can retrieve it from GET /chats/{id} Endpoint
+  WARNING: To modify chats, one of Users must have an 'Admin' role (ERROR: 403 - Admin role reqired)
+  Request Body (przykład):
+  {
+    "name": "Patched chat name",
+    "description": "Updated via Swagger",
+    "type": "group"
+  }
+
+  6. DELETE /chats/{id}
+  Reqired parameters:
+  chatId, profileId - you can get it from GET /chats Endpoint
+  ```
 
 **Auth Microservice**
 
