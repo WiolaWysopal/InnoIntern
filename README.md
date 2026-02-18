@@ -756,6 +756,47 @@ http://localhost:3000/notifications/health
   chatId, profileId - you can get it from GET /chats Endpoint
   ```
 
+  **Messages Module**
+
+  ```bash
+  1. GET /messages/health
+  Required parameters:
+  There are no parameters you have to pass; just press Execute button.
+
+  2. POST /messages
+  Required parameters:
+  userId and profileId - you can get it from GET /users Endpoint
+  chatId - you tak take it from GET /chats
+  Request Body:
+  {
+    "chatId": "CHAT_ID",
+    "content": "Hello from Swagger!",
+    "replyToMessageId": null
+  }
+
+  3. GET /messages
+  Required parameters:
+  chatId, profileId - you can get it from POST /messages Endpoint
+
+  4. GET /messages/{id}
+  Reqired parameters:
+  id, profileId - you can get it from GET /messages Endpoint
+
+  5. PATCH /messages/{id}
+  Required parameters:
+  id, profileId, userId - you can retrieve it from GET /messages and POST /messages Endpoints
+  WARNING: Only the author of the message can edit it (existing.profileId == x-profile-id); otherwise: 403 Access denied. Cannot edit deleted message (deleted=true) -> 400 Cannot edit deleted message.
+  Reques tBody:
+  {
+    "content": "Edited in Swagger"
+  }
+
+  6. DELETE /messages/{id}
+  Reqired parameters:
+  id, profileId, userId - you can retrieve it from GET /messages and POST /messages Endpoints
+
+  ```
+
 **Auth Microservice**
 
 - Added swagger - available at `http://localhost:3002/swagger`
