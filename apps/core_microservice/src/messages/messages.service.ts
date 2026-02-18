@@ -1,4 +1,9 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '@org/db';
 import { randomUUID } from 'crypto';
 import { CreateMessageDto } from './dto/create-message.dto';
@@ -26,7 +31,10 @@ export class MessagesService {
     const now = new Date();
 
     // chat musi istnieć + membership
-    const chat = await this.prisma.chat.findUnique({ where: { id: dto.chatId }, select: { id: true } });
+    const chat = await this.prisma.chat.findUnique({
+      where: { id: dto.chatId },
+      select: { id: true },
+    });
     if (!chat) throw new NotFoundException('Chat not found');
     await this.ensureMember(dto.chatId, ctx.profileId);
 
@@ -37,7 +45,10 @@ export class MessagesService {
         select: { id: true, chatId: true, deleted: true },
       });
       if (!replyTo) throw new NotFoundException('Reply-to message not found');
-      if (replyTo.chatId !== dto.chatId) throw new BadRequestException('Reply-to message must be in the same chat');
+      if (replyTo.chatId !== dto.chatId)
+        throw new BadRequestException(
+          'Reply-to message must be in the same chat'
+        );
     }
 
     const msg = await this.prisma.message.create({
@@ -69,7 +80,10 @@ export class MessagesService {
     return msg;
   }
 
-  async findAll(ctx: Pick<Ctx, 'profileId'>, query: { chatId: string; includeDeleted?: boolean }) {
+  async findAll(
+    ctx: Pick<Ctx, 'profileId'>,
+    query: { chatId: string; includeDeleted?: boolean }
+  ) {
     await this.ensureMember(query.chatId, ctx.profileId);
 
     return this.prisma.message.findMany({
@@ -103,8 +117,10 @@ export class MessagesService {
     if (!existing) throw new NotFoundException('Message not found');
     await this.ensureMember(existing.chatId, ctx.profileId);
 
-    if (existing.deleted) throw new BadRequestException('Cannot edit deleted message');
-    if (existing.profileId !== ctx.profileId) throw new ForbiddenException('Access denied');
+    if (existing.deleted)
+      throw new BadRequestException('Cannot edit deleted message');
+    if (existing.profileId !== ctx.profileId)
+      throw new ForbiddenException('Access denied');
 
     return this.prisma.message.update({
       where: { id },
@@ -126,7 +142,8 @@ export class MessagesService {
     if (!existing) throw new NotFoundException('Message not found');
     await this.ensureMember(existing.chatId, ctx.profileId);
 
-    if (existing.profileId !== ctx.profileId) throw new ForbiddenException('Access denied');
+    if (existing.profileId !== ctx.profileId)
+      throw new ForbiddenException('Access denied');
     if (existing.deleted) return { ok: true };
 
     // soft delete

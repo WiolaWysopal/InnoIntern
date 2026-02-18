@@ -6,18 +6,20 @@ import { DocumentBuilder } from '@nestjs/swagger';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import helmet from 'helmet';
 
+import type { Request, Response, NextFunction } from 'express';
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.use(helmet());
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  app.use((req: any, res: any, next: any) => {
-  const start = Date.now();
-  res.on('finish', () => {
-    const ms = Date.now() - start;
-    Logger.log(`${req.method} ${req.originalUrl} ${res.statusCode} +${ms}ms`);
-  });
-  next();
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const start = Date.now();
+    res.on('finish', () => {
+      const ms = Date.now() - start;
+      Logger.log(`${req.method} ${req.originalUrl} ${res.statusCode} +${ms}ms`);
+    });
+    next();
   });
 
   // Validation (PR 2.3)

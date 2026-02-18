@@ -28,14 +28,18 @@ export class MessagesController {
   private getCtx(headers: Record<string, string | undefined>) {
     const userId = headers['x-user-id'];
     const profileId = headers['x-profile-id'];
-    if (!userId || !profileId) throw new BadRequestException('Missing x-user-id or x-profile-id header');
+    if (!userId || !profileId)
+      throw new BadRequestException('Missing x-user-id or x-profile-id header');
     return { userId, profileId };
   }
 
   @ApiHeader({ name: 'x-user-id', required: true })
   @ApiHeader({ name: 'x-profile-id', required: true })
   @Post()
-  create(@Body() dto: CreateMessageDto, @Headers() headers: Record<string, string | undefined>) {
+  create(
+    @Body() dto: CreateMessageDto,
+    @Headers() headers: Record<string, string | undefined>
+  ) {
     return this.messagesService.create(dto, this.getCtx(headers));
   }
 
@@ -46,24 +50,29 @@ export class MessagesController {
   findAll(
     @Headers() headers: Record<string, string | undefined>,
     @Query('chatId') chatId?: string,
-    @Query('includeDeleted') includeDeleted?: string,
+    @Query('includeDeleted') includeDeleted?: string
   ) {
     const profileId = headers['x-profile-id'];
-    if (!profileId) throw new BadRequestException('Missing x-profile-id header');
+    if (!profileId)
+      throw new BadRequestException('Missing x-profile-id header');
     if (!chatId) throw new BadRequestException('Missing chatId query param');
 
     return this.messagesService.findAll(
       { profileId },
-      { chatId, includeDeleted: includeDeleted === 'true' },
+      { chatId, includeDeleted: includeDeleted === 'true' }
     );
   }
 
   @ApiHeader({ name: 'x-profile-id', required: true })
   @ApiParam({ name: 'id' })
   @Get(':id')
-  findOne(@Param('id') id: string, @Headers() headers: Record<string, string | undefined>) {
+  findOne(
+    @Param('id') id: string,
+    @Headers() headers: Record<string, string | undefined>
+  ) {
     const profileId = headers['x-profile-id'];
-    if (!profileId) throw new BadRequestException('Missing x-profile-id header');
+    if (!profileId)
+      throw new BadRequestException('Missing x-profile-id header');
     return this.messagesService.findOne(id, { profileId });
   }
 
@@ -74,7 +83,7 @@ export class MessagesController {
   update(
     @Param('id') id: string,
     @Body() dto: UpdateMessageDto,
-    @Headers() headers: Record<string, string | undefined>,
+    @Headers() headers: Record<string, string | undefined>
   ) {
     return this.messagesService.update(id, dto, this.getCtx(headers));
   }
@@ -83,7 +92,10 @@ export class MessagesController {
   @ApiHeader({ name: 'x-profile-id', required: true })
   @ApiParam({ name: 'id' })
   @Delete(':id')
-  remove(@Param('id') id: string, @Headers() headers: Record<string, string | undefined>) {
+  remove(
+    @Param('id') id: string,
+    @Headers() headers: Record<string, string | undefined>
+  ) {
     return this.messagesService.remove(id, this.getCtx(headers));
   }
 }

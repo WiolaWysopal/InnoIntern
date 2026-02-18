@@ -633,17 +633,18 @@ http://localhost:3000/notifications/health
   ```
 
   - To test `DELETE/user/{id}` you need to copy the id field e.g. from the `GET/user ()` endpoint and click _Excecute_.
-  
+
   **Comments Module**
 
   `Comments` Module Endpoints test:
+
   ```bash
     1. GET /comments/health -> press Execute Button
-    
+
     2. POST /comments
     Required parameters: userId and profileId - you can get it from GET /users Endpoint.
     Sample Body:
-    POST_UUID - you can get it from 
+    POST_UUID - you can get it from
     {
       "postId": "POST_UUID", -> you can get it from POST /posts (Create post endpoint)
      "content": "First Comment"
@@ -657,7 +658,7 @@ http://localhost:3000/notifications/health
     Required parameter: id - youcan get it from GET /comments
 
     5. PATCH /comments/{id}
-    Required parameters: 
+    Required parameters:
     userId and profileId - you can get it from GET /users Endpoint
     id - id comment, you can retrieve it from GET /comments Endpoint
     Request body:
@@ -666,11 +667,11 @@ http://localhost:3000/notifications/health
     }
 
     6. DELETE /comments/{id}
-    Required parameters: 
+    Required parameters:
     userId and profileId - you can get it from GET /users Endpoint
     id - id comment, you can retrieve it from GET /comments Endpoint
   ```
-  
+
   **Notifications Module**
 
   ```bash
@@ -712,6 +713,7 @@ http://localhost:3000/notifications/health
     userId - you can retrieve it from GET /users
     id - notifications id; you can get it from GET  /notifications
   ```
+
   **Chats Module**
 
   ```bash
@@ -802,6 +804,7 @@ http://localhost:3000/notifications/health
 - Added swagger - available at `http://localhost:3002/swagger`
 
 - To test `auth microservice` you can use the following inputs:
+
   ```bash
   1. GET /internal/auth/health -> just press Execute
 
@@ -839,5 +842,3 @@ http://localhost:3000/notifications/health
     "refreshTokenId": "PASTE_REFRESH_TOKEN_ID"
   }
   ```
-
-

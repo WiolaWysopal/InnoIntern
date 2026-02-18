@@ -31,7 +31,7 @@ import { MessagesService } from '../messages/messages.service';
     CommentsController,
     ChatsController,
     NotificationsController,
-    MessagesController
+    MessagesController,
   ],
   providers: [
     AppService,
@@ -42,7 +42,7 @@ import { MessagesService } from '../messages/messages.service';
     CommentsService,
     ChatsService,
     NotificationsService,
-    MessagesService
+    MessagesService,
   ],
 })
 export class AppModule {}

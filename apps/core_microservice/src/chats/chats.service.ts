@@ -1,4 +1,9 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '@org/db';
 import { randomUUID } from 'crypto';
 import { CreateChatDto } from './dto/create-chat.dto';
@@ -19,7 +24,8 @@ export class ChatsService {
       where: { profileId_chatId: { profileId, chatId } },
       select: { id: true, leftAt: true, role: true },
     });
-    if (!membership || membership.leftAt) throw new ForbiddenException('Not a chat participant');
+    if (!membership || membership.leftAt)
+      throw new ForbiddenException('Not a chat participant');
     return membership;
   }
 
@@ -99,14 +105,19 @@ export class ChatsService {
   async update(id: string, dto: UpdateChatDto, ctx: Ctx) {
     await this.ensureAdmin(id, ctx.profileId);
 
-    const exists = await this.prisma.chat.findUnique({ where: { id }, select: { id: true } });
+    const exists = await this.prisma.chat.findUnique({
+      where: { id },
+      select: { id: true },
+    });
     if (!exists) throw new NotFoundException('Chat not found');
 
     return this.prisma.chat.update({
       where: { id },
       data: {
         ...(dto.name !== undefined ? { name: dto.name } : {}),
-        ...(dto.description !== undefined ? { description: dto.description } : {}),
+        ...(dto.description !== undefined
+          ? { description: dto.description }
+          : {}),
         ...(dto.type !== undefined ? { type: dto.type } : {}),
         updatedAt: new Date(),
         updatedById: ctx.userId,
@@ -122,7 +133,10 @@ export class ChatsService {
     // Basic CRUD: admin może usunąć chat (kasuje też messages/participants przez cascade)
     await this.ensureAdmin(id, ctx.profileId);
 
-    const exists = await this.prisma.chat.findUnique({ where: { id }, select: { id: true } });
+    const exists = await this.prisma.chat.findUnique({
+      where: { id },
+      select: { id: true },
+    });
     if (!exists) throw new NotFoundException('Chat not found');
 
     return this.prisma.chat.delete({ where: { id } });
@@ -134,11 +148,16 @@ export class ChatsService {
       where: { profileId_chatId: { profileId: ctx.profileId, chatId } },
       select: { id: true, leftAt: true },
     });
-    if (!membership || membership.leftAt) throw new BadRequestException('Not an active participant');
+    if (!membership || membership.leftAt)
+      throw new BadRequestException('Not an active participant');
 
     return this.prisma.chatParticipant.update({
       where: { profileId_chatId: { profileId: ctx.profileId, chatId } },
-      data: { leftAt: new Date(), updatedAt: new Date(), updatedById: ctx.userId },
+      data: {
+        leftAt: new Date(),
+        updatedAt: new Date(),
+        updatedById: ctx.userId,
+      },
     });
   }
 }

@@ -1,4 +1,15 @@
-import { BadRequestException, Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiHeader, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { NotificationsService } from './notifications.service';
 import { CreateNotificationDto } from './dto/create-notification.dto';
@@ -25,7 +36,7 @@ export class NotificationsController {
   @Post()
   create(
     @Body() dto: CreateNotificationDto,
-    @Headers() headers: Record<string, string | undefined>,
+    @Headers() headers: Record<string, string | undefined>
   ) {
     return this.service.create(dto, this.getCtx(headers));
   }
@@ -36,7 +47,7 @@ export class NotificationsController {
   @Get()
   findAll(
     @Headers() headers: Record<string, string | undefined>,
-    @Query('isRead') isRead?: string,
+    @Query('isRead') isRead?: string
   ) {
     const parsed = isRead === undefined ? undefined : isRead === 'true';
     return this.service.findAll(this.getCtx(headers), { isRead: parsed });
@@ -48,7 +59,7 @@ export class NotificationsController {
   @Get(':id')
   findOne(
     @Param('id') id: string,
-    @Headers() headers: Record<string, string | undefined>,
+    @Headers() headers: Record<string, string | undefined>
   ) {
     return this.service.findOne(id, this.getCtx(headers));
   }
@@ -59,7 +70,7 @@ export class NotificationsController {
   update(
     @Param('id') id: string,
     @Body() dto: UpdateNotificationDto,
-    @Headers() headers: Record<string, string | undefined>,
+    @Headers() headers: Record<string, string | undefined>
   ) {
     return this.service.update(id, dto, this.getCtx(headers));
   }
@@ -69,7 +80,7 @@ export class NotificationsController {
   @Delete(':id')
   remove(
     @Param('id') id: string,
-    @Headers() headers: Record<string, string | undefined>,
+    @Headers() headers: Record<string, string | undefined>
   ) {
     return this.service.remove(id, this.getCtx(headers));
   }

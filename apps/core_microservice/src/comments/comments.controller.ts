@@ -1,4 +1,15 @@
-import { BadRequestException, Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiHeader, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { CommentsService } from './comments.service';
 import { CreateCommentDto } from './dto/create-comment.dto';
@@ -28,29 +39,39 @@ export class CommentsController {
   @Post()
   create(
     @Body() dto: CreateCommentDto,
-    @Headers() headers: Record<string, string | undefined>,
+    @Headers() headers: Record<string, string | undefined>
   ) {
     return this.commentsService.create(dto, this.getCtx(headers));
   }
 
   @ApiHeader({ name: 'x-profile-id', required: true })
   @ApiQuery({ name: 'postId', required: false, type: String })
-  @ApiQuery({ name: 'parentCommentId', required: false, type: String, description: 'Use "null" to fetch root comments' })
+  @ApiQuery({
+    name: 'parentCommentId',
+    required: false,
+    type: String,
+    description: 'Use "null" to fetch root comments',
+  })
   @Get()
   findAll(
     @Headers() headers: Record<string, string | undefined>,
     @Query('postId') postId?: string,
-    @Query('parentCommentId') parentCommentId?: string,
+    @Query('parentCommentId') parentCommentId?: string
   ) {
     const profileId = headers['x-profile-id'];
-    if (!profileId) throw new BadRequestException('Missing x-profile-id header');
+    if (!profileId)
+      throw new BadRequestException('Missing x-profile-id header');
 
     const normalizedParent =
-      parentCommentId === undefined ? undefined : parentCommentId === 'null' ? null : parentCommentId;
+      parentCommentId === undefined
+        ? undefined
+        : parentCommentId === 'null'
+        ? null
+        : parentCommentId;
 
     return this.commentsService.findAll(
       { profileId },
-      { postId, parentCommentId: normalizedParent },
+      { postId, parentCommentId: normalizedParent }
     );
   }
 
@@ -67,7 +88,7 @@ export class CommentsController {
   update(
     @Param('id') id: string,
     @Body() dto: UpdateCommentDto,
-    @Headers() headers: Record<string, string | undefined>,
+    @Headers() headers: Record<string, string | undefined>
   ) {
     return this.commentsService.update(id, dto, this.getCtx(headers));
   }
@@ -78,7 +99,7 @@ export class CommentsController {
   @Delete(':id')
   remove(
     @Param('id') id: string,
-    @Headers() headers: Record<string, string | undefined>,
+    @Headers() headers: Record<string, string | undefined>
   ) {
     return this.commentsService.remove(id, this.getCtx(headers));
   }

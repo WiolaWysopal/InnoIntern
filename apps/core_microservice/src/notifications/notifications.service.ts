@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '@org/db';
 import { randomUUID } from 'crypto';
 import { CreateNotificationDto } from './dto/create-notification.dto';
@@ -25,7 +29,6 @@ export class NotificationsService {
         type: dto.type,
         title: dto.title,
         message: dto.message,
-        data: dto.data as any,
         isRead,
         readAt: isRead ? now : null,
         createdAt: now,
@@ -53,15 +56,19 @@ export class NotificationsService {
   async findOne(id: string, ctx: Ctx) {
     const n = await this.prisma.notification.findUnique({ where: { id } });
     if (!n) throw new NotFoundException('Notification not found');
-    if (n.createdById !== ctx.userId) throw new ForbiddenException('Access denied');
+    if (n.createdById !== ctx.userId)
+      throw new ForbiddenException('Access denied');
     return n;
   }
 
   // UPDATE — tylko moje
   async update(id: string, dto: UpdateNotificationDto, ctx: Ctx) {
-    const existing = await this.prisma.notification.findUnique({ where: { id } });
+    const existing = await this.prisma.notification.findUnique({
+      where: { id },
+    });
     if (!existing) throw new NotFoundException('Notification not found');
-    if (existing.createdById !== ctx.userId) throw new ForbiddenException('Access denied');
+    if (existing.createdById !== ctx.userId)
+      throw new ForbiddenException('Access denied');
 
     let readAtUpdate: Date | null | undefined = undefined;
     if (dto.isRead !== undefined) {
@@ -74,7 +81,6 @@ export class NotificationsService {
         ...(dto.type !== undefined ? { type: dto.type } : {}),
         ...(dto.title !== undefined ? { title: dto.title } : {}),
         ...(dto.message !== undefined ? { message: dto.message } : {}),
-        ...(dto.data !== undefined ? { data: dto.data as any } : {}),
         ...(dto.isRead !== undefined ? { isRead: dto.isRead } : {}),
         ...(readAtUpdate !== undefined ? { readAt: readAtUpdate } : {}),
         updatedAt: new Date(),
@@ -85,9 +91,12 @@ export class NotificationsService {
 
   // DELETE — tylko moje
   async remove(id: string, ctx: Ctx) {
-    const existing = await this.prisma.notification.findUnique({ where: { id } });
+    const existing = await this.prisma.notification.findUnique({
+      where: { id },
+    });
     if (!existing) throw new NotFoundException('Notification not found');
-    if (existing.createdById !== ctx.userId) throw new ForbiddenException('Access denied');
+    if (existing.createdById !== ctx.userId)
+      throw new ForbiddenException('Access denied');
 
     return this.prisma.notification.delete({ where: { id } });
   }

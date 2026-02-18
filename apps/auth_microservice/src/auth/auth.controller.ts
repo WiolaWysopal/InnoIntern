@@ -40,7 +40,7 @@ export class AuthController {
   logout(@Body() dto: LogoutDto) {
     return this.authService.logout(dto.refreshTokenId);
   }
-  
+
   @Post('register')
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);

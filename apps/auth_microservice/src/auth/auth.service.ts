@@ -1,4 +1,9 @@
-import { Injectable, UnauthorizedException, ConflictException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  ConflictException,
+  BadRequestException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '@org/db';
 import { randomUUID } from 'crypto';
@@ -10,7 +15,7 @@ import type { StringValue } from 'ms';
 import { Prisma } from '@prisma/client';
 
 type AccessPayload = {
-  sub: string;       // userId
+  sub: string; // userId
   profileId: string; // profileId
 };
 
@@ -18,7 +23,7 @@ type AccessPayload = {
 export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly jwt: JwtService,
+    private readonly jwt: JwtService
   ) {}
 
   private accessSecret() {
@@ -61,7 +66,9 @@ export class AuthService {
   private async issueSession(userId: string) {
     const refreshTokenId = randomUUID();
     const now = new Date();
-    const expiresAt = new Date(now.getTime() + this.refreshTtlDays() * 24 * 60 * 60 * 1000);
+    const expiresAt = new Date(
+      now.getTime() + this.refreshTtlDays() * 24 * 60 * 60 * 1000
+    );
 
     await this.prisma.session.create({
       data: {
@@ -85,7 +92,10 @@ export class AuthService {
 
     const profileId = await this.getSomeProfileId(account.userId);
 
-    const accessToken = this.signAccessToken({ sub: account.userId, profileId });
+    const accessToken = this.signAccessToken({
+      sub: account.userId,
+      profileId,
+    });
     const { refreshTokenId } = await this.issueSession(account.userId);
 
     return { accessToken, refreshTokenId };
@@ -104,13 +114,20 @@ export class AuthService {
   }
 
   async refresh(refreshTokenId: string) {
-    const session = await this.prisma.session.findUnique({ where: { id: refreshTokenId } });
+    const session = await this.prisma.session.findUnique({
+      where: { id: refreshTokenId },
+    });
     if (!session) throw new UnauthorizedException('Invalid refresh token');
-    if (session.revokedAt) throw new UnauthorizedException('Refresh token revoked');
-    if (session.expiresAt.getTime() < Date.now()) throw new UnauthorizedException('Refresh token expired');
+    if (session.revokedAt)
+      throw new UnauthorizedException('Refresh token revoked');
+    if (session.expiresAt.getTime() < Date.now())
+      throw new UnauthorizedException('Refresh token expired');
 
     const profileId = await this.getSomeProfileId(session.userId);
-    const accessToken = this.signAccessToken({ sub: session.userId, profileId });
+    const accessToken = this.signAccessToken({
+      sub: session.userId,
+      profileId,
+    });
 
     // rotation: revoke old
     await this.prisma.session.update({
@@ -125,7 +142,9 @@ export class AuthService {
   }
 
   async logout(refreshTokenId: string) {
-    const session = await this.prisma.session.findUnique({ where: { id: refreshTokenId } });
+    const session = await this.prisma.session.findUnique({
+      where: { id: refreshTokenId },
+    });
     if (!session) return { ok: true };
 
     await this.prisma.session.update({
@@ -137,96 +156,104 @@ export class AuthService {
   }
 
   async register(dto: RegisterDto) {
-  const [emailTaken, usernameTaken] = await Promise.all([
-    this.prisma.account.findUnique({
-      where: { email: dto.email },
-      select: { id: true },
-    }),
-    this.prisma.profile.findUnique({
-      where: { username: dto.username },
-      select: { id: true },
-    }),
-  ]);
-
-  if (emailTaken) throw new ConflictException('Email already in use');
-  if (usernameTaken) throw new ConflictException('Username already in use');
-
-  const userId = randomUUID();
-  const now = new Date();
-
-  const birthday = new Date(dto.birthday);
-  if (Number.isNaN(birthday.getTime())) {
-    throw new BadRequestException('Invalid birthday');
-  }
-
-  const passwordHash = await bcrypt.hash(dto.password, 10);
-
-  try {
-    const profileId = await this.prisma.$transaction(async (tx) => {
-      // 1) User (auth.users)
-      await tx.user.create({
-        data: {
-          id: userId,
-          role: 'User',        
-          disabled: false,    
-          createdAt: now,
-          updatedAt: now,
-          createdById: null,
-          updatedById: null,
-        },
+    const [emailTaken, usernameTaken] = await Promise.all([
+      this.prisma.account.findUnique({
+        where: { email: dto.email },
         select: { id: true },
-      });
-
-      // 2) Account (auth.accounts)
-      await tx.account.create({
-        data: {
-          id: randomUUID(),
-          userId,
-          email: dto.email,
-          passwordHash,
-          provider: 'local',    
-          providerId: null,
-          lastLoginAt: null,
-          createdAt: now,     
-          updatedAt: now,   
-          createdById: userId, 
-          updatedById: null,
-        },
+      }),
+      this.prisma.profile.findUnique({
+        where: { username: dto.username },
         select: { id: true },
-      });
+      }),
+    ]);
 
-      // 3) Profile (main.profiles)
-      const profile = await tx.profile.create({
-        data: {
-          id: randomUUID(),
-          userId,
-          username: dto.username,
-          displayName: dto.displayName ?? dto.username,
-          birthday,             
-          bio: null,
-          avatarUrl: null,
-          isPublic: true,
-          deleted: false,
-          createdAt: now,        
-          updatedAt: now,        
-          createdById: userId,  
-          updatedById: null,
-        },
-        select: { id: true },
-      });
+    if (emailTaken) throw new ConflictException('Email already in use');
+    if (usernameTaken) throw new ConflictException('Username already in use');
 
-      return profile.id;
-    });
+    const userId = randomUUID();
+    const now = new Date();
 
-    const accessToken = this.signAccessToken({ sub: userId, profileId });
-    const { refreshTokenId } = await this.issueSession(userId);
-
-    return { accessToken, refreshTokenId };
-  } catch (e: any) {
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
-      throw new ConflictException('Email or username already in use');
+    const birthday = new Date(dto.birthday);
+    if (Number.isNaN(birthday.getTime())) {
+      throw new BadRequestException('Invalid birthday');
     }
-    throw e;
+
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+
+    try {
+      const profileId = await this.prisma.$transaction(async (tx) => {
+        // 1) User (auth.users)
+        await tx.user.create({
+          data: {
+            id: userId,
+            role: 'User',
+            disabled: false,
+            createdAt: now,
+            updatedAt: now,
+            createdById: null,
+            updatedById: null,
+          },
+          select: { id: true },
+        });
+
+        // 2) Account (auth.accounts)
+        await tx.account.create({
+          data: {
+            id: randomUUID(),
+            userId,
+            email: dto.email,
+            passwordHash,
+            provider: 'local',
+            providerId: null,
+            lastLoginAt: null,
+            createdAt: now,
+            updatedAt: now,
+            createdById: userId,
+            updatedById: null,
+          },
+          select: { id: true },
+        });
+
+        // 3) Profile (main.profiles)
+        const profile = await tx.profile.create({
+          data: {
+            id: randomUUID(),
+            userId,
+            username: dto.username,
+            displayName: dto.displayName ?? dto.username,
+            birthday,
+            bio: null,
+            avatarUrl: null,
+            isPublic: true,
+            deleted: false,
+            createdAt: now,
+            updatedAt: now,
+            createdById: userId,
+            updatedById: null,
+          },
+          select: { id: true },
+        });
+
+        return profile.id;
+      });
+
+      const accessToken = this.signAccessToken({ sub: userId, profileId });
+      const { refreshTokenId } = await this.issueSession(userId);
+
+      return { accessToken, refreshTokenId };
+    } catch (e: unknown) {
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        e.code === 'P2002'
+      ) {
+        throw new ConflictException('Email or username already in use');
+      }
+
+      if (e instanceof Error) {
+        throw e;
+      }
+
+      throw new BadRequestException('Registration failed');
+    }
   }
-}
 }

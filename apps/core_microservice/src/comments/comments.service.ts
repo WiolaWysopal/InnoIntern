@@ -1,4 +1,9 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '@org/db';
 import { randomUUID } from 'crypto';
 import { CreateCommentDto } from './dto/create-comment.dto';
@@ -26,7 +31,8 @@ export class CommentsService {
       select: { id: true, isArchived: true },
     });
     if (!post) throw new NotFoundException('Post not found');
-    if (post.isArchived) throw new BadRequestException('Cannot comment archived post');
+    if (post.isArchived)
+      throw new BadRequestException('Cannot comment archived post');
 
     // parent comment (odpowiedź do komentzarza jeśli jest) musi istnieć i być z tego samego posta
     if (dto.parentCommentId) {
@@ -36,7 +42,9 @@ export class CommentsService {
       });
       if (!parent) throw new NotFoundException('Parent comment not found');
       if (parent.postId !== dto.postId) {
-        throw new BadRequestException('Parent comment must belong to the same post');
+        throw new BadRequestException(
+          'Parent comment must belong to the same post'
+        );
       }
     }
 
@@ -60,19 +68,18 @@ export class CommentsService {
 
   async findAll(
     ctx: Pick<Ctx, 'profileId'>,
-    query?: { postId?: string; parentCommentId?: string | null },
+    query?: { postId?: string; parentCommentId?: string | null }
   ) {
     // Basic list: zwykle listujemy komentarze dla posta.
     // Jeśli postId nie zostaie podany, zwróci komentarze własnego profilu (sensowny fallback).
-    const where =
-      query?.postId
-        ? {
-            postId: query.postId,
-            ...(query.parentCommentId !== undefined
-              ? { parentCommentId: query.parentCommentId }
-              : {}),
-          }
-        : { profileId: ctx.profileId };
+    const where = query?.postId
+      ? {
+          postId: query.postId,
+          ...(query.parentCommentId !== undefined
+            ? { parentCommentId: query.parentCommentId }
+            : {}),
+        }
+      : { profileId: ctx.profileId };
 
     return this.prisma.comment.findMany({
       where,
@@ -101,7 +108,8 @@ export class CommentsService {
       select: { id: true, profileId: true },
     });
     if (!existing) throw new NotFoundException('Comment not found');
-    if (existing.profileId !== ctx.profileId) throw new ForbiddenException('Access denied');
+    if (existing.profileId !== ctx.profileId)
+      throw new ForbiddenException('Access denied');
 
     return this.prisma.comment.update({
       where: { id },
@@ -122,7 +130,8 @@ export class CommentsService {
       select: { id: true, profileId: true },
     });
     if (!existing) throw new NotFoundException('Comment not found');
-    if (existing.profileId !== ctx.profileId) throw new ForbiddenException('Access denied');
+    if (existing.profileId !== ctx.profileId)
+      throw new ForbiddenException('Access denied');
 
     return this.prisma.comment.delete({ where: { id } });
   }

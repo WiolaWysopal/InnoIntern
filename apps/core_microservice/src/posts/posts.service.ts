@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '@org/db';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
@@ -21,13 +25,13 @@ export class PostsService {
 
     return this.prisma.post.create({
       data: {
-        id: randomUUID(),               
-        profileId: ctx.profileId,       
-        content: dto.content,          
+        id: randomUUID(),
+        profileId: ctx.profileId,
+        content: dto.content,
         isArchived: dto.isArchived ?? false,
-        createdAt: now,                 
-        updatedAt: now,                 
-        createdById: ctx.userId,     
+        createdAt: now,
+        updatedAt: now,
+        createdById: ctx.userId,
         updatedById: null,
       },
       include: {
@@ -37,7 +41,10 @@ export class PostsService {
     });
   }
 
-  async findAll(ctx: Pick<Ctx, 'profileId'>, opts?: { includeArchived?: boolean }) {
+  async findAll(
+    ctx: Pick<Ctx, 'profileId'>,
+    opts?: { includeArchived?: boolean }
+  ) {
     return this.prisma.post.findMany({
       where: {
         profileId: ctx.profileId,
@@ -61,7 +68,8 @@ export class PostsService {
     });
 
     if (!post) throw new NotFoundException('Post not found');
-    if (post.profileId !== ctx.profileId) throw new ForbiddenException('Access denied');
+    if (post.profileId !== ctx.profileId)
+      throw new ForbiddenException('Access denied');
 
     return post;
   }
@@ -69,7 +77,8 @@ export class PostsService {
   async update(id: string, dto: UpdatePostDto, ctx: Ctx) {
     const existing = await this.prisma.post.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException('Post not found');
-    if (existing.profileId !== ctx.profileId) throw new ForbiddenException('Access denied');
+    if (existing.profileId !== ctx.profileId)
+      throw new ForbiddenException('Access denied');
 
     return this.prisma.post.update({
       where: { id },
@@ -89,7 +98,8 @@ export class PostsService {
   async remove(id: string, ctx: Pick<Ctx, 'profileId'>) {
     const existing = await this.prisma.post.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException('Post not found');
-    if (existing.profileId !== ctx.profileId) throw new ForbiddenException('Access denied');
+    if (existing.profileId !== ctx.profileId)
+      throw new ForbiddenException('Access denied');
 
     return this.prisma.post.delete({ where: { id } });
   }

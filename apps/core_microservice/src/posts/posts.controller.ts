@@ -1,5 +1,21 @@
-import { Body, Controller, Delete, Get, Headers, Param, Patch, Post, Query } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Headers,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiHeader,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { PostsService } from './posts.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
@@ -34,41 +50,57 @@ export class PostsController {
   }
 
   @ApiOperation({ summary: 'Create post' })
-  @ApiHeader({ name: 'x-user-id', required: true, description: 'TEMP: user id (uuid)' })
-  @ApiHeader({ name: 'x-profile-id', required: true, description: 'TEMP: profile id (uuid)' })
+  @ApiHeader({
+    name: 'x-user-id',
+    required: true,
+    description: 'TEMP: user id (uuid)',
+  })
+  @ApiHeader({
+    name: 'x-profile-id',
+    required: true,
+    description: 'TEMP: profile id (uuid)',
+  })
   @Post()
   create(
     @Body() dto: CreatePostDto,
-    @Headers() headers: Record<string, string | undefined>,
+    @Headers() headers: Record<string, string | undefined>
   ) {
     const ctx = this.getCtx(headers);
     return this.postsService.create(dto, ctx);
   }
 
   @ApiOperation({ summary: 'Get posts list' })
-  @ApiHeader({ name: 'x-profile-id', required: true, description: 'TEMP: profile id (uuid)' })
+  @ApiHeader({
+    name: 'x-profile-id',
+    required: true,
+    description: 'TEMP: profile id (uuid)',
+  })
   @ApiQuery({ name: 'includeArchived', required: false, type: Boolean })
   @Get()
   findAll(
     @Headers() headers: Record<string, string | undefined>,
-    @Query('includeArchived') includeArchived?: string,
+    @Query('includeArchived') includeArchived?: string
   ) {
     const profileId = headers['x-profile-id'];
     if (!profileId) throw new Error('Missing x-profile-id header');
 
     return this.postsService.findAll(
       { profileId },
-      { includeArchived: includeArchived === 'true' },
+      { includeArchived: includeArchived === 'true' }
     );
   }
 
   @ApiOperation({ summary: 'Get post by id' })
-  @ApiHeader({ name: 'x-profile-id', required: true, description: 'TEMP: profile id (uuid)' })
+  @ApiHeader({
+    name: 'x-profile-id',
+    required: true,
+    description: 'TEMP: profile id (uuid)',
+  })
   @ApiParam({ name: 'id', type: String })
   @Get(':id')
   findOne(
     @Param('id') id: string,
-    @Headers() headers: Record<string, string | undefined>,
+    @Headers() headers: Record<string, string | undefined>
   ) {
     const profileId = headers['x-profile-id'];
     if (!profileId) throw new Error('Missing x-profile-id header');
@@ -77,26 +109,38 @@ export class PostsController {
   }
 
   @ApiOperation({ summary: 'Update post' })
-  @ApiHeader({ name: 'x-user-id', required: true, description: 'TEMP: user id (uuid)' })
-  @ApiHeader({ name: 'x-profile-id', required: true, description: 'TEMP: profile id (uuid)' })
+  @ApiHeader({
+    name: 'x-user-id',
+    required: true,
+    description: 'TEMP: user id (uuid)',
+  })
+  @ApiHeader({
+    name: 'x-profile-id',
+    required: true,
+    description: 'TEMP: profile id (uuid)',
+  })
   @ApiParam({ name: 'id', type: String })
   @Patch(':id')
   update(
     @Param('id') id: string,
     @Body() dto: UpdatePostDto,
-    @Headers() headers: Record<string, string | undefined>,
+    @Headers() headers: Record<string, string | undefined>
   ) {
     const ctx = this.getCtx(headers);
     return this.postsService.update(id, dto, ctx);
   }
 
   @ApiOperation({ summary: 'Delete post' })
-  @ApiHeader({ name: 'x-profile-id', required: true, description: 'TEMP: profile id (uuid)' })
+  @ApiHeader({
+    name: 'x-profile-id',
+    required: true,
+    description: 'TEMP: profile id (uuid)',
+  })
   @ApiParam({ name: 'id', type: String })
   @Delete(':id')
   remove(
     @Param('id') id: string,
-    @Headers() headers: Record<string, string | undefined>,
+    @Headers() headers: Record<string, string | undefined>
   ) {
     const profileId = headers['x-profile-id'];
     if (!profileId) throw new Error('Missing x-profile-id header');
