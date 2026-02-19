@@ -5,15 +5,31 @@ import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule } from '@nestjs/swagger';
 import { DocumentBuilder } from '@nestjs/swagger';
 import helmet from 'helmet';
+import { Request, Response, NextFunction } from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.use(helmet());
 
+  const corsOrigins = process.env.CORS_ORIGIN?.split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
   app.enableCors({
-    origin: process.env.CORS_ORIGIN?.split(',') ?? true,
-    credentials: true, // to dla refresh token trzymanego w cookies
+    origin: corsOrigins?.length ? corsOrigins : true,
+    credentials: true, // cookies (refresh token)
+  });
+
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const start = Date.now();
+
+    res.on('finish', () => {
+      const ms = Date.now() - start;
+      Logger.log(`${req.method} ${req.originalUrl} ${res.statusCode} +${ms}ms`);
+    });
+
+    next();
   });
 
   app.useGlobalPipes(
