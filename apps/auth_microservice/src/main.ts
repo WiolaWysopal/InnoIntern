@@ -8,15 +8,17 @@ import { DocumentBuilder } from '@nestjs/swagger';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  app.enableCors({
+  origin: process.env.CORS_ORIGIN?.split(',') ?? true,
+  credentials: true, // to dla refresh token trzymanego w cookies
+  });
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       transform: true,
     })
   );
-
-  // const globalPrefix = 'api';
-  // app.setGlobalPrefix(globalPrefix);
 
   const config = new DocumentBuilder()
     .setTitle('Auth Microservice (internal)')
