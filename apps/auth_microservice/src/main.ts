@@ -6,11 +6,14 @@ import { SwaggerModule } from '@nestjs/swagger';
 import { DocumentBuilder } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { Request, Response, NextFunction } from 'express';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.use(helmet());
+
+  app.useGlobalFilters(new HttpExceptionFilter());
 
   const corsOrigins = process.env.CORS_ORIGIN?.split(',')
     .map((origin) => origin.trim())
