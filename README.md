@@ -842,3 +842,23 @@ http://localhost:3000/notifications/health
     "refreshTokenId": "PASTE_REFRESH_TOKEN_ID"
   }
   ```
+
+### CORS
+
+**CORS** defines which external domains (origins) are allowed to access API, and under what rules (methods, headers, credentials). It is essential for browser security, preventing unauthorized websites from making requests to backend while still allowing trusted frontends to communicate with it.
+
+### Security Middleware
+
+**Security Middleware** adds automatic protection to application by setting safe HTTP headers, blocking common attack vectors (like XSS or clickjacking), and enforcing best security practices without requiring manual handling in each controller.
+
+### Request Logging
+
+**Request Logging** records incoming requests and their responses (method, URL, status code, duration), which helps with debugging, monitoring performance, and tracing issues in production when something is going wrong wrong.
+
+### Global Error Handling
+
+**Global Error Handling** centralizes how errors are caught and returned to the client, ensuring consistent error responses, proper HTTP status codes, and preventing internal implementation details or sensitive information from being exposed.
+
+## PR#3: Authentication Microservice
+
+### Redis
