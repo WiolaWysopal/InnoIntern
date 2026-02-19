@@ -862,3 +862,41 @@ http://localhost:3000/notifications/health
 ## PR#3: Authentication Microservice
 
 ### Redis
+
+- Added only for docker, because REDIS is not part of Node infrastructure
+- App connects with REDIS via `redis://localhost:6379`
+
+**Redis** (**_REmote DIctionary Server_**) is a very fast in-memory key–value data store.
+It is commonly used as a cache, session store, or message broker in backend applications.
+
+#### Why is Redis so fast?
+
+- Data is stored in RAM, not on disk
+- Simple `{key : value}` access
+- No SQL queries, no joins
+- Most operations are `O(1)` complexity
+
+#### Supported Data Types
+
+Redis supports multiple data types:
+
+- **String** – tokens, flags
+- **Hash** – user data
+- **List** – queues
+- **Set** – unique values
+- **Sorted Set** – rankings, scores
+- **Pub/Sub** – messages and events
+
+#### Common use cases
+
+- Cache:
+  - store frequently used data to reduce database calls
+- Sessions & Authentication:
+  - user sessions
+  - refresh tokens
+  - JWT blacklists
+- Rate limiting:
+  - limit number of requests per user/IP
+- Queues & Background jobs:
+  - email sending
+  - async processing
