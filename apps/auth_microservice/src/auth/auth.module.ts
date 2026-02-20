@@ -4,10 +4,24 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { DbModule, PrismaService } from '@org/db';
 import { RedisModule } from './redis/redis.module';
+import { PassportModule } from '@nestjs/passport';
+import { JwtStrategy } from './jwt.strategy';
+import type { StringValue } from 'ms';
+
+const accessExpiresIn =
+  (process.env.JWT_ACCESS_EXPIRES_IN as StringValue | undefined) ?? '15m';
 
 @Module({
-  imports: [JwtModule.register({}), DbModule, RedisModule],
+  imports: [
+    PassportModule,
+    JwtModule.register({
+      secret: process.env.JWT_ACCESS_SECRET!,
+      signOptions: { expiresIn: accessExpiresIn },
+    }),
+    DbModule,
+    RedisModule,
+  ],
   controllers: [AuthController],
-  providers: [AuthService, PrismaService],
+  providers: [AuthService, PrismaService, JwtStrategy],
 })
 export class AuthModule {}

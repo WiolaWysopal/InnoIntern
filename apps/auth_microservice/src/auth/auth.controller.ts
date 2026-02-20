@@ -5,10 +5,22 @@ import { ValidateDto } from './dto/validate.dto';
 import { RefreshDto } from './dto/refresh.dto';
 import { LogoutDto } from './dto/logout.dto';
 import { RegisterDto } from './dto/register.dto';
+import { UseGuards, Req } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import * as authRequestType from '../common/types/auth-request.type';
 
+@ApiTags('auth')
 @Controller('internal/auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard('jwt'))
+  @Get('me')
+  me(@Req() req: authRequestType.AuthRequest) {
+    return req.user;
+  }
 
   @Get('health')
   health() {

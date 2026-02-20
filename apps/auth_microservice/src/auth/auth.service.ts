@@ -13,6 +13,7 @@ import { RegisterDto } from './dto/register.dto';
 
 import type { StringValue } from 'ms';
 import { Prisma } from '@prisma/client';
+import { RedisAuthRepository } from './redis/redis-auth.repository';
 
 type AccessPayload = {
   sub: string; // userId
@@ -23,7 +24,8 @@ type AccessPayload = {
 export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly jwt: JwtService
+    private readonly jwt: JwtService,
+    private readonly redisAuthRepo: RedisAuthRepository
   ) {}
 
   private accessSecret() {
@@ -65,20 +67,13 @@ export class AuthService {
 
   private async issueSession(userId: string) {
     const refreshTokenId = randomUUID();
-    const now = new Date();
-    const expiresAt = new Date(
-      now.getTime() + this.refreshTtlDays() * 24 * 60 * 60 * 1000
-    );
+    const ttlSeconds = this.refreshTtlDays() * 24 * 60 * 60;
 
-    await this.prisma.session.create({
-      data: {
-        id: refreshTokenId,
-        userId,
-        createdAt: now,
-        expiresAt,
-        revokedAt: null,
-      },
-    });
+    await this.redisAuthRepo.storeRefreshTokenId(
+      userId,
+      refreshTokenId,
+      ttlSeconds
+    );
 
     return { refreshTokenId };
   }
@@ -114,14 +109,10 @@ export class AuthService {
   }
 
   async refresh(refreshTokenId: string) {
-    const session = await this.prisma.session.findUnique({
-      where: { id: refreshTokenId },
-    });
+    const session = await this.redisAuthRepo.findSessionByTokenId(
+      refreshTokenId
+    );
     if (!session) throw new UnauthorizedException('Invalid refresh token');
-    if (session.revokedAt)
-      throw new UnauthorizedException('Refresh token revoked');
-    if (session.expiresAt.getTime() < Date.now())
-      throw new UnauthorizedException('Refresh token expired');
 
     const profileId = await this.getSomeProfileId(session.userId);
     const accessToken = this.signAccessToken({
@@ -129,29 +120,17 @@ export class AuthService {
       profileId,
     });
 
-    // rotation: revoke old
-    await this.prisma.session.update({
-      where: { id: refreshTokenId },
-      data: { revokedAt: new Date() },
-    });
+    // rotation: usuwanie starego refresh token
+    await this.redisAuthRepo.deleteSessionByTokenId(refreshTokenId);
 
-    // create new
+    // nowa sesja w Redis
     const { refreshTokenId: newId } = await this.issueSession(session.userId);
 
     return { accessToken, refreshTokenId: newId };
   }
 
   async logout(refreshTokenId: string) {
-    const session = await this.prisma.session.findUnique({
-      where: { id: refreshTokenId },
-    });
-    if (!session) return { ok: true };
-
-    await this.prisma.session.update({
-      where: { id: refreshTokenId },
-      data: { revokedAt: new Date() },
-    });
-
+    await this.redisAuthRepo.deleteSessionByTokenId(refreshTokenId);
     return { ok: true };
   }
 
