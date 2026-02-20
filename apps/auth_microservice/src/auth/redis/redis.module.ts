@@ -1,8 +1,7 @@
 import { Module } from '@nestjs/common';
 import Redis from 'ioredis';
 import { RedisAuthRepository } from './redis-auth.repository';
-
-export const REDIS_CLIENT = Symbol('REDIS_CLIENT');
+import { REDIS_CLIENT } from './redis.constants';
 
 @Module({
   providers: [
