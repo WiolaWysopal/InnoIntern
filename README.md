@@ -900,3 +900,59 @@ Redis supports multiple data types:
 - Queues & Background jobs:
   - email sending
   - async processing
+
+### JWT
+
+`JWT` (JSON Web Token) is used to authenticate users in a stateless way.
+
+After a successful login, the backend issues a signed access token that:
+
+- identifies the user,
+- can be sent with each HTTP request,
+- does not require server-side session storage.
+
+JWT allows the system to:
+
+- scale easily (no session state on the server),
+- securely verify the identity of the caller,
+- share authentication between multiple microservices.
+
+### NestJS Passport
+
+Passport is used as a standardized authentication layer in the NestJS application.
+
+It provides:
+
+a unified mechanism for handling authentication strategies,
+
+reusable guards that protect HTTP routes,
+
+clean separation between authentication logic and business logic.
+
+Using Passport allows the application to:
+
+easily plug in different authentication methods (JWT, OAuth, etc.),
+
+enforce authentication consistently across routes.
+
+Passport JWT Strategy
+
+The JWT strategy defines how access tokens are validated.
+
+It is responsible for:
+
+extracting the JWT from the Authorization: Bearer header,
+
+verifying the token signature and expiration,
+
+mapping the token payload to an authenticated user object (req.user).
+
+This ensures that:
+
+only valid and non-expired tokens can access protected endpoints,
+
+authentication logic is centralized and reusable.
+
+Endpoint `GET /internal/auth/me` validates the token and returns user data based on the JWT payload.
+
+### AuthBearer
