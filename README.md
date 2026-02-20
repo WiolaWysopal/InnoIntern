@@ -923,36 +923,44 @@ Passport is used as a standardized authentication layer in the NestJS applicatio
 
 It provides:
 
-a unified mechanism for handling authentication strategies,
+- a unified mechanism for handling authentication strategies,
+- reusable guards that protect HTTP routes,
+- clean separation between authentication logic and business logic.
 
-reusable guards that protect HTTP routes,
+Using **Passport** allows the application to:
 
-clean separation between authentication logic and business logic.
+- easily plug in different authentication methods (`JWT`, `OAuth`, etc.),
+- enforce authentication consistently across routes.
 
-Using Passport allows the application to:
-
-easily plug in different authentication methods (JWT, OAuth, etc.),
-
-enforce authentication consistently across routes.
-
-Passport JWT Strategy
+**Passport JWT Strategy**
 
 The JWT strategy defines how access tokens are validated.
 
 It is responsible for:
 
-extracting the JWT from the Authorization: Bearer header,
-
-verifying the token signature and expiration,
-
-mapping the token payload to an authenticated user object (req.user).
+- extracting the JWT from the Authorization: Bearer header,
+- verifying the token signature and expiration,
+- mapping the token payload to an authenticated user object (req.user).
 
 This ensures that:
 
-only valid and non-expired tokens can access protected endpoints,
-
-authentication logic is centralized and reusable.
+- only valid and non-expired tokens can access protected endpoints,
+- authentication logic is centralized and reusable.
 
 Endpoint `GET /internal/auth/me` validates the token and returns user data based on the JWT payload.
 
 ### AuthBearer
+
+Bearer Authentication is used to document and test secured endpoints via Swagger.
+
+It allows:
+
+- sending JWT access tokens using the standard HTTP Authorization header,
+- testing protected endpoints directly from Swagger UI,
+- clearly marking which routes require authentication.
+
+This improves:
+
+- developer experience,
+- API clarity,
+- correctness when integrating frontend or other services.
