@@ -1,7 +1,7 @@
 {
   "overrides": {
-  "chokidar": "4.0.3",
-  "readdirp": "4.1.2"
+    "chokidar": "4.0.3",
+    "readdirp": "4.1.2"
   },
   "name": "@org/source",
   "version": "0.0.0",
@@ -67,5 +67,4 @@
     "packages/*",
     "apps/*"
   ]
-  
 }
