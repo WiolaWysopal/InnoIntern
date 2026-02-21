@@ -964,3 +964,61 @@ This improves:
 - developer experience,
 - API clarity,
 - correctness when integrating frontend or other services.
+
+### JWT Authentication – Integration Test (Auth ↔ Core)
+
+Test verifies end-to-end JWT authentication between the Auth microservice and the Core microservice.
+
+**Purpose**
+
+The goal of this test is to confirm that:
+
+- the `Auth` microservice correctly issues and validates JWT access tokens,
+- the `Core` microservice protects routes using a guard,
+- token validation is delegated to the `Auth` microservice (`Core` does not know the JWT secret),
+- only authenticated requests can access protected endpoints.
+
+**Test Scenario**
+
+1. A user authenticates via the `Auth` microservice and receives a valid JWT access token.
+2. The access token is sent to the `Core` microservice using the standard `Authorization: Bearer <token>` HTTP header.
+3. The `Core` microservice forwards the token to the `Auth` microservice for validation.
+4. If the token is valid, the request is authorized and user context is attached to the request.
+
+**Example Request**
+
+- `<ACCESS_TOKEN>` can be taken from `Auth` microservice `POST
+/internal/auth/register` endpoint.
+- `3001` - `Core` microservice port
+
+```bash
+   curl -i http://localhost:3001/protected \
+     -H "Authorization: Bearer <ACCESS_TOKEN>"
+```
+
+**Expected Result**
+
+Successful response (200 OK):
+
+```bash
+{
+  "ok": true,
+  "user": {
+    "userId": "...",
+    "profileId": "..."
+  }
+}
+```
+
+**Failure cases:**
+
+- Missing token - 401 Unauthorized
+- Invalid or expired token - 401 Unauthorized
+
+**Outcome**
+
+A successful response confirms that:
+
+- JWT authentication is correctly implemented,
+- protected routes in the Core microservice are secured,
+- inter-service authentication works as intended.
