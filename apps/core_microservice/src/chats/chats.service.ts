@@ -21,11 +21,20 @@ export class ChatsService {
 
   private async ensureMember(chatId: string, profileId: string) {
     const membership = await this.prisma.chatParticipant.findUnique({
-      where: { profileId_chatId: { profileId, chatId } },
-      select: { id: true, leftAt: true, role: true },
+      where: {
+        profileId_chatId: { profileId, chatId },
+      },
+      select: {
+        id: true,
+        role: true,
+        leftAt: true,
+      },
     });
-    if (!membership || membership.leftAt)
+
+    if (!membership || membership.leftAt !== null) {
       throw new ForbiddenException('Not a chat participant');
+    }
+
     return membership;
   }
 
