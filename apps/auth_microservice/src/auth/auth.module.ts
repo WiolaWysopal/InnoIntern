@@ -7,6 +7,8 @@ import { RedisModule } from './redis/redis.module';
 import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './jwt.strategy';
 import type { StringValue } from 'ms';
+import { GoogleStrategy } from './google.strategy';
+import { GoogleAuthGuard } from './guards/google-auth.guard';
 
 const accessExpiresIn =
   (process.env.JWT_ACCESS_EXPIRES_IN as StringValue | undefined) ?? '15m';
@@ -22,6 +24,12 @@ const accessExpiresIn =
     RedisModule,
   ],
   controllers: [AuthController],
-  providers: [AuthService, PrismaService, JwtStrategy],
+  providers: [
+    AuthService,
+    PrismaService,
+    JwtStrategy,
+    GoogleStrategy,
+    GoogleAuthGuard,
+  ],
 })
 export class AuthModule {}

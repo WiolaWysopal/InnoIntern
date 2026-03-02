@@ -14,6 +14,7 @@ import { RegisterDto } from './dto/register.dto';
 import type { StringValue } from 'ms';
 import { Prisma } from '@prisma/client';
 import { RedisAuthRepository } from './redis/redis-auth.repository';
+import type { GoogleUser } from './google.strategy';
 
 type AccessPayload = {
   sub: string; // userId
@@ -234,5 +235,93 @@ export class AuthService {
 
       throw new BadRequestException('Registration failed');
     }
+  }
+  private async findOrCreateGoogleAccount(google: GoogleUser) {
+    // 1) If google account already exists -> we take userId
+    const existing = await this.prisma.account.findFirst({
+      where: { provider: 'google', providerId: google.providerId },
+      select: { userId: true },
+    });
+
+    if (existing) return { userId: existing.userId };
+
+    // 2) If account doesn't exist, create new user + account + profile (minimum)
+    const userId = randomUUID();
+    const now = new Date();
+
+    const profileId = await this.prisma.$transaction(async (tx) => {
+      await tx.user.create({
+        data: {
+          id: userId,
+          role: 'User',
+          disabled: false,
+          createdAt: now,
+          updatedAt: now,
+          createdById: null,
+          updatedById: null,
+        },
+        select: { id: true },
+      });
+
+      await tx.account.create({
+        data: {
+          id: randomUUID(),
+          userId,
+          email: google.email,
+          passwordHash: '', // unused for google
+          provider: 'google',
+          providerId: google.providerId,
+          lastLoginAt: now,
+          createdAt: now,
+          updatedAt: now,
+          createdById: userId,
+          updatedById: null,
+        },
+        select: { id: true },
+      });
+
+      // username has to be unique – add secure fallback
+      const usernameBase =
+        google.email
+          .split('@')[0]
+          ?.replace(/[^a-zA-Z0-9_]/g, '')
+          .slice(0, 20) || 'user';
+
+      const profile = await tx.profile.create({
+        data: {
+          id: randomUUID(),
+          userId,
+          username: `${usernameBase}_${userId.slice(0, 6)}`,
+          displayName: google.displayName,
+          birthday: new Date('2000-01-01'), // if birthday is required in schema
+          bio: null,
+          avatarUrl: null,
+          isPublic: true,
+          deleted: false,
+          createdAt: now,
+          updatedAt: now,
+          createdById: userId,
+          updatedById: null,
+        },
+        select: { id: true },
+      });
+
+      return profile.id;
+    });
+
+    return { userId, profileId };
+  }
+  async googleLogin(google: GoogleUser) {
+    const { userId, profileId } = await this.findOrCreateGoogleAccount(google);
+
+    const finalProfileId = profileId ?? (await this.getSomeProfileId(userId));
+
+    const accessToken = this.signAccessToken({
+      sub: userId,
+      profileId: finalProfileId,
+    });
+    const { refreshTokenId } = await this.issueSession(userId);
+
+    return { accessToken, refreshTokenId };
   }
 }
