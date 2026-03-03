@@ -1022,3 +1022,115 @@ A successful response confirms that:
 - JWT authentication is correctly implemented,
 - protected routes in the Core microservice are secured,
 - inter-service authentication works as intended.
+
+### Google OAuth
+
+The Auth Microservice supports authentication via Google OAuth 2.0 using **Passport** strategy `passport-google-oauth20`.
+
+After successful authentication, the service issues:
+
+- `accessToken` (JWT)
+- `refreshTokenId` (stored in Redis session)
+
+The accessToken can be used to access protected endpoints in both:
+
+- `Auth Microservice`
+- `Core Microservice`
+
+#### Environment Variables
+
+Add the following variables to `.env.docker` (used by the **auth** service):
+
+```bash
+GOOGLE_CLIENT_ID=google_client_id_set_in_google_console
+GOOGLE_CLIENT_SECRET=google_client_secret_set_in_google_console
+GOOGLE_CALLBACK_URL=google_callback_url_set_in_google_console
+```
+
+**The callback URL must exactly match the one configured in Google Cloud Console → OAuth 2.0 Client → Authorized redirect URIs.**
+
+#### OAuth Flow
+
+1. Start Google Login
+
+   Open in browser: http://localhost:3002/internal/auth/google.
+   The user will be redirected to Google authentication screen.
+
+2. Google Redirect Callback
+
+   After successful login and consent, Google redirects to `/internal/auth/google/callback`.
+
+   The Auth Microservice:
+
+   - validates Google profile
+
+   - creates a new user (if not exists)
+
+   - creates an account with provider = 'google'
+
+   issues:
+
+   - accessToken
+
+   - refreshTokenId
+
+   Example response:
+
+   ```bash
+   {
+     "accessToken": "<JWT_ACCESS_TOKEN>",
+     "refreshTokenId": "<REFRESH_TOKEN_ID>"
+   }
+   ```
+
+#### Testing the Issued Token
+
+1. Test Auth Protected Endpoint
+
+   ```bash
+   curl -i http://localhost:3002/internal/auth/me \
+     -H "Authorization: Bearer <JWT_ACCESS_TOKEN>"
+   ```
+
+   Expected result:
+
+   ```bash
+   {
+     "id": "user-id"
+   }
+   ```
+
+2. Test Core Protected Endpoint
+
+   ```bash
+   curl -i http://localhost:3001/protected \
+     -H "Authorization: Bearer <JWT_ACCESS_TOKEN>"
+   ```
+
+   Expected result:
+
+   ```bash
+   {
+     "ok": true,
+     "user": {
+       "userId": "...",
+       "profileId": "..."
+     }
+   }
+   ```
+
+#### Architecture Notes
+
+- JWT signing and validation are handled by the Auth Microservice.
+- The Core Microservice does not know the JWT secret.
+- Core delegates token validation to Auth via HTTP (`/internal/auth/validate`).
+- Refresh tokens are stored in Redis with TTL-based session management.
+
+#### Error Scenarios
+
+| Scenario              | Expected Result    |
+| --------------------- | ------------------ |
+| Missing token         | `401 Unauthorized` |
+| Invalid token         | `401 Unauthorized` |
+| Expired token         | `401 Unauthorized` |
+| Redirect URI mismatch | Google OAuth error |
