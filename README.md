@@ -799,6 +799,54 @@ http://localhost:3000/notifications/health
 
   ```
 
+  **Posts Module**
+
+  ```bash
+  1. GET /posts/health
+    1. Create User in Auth Microservice POST /internal/auth/register endpoint
+    2. Copy accessToken
+    3. Paste it in Core Microservice Bearer Token in Swagger (Authorize option)
+    4. Click "Try it out" in GET /posts/health endpoint
+
+  2. GET /posts/feed - get feed based on follows
+     Just click "Try it out" button
+
+  3. GET /posts/search - search posts content
+     Write some string in q section and click "Try it out" button
+
+  4. POST /posts - create post
+     Just click "Try it out" button
+
+  5. GET /posts - get posts list
+     Just click "Try it out" button
+
+  6. GET /posts/{id} - get post by id
+     1. Take post id from GET /posts endpoint
+     2. Paste it in {id} section
+     3. Click "Try it out" button
+
+  7. PATCH /posts/{id} - update post
+     1. Take post id from GET /posts endpoint
+     2. Paste it in {id} section
+     3. Type new post content
+     4. Click "Try it out" button
+
+  8. DELETE /posts/{id} - delete post
+     1. Take post id from GET /posts endpoint
+     2. Paste it in {id} section
+     3. Click "Try it out" button
+
+  9. POST /posts/{id}/archive - archive post
+     1. Take post id from GET /posts endpoint
+     2. Paste it in {id} section
+     3. Click "Try it out" button
+
+  10. POST /posts/{id}/unarchive - unarchive post
+     1. Take post id from GET /posts endpoint
+     2. Paste it in {id} section
+     3. Click "Try it out" button
+  ```
+
 **Auth Microservice**
 
 - Added swagger - available at `http://localhost:3002/swagger`
