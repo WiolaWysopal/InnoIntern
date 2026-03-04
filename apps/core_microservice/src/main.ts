@@ -42,6 +42,15 @@ async function bootstrap() {
     .setTitle('Core Microservice API')
     .setDescription('API Gateway (Core Microservice)')
     .setVersion('1.0')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description: 'Paste JWT token here',
+      },
+      'access-token'
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
