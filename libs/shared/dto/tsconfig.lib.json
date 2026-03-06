@@ -3,9 +3,10 @@
   "compilerOptions": {
     "baseUrl": ".",
     "rootDir": "src",
-    "outDir": "../../../dist/out-tsc/libs/shared/dto",
-    "tsBuildInfoFile": "../../../dist/out-tsc/libs/shared/dto/tsconfig.lib.tsbuildinfo",
-    "emitDeclarationOnly": true,
+    "outDir": "./dist",
+    "tsBuildInfoFile": "./dist/tsconfig.lib.tsbuildinfo",
+    "declaration": true,
+    "emitDeclarationOnly": false,
     "forceConsistentCasingInFileNames": true,
     "types": ["node"]
   },
