@@ -4,6 +4,11 @@
     "paths": {
       "@org/db": ["packages/db/src/index.ts"]
     },
+
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "useDefineForClassFields": false,
+
     "composite": true,
     "declarationMap": true,
     "emitDeclarationOnly": true,
