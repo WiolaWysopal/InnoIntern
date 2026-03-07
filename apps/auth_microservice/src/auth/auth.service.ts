@@ -13,6 +13,7 @@ import { RegisterDto } from './dto/register.dto';
 
 import type { StringValue } from 'ms';
 import { Prisma } from '@prisma/client';
+import { ConfigService } from '@nestjs/config';
 
 type AccessPayload = {
   sub: string; // userId
@@ -23,21 +24,29 @@ type AccessPayload = {
 export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly jwt: JwtService
+    private readonly jwt: JwtService,
+    private readonly configService: ConfigService
   ) {}
 
   private accessSecret() {
-    const v = process.env.JWT_ACCESS_SECRET;
-    if (!v) throw new Error('Missing JWT_ACCESS_SECRET');
-    return v;
+    const accessSecret = this.configService.get<string>('JWT_ACCESS_SECRET');
+
+    if (!accessSecret) {
+      throw new Error('Missing JWT_ACCESS_SECRET');
+    }
+
+    return accessSecret;
   }
 
   private accessExpiresIn(): StringValue {
-    return (process.env.JWT_ACCESS_EXPIRES_IN ?? '15m') as StringValue;
+    return (this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') ??
+      '15m') as StringValue;
   }
 
   private refreshTtlDays() {
-    return Number(process.env.REFRESH_TOKEN_TTL_DAYS ?? '30');
+    return Number(
+      this.configService.get<string>('REFRESH_TOKEN_TTL_DAYS') ?? '30'
+    );
   }
 
   private signAccessToken(payload: AccessPayload) {

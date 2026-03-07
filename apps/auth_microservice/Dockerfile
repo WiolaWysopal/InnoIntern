@@ -28,6 +28,6 @@ RUN npx nx build auth_microservice --verbose --skip-nx-cache
 RUN npx nx run auth_microservice:prune-lockfile --skip-nx-cache
 RUN npx nx run auth_microservice:copy-workspace-modules --skip-nx-cache
 
-WORKDIR /app/apps/auth_microservice/dist
+WORKDIR /app
 
-CMD ["node", "main.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy --schema=./packages/db/prisma/schema.prisma && node apps/auth_microservice/dist/main.js"]
