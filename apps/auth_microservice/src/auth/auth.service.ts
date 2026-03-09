@@ -256,11 +256,7 @@ export class AuthService {
         throw new ConflictException('Provided data is already in use');
       }
 
-      if (e instanceof Error) {
-        throw e;
-      }
-
-      throw new BadRequestException('Registration failed');
+      throw e;
     }
   }
 }
