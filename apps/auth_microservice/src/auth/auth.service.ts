@@ -14,6 +14,7 @@ import { RegisterDto } from './dto/register.dto';
 import type { StringValue } from 'ms';
 import { Prisma } from '@prisma/client';
 import { ConfigService } from '@nestjs/config';
+import { UserRole, AuthProvider } from '@prisma/client';
 
 type AccessPayload = {
   sub: string; // userId
@@ -195,7 +196,7 @@ export class AuthService {
         await tx.user.create({
           data: {
             id: userId,
-            role: 'User',
+            role: UserRole.User,
             disabled: false,
             createdAt: now,
             updatedAt: now,
@@ -212,7 +213,7 @@ export class AuthService {
             userId,
             email: dto.email,
             passwordHash,
-            provider: 'local',
+            provider: AuthProvider.local,
             providerId: null,
             lastLoginAt: null,
             createdAt: now,
