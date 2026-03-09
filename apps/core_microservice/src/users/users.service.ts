@@ -3,6 +3,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { randomUUID } from 'crypto';
+import { AuthProvider, UserRole } from '@prisma/client';
 
 @Injectable()
 export class UsersService {
@@ -24,7 +25,7 @@ export class UsersService {
     await this.prisma.user.create({
       data: {
         id: userId,
-        role: dto.role ?? 'User',
+        role: dto.role ?? UserRole.User,
         disabled: dto.disabled ?? false,
         updatedAt: new Date(),
         createdById: null,
@@ -38,7 +39,7 @@ export class UsersService {
         userId,
         email: dto.email,
         passwordHash: dto.passwordHash,
-        provider: dto.provider ?? 'local',
+        provider: dto.provider ?? AuthProvider.local,
         providerId: dto.providerId ?? null,
         lastLoginAt: null,
         updatedAt: new Date(),
