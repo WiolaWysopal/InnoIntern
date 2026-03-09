@@ -192,7 +192,6 @@ export class AuthService {
 
     try {
       const profileId = await this.prisma.$transaction(async (tx) => {
-        // 1) User (auth.users)
         await tx.user.create({
           data: {
             id: userId,
@@ -206,7 +205,6 @@ export class AuthService {
           select: { id: true },
         });
 
-        // 2) Account (auth.accounts)
         await tx.account.create({
           data: {
             id: randomUUID(),
@@ -224,7 +222,6 @@ export class AuthService {
           select: { id: true },
         });
 
-        // 3) Profile (main.profiles)
         const profile = await tx.profile.create({
           data: {
             id: randomUUID(),
@@ -256,7 +253,7 @@ export class AuthService {
         e instanceof Prisma.PrismaClientKnownRequestError &&
         e.code === 'P2002'
       ) {
-        throw new ConflictException('Email or username already in use');
+        throw new ConflictException('Provided data is already in use');
       }
 
       if (e instanceof Error) {
