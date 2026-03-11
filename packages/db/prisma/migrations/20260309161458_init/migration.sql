@@ -7,10 +7,16 @@ CREATE SCHEMA IF NOT EXISTS "main";
 -- CreateSchema
 CREATE SCHEMA IF NOT EXISTS "notification";
 
+-- CreateEnum
+CREATE TYPE "auth"."UserRole" AS ENUM ('User', 'Admin');
+
+-- CreateEnum
+CREATE TYPE "auth"."AuthProvider" AS ENUM ('local', 'google', 'github');
+
 -- CreateTable
 CREATE TABLE "auth"."users" (
     "id" VARCHAR(36) NOT NULL,
-    "role" VARCHAR(20) NOT NULL DEFAULT 'User',
+    "role" "auth"."UserRole" NOT NULL DEFAULT 'User',
     "disabled" BOOLEAN NOT NULL DEFAULT false,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -26,7 +32,7 @@ CREATE TABLE "auth"."accounts" (
     "user_id" VARCHAR(36) NOT NULL,
     "email" VARCHAR(255) NOT NULL,
     "password_hash" VARCHAR(255) NOT NULL,
-    "provider" VARCHAR(20) NOT NULL DEFAULT 'local',
+    "provider" "auth"."AuthProvider" NOT NULL DEFAULT 'local',
     "provider_id" VARCHAR(255),
     "last_login_at" TIMESTAMP(3),
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -179,6 +185,17 @@ CREATE TABLE "main"."audit_logs" (
     "updated_by" VARCHAR(36),
 
     CONSTRAINT "audit_logs_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "auth"."sessions" (
+    "id" VARCHAR(36) NOT NULL,
+    "user_id" VARCHAR(36) NOT NULL,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "expires_at" TIMESTAMP(3) NOT NULL,
+    "revoked_at" TIMESTAMP(3),
+
+    CONSTRAINT "sessions_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -400,6 +417,9 @@ ALTER TABLE "main"."audit_logs" ADD CONSTRAINT "audit_logs_created_by_fkey" FORE
 
 -- AddForeignKey
 ALTER TABLE "main"."audit_logs" ADD CONSTRAINT "audit_logs_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "auth"."users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "auth"."sessions" ADD CONSTRAINT "sessions_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "auth"."users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "main"."posts_assets" ADD CONSTRAINT "posts_assets_post_id_fkey" FOREIGN KEY ("post_id") REFERENCES "main"."posts"("id") ON DELETE CASCADE ON UPDATE CASCADE;

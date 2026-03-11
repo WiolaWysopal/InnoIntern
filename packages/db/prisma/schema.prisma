@@ -12,12 +12,31 @@ datasource db {
 }
 
 //////////////////////
+// ENUM
+//////////////////////
+
+enum UserRole {
+  User
+  Admin
+
+  @@schema("auth")
+}
+
+enum AuthProvider {
+  local
+  google
+  github
+
+  @@schema("auth")
+}
+
+//////////////////////
 // AUTH SCHEMA
 //////////////////////
 
 model User {
   id       String  @id @db.VarChar(36)
-  role     String  @default("User") @db.VarChar(20)
+  role     UserRole @default(User)
   disabled Boolean @default(false)
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -101,7 +120,7 @@ model Account {
 
   passwordHash String @map("password_hash") @db.VarChar(255)
 
-  provider   String  @default("local") @db.VarChar(20)
+  provider   AuthProvider @default(local)
   providerId String? @map("provider_id") @db.VarChar(255)
 
   lastLoginAt DateTime? @map("last_login_at")

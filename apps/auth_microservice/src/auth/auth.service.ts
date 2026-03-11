@@ -15,6 +15,8 @@ import type { StringValue } from 'ms';
 import { Prisma } from '@prisma/client';
 import { RedisAuthRepository } from './redis/redis-auth.repository';
 import type { GoogleUser } from './google.strategy';
+import { ConfigService } from '@nestjs/config';
+import { UserRole, AuthProvider } from '@prisma/client';
 
 type AccessPayload = {
   sub: string; // userId
@@ -26,21 +28,29 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
-    private readonly redisAuthRepo: RedisAuthRepository
+    private readonly redisAuthRepo: RedisAuthRepository,
+    private readonly configService: ConfigService
   ) {}
 
   private accessSecret() {
-    const v = process.env.JWT_ACCESS_SECRET;
-    if (!v) throw new Error('Missing JWT_ACCESS_SECRET');
-    return v;
+    const accessSecret = this.configService.get<string>('JWT_ACCESS_SECRET');
+
+    if (!accessSecret) {
+      throw new Error('Missing JWT_ACCESS_SECRET');
+    }
+
+    return accessSecret;
   }
 
   private accessExpiresIn(): StringValue {
-    return (process.env.JWT_ACCESS_EXPIRES_IN ?? '15m') as StringValue;
+    return (this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') ??
+      '15m') as StringValue;
   }
 
   private refreshTtlDays() {
-    return Number(process.env.REFRESH_TOKEN_TTL_DAYS ?? '30');
+    return Number(
+      this.configService.get<string>('REFRESH_TOKEN_TTL_DAYS') ?? '30'
+    );
   }
 
   private signAccessToken(payload: AccessPayload) {
@@ -162,11 +172,10 @@ export class AuthService {
 
     try {
       const profileId = await this.prisma.$transaction(async (tx) => {
-        // 1) User (auth.users)
         await tx.user.create({
           data: {
             id: userId,
-            role: 'User',
+            role: UserRole.User,
             disabled: false,
             createdAt: now,
             updatedAt: now,
@@ -176,14 +185,13 @@ export class AuthService {
           select: { id: true },
         });
 
-        // 2) Account (auth.accounts)
         await tx.account.create({
           data: {
             id: randomUUID(),
             userId,
             email: dto.email,
             passwordHash,
-            provider: 'local',
+            provider: AuthProvider.local,
             providerId: null,
             lastLoginAt: null,
             createdAt: now,
@@ -194,7 +202,6 @@ export class AuthService {
           select: { id: true },
         });
 
-        // 3) Profile (main.profiles)
         const profile = await tx.profile.create({
           data: {
             id: randomUUID(),
@@ -226,14 +233,10 @@ export class AuthService {
         e instanceof Prisma.PrismaClientKnownRequestError &&
         e.code === 'P2002'
       ) {
-        throw new ConflictException('Email or username already in use');
+        throw new ConflictException('Provided data is already in use');
       }
 
-      if (e instanceof Error) {
-        throw e;
-      }
-
-      throw new BadRequestException('Registration failed');
+      throw e;
     }
   }
   private async findOrCreateGoogleAccount(google: GoogleUser) {

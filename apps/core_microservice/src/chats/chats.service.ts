@@ -8,6 +8,8 @@ import { PrismaService } from '@org/db';
 import { randomUUID } from 'crypto';
 import { CreateChatDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
+import { ParticipantRole } from './enums/participant-role.enum';
+import { ChatType } from './enums/chat-type.enum';
 
 type Ctx = { userId: string; profileId: string };
 
@@ -40,16 +42,17 @@ export class ChatsService {
 
   private async ensureAdmin(chatId: string, profileId: string) {
     const m = await this.ensureMember(chatId, profileId);
-    if (m.role !== 'admin') throw new ForbiddenException('Admin role required');
+    if (m.role !== ParticipantRole.ADMIN)
+      throw new ForbiddenException('Admin role required');
     return m;
   }
 
   async create(dto: CreateChatDto, ctx: Ctx) {
     const now = new Date();
-    const type = dto.type ?? 'private';
+    const type = dto.type ?? ChatType.PRIVATE;
 
     const participantIds = new Set<string>(dto.participantProfileIds ?? []);
-    participantIds.add(ctx.profileId); // creator zawsze uczestnikiem
+    participantIds.add(ctx.profileId);
 
     return this.prisma.chat.create({
       data: {
@@ -65,7 +68,10 @@ export class ChatsService {
           create: Array.from(participantIds).map((pid) => ({
             id: randomUUID(),
             profileId: pid,
-            role: pid === ctx.profileId ? 'admin' : 'member',
+            role:
+              pid === ctx.profileId
+                ? ParticipantRole.ADMIN
+                : ParticipantRole.MEMBER,
             joinedAt: now,
             leftAt: null,
             createdAt: now,
