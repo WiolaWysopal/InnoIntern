@@ -1,8 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { AuthProvider, UserRole } from '@prisma/client';
 import {
   IsBoolean,
   IsDateString,
   IsEmail,
+  IsEnum,
   IsOptional,
   IsString,
   Length,
@@ -11,11 +13,10 @@ import {
 
 export class CreateUserDto {
   // User
-  @ApiPropertyOptional({ default: 'User' })
+  @ApiPropertyOptional({ enum: UserRole, default: UserRole.User })
   @IsOptional()
-  @IsString()
-  @Length(1, 20)
-  role?: string;
+  @IsEnum(UserRole)
+  role?: UserRole;
 
   @ApiPropertyOptional({ default: false })
   @IsOptional()
@@ -32,11 +33,10 @@ export class CreateUserDto {
   @MinLength(10)
   passwordHash!: string;
 
-  @ApiPropertyOptional({ default: 'local' })
+  @ApiPropertyOptional({ enum: AuthProvider, default: AuthProvider.local })
   @IsOptional()
-  @IsString()
-  @Length(1, 20)
-  provider?: string;
+  @IsEnum(AuthProvider)
+  provider?: AuthProvider;
 
   @ApiPropertyOptional()
   @IsOptional()

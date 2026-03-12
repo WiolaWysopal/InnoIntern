@@ -1,9 +1,13 @@
-import { IsIn, IsString } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
+import { IsEnum, IsString } from 'class-validator';
+import { ParticipantRole } from '../enums/participant-role.enum';
 
 export class AddParticipantDto {
+  @ApiProperty()
   @IsString()
   profileId!: string;
 
-  @IsIn(['member', 'admin'])
-  role!: string;
+  @ApiProperty({ enum: ParticipantRole, enumName: 'ParticipantRole' })
+  @IsEnum(ParticipantRole)
+  role!: ParticipantRole;
 }

@@ -3,7 +3,6 @@ import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { ValidateDto } from './dto/validate.dto';
 import { RefreshDto } from './dto/refresh.dto';
-import { LogoutDto } from './dto/logout.dto';
 import { RegisterDto } from './dto/register.dto';
 import { UseGuards, Req } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
@@ -11,6 +10,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import * as authRequestType from '../common/types/auth-request.type';
 import { GoogleAuthGuard } from './guards/google-auth.guard';
 import type { GoogleUser } from './google.strategy';
+import { LogoutDto } from '@org/shared-dto';
 
 @ApiTags('auth')
 @Controller('internal/auth')

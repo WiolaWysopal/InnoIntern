@@ -26,6 +26,9 @@
     },
     {
       "path": "./packages/db"
+    },
+    {
+      "path": "./libs/shared/dto"
     }
   ]
 }
