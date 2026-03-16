@@ -32,10 +32,10 @@ export class ChatsService {
   }
 
   private async ensureAdmin(chatId: string, profileId: string) {
-    const m = await this.ensureMember(chatId, profileId);
-    if (m.role !== ParticipantRole.ADMIN)
+    const chatMember = await this.ensureMember(chatId, profileId);
+    if (chatMember.role !== ParticipantRole.ADMIN)
       throw new ForbiddenException('Admin role required');
-    return m;
+    return chatMember;
   }
 
   async create(dto: CreateChatDto, ctx: Ctx) {
