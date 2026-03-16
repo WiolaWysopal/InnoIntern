@@ -17,8 +17,6 @@ import { ConfigService } from '@nestjs/config';
 import { UserRole, AuthProvider } from '@prisma/client';
 import { TAccessPayload } from './types/access-payload.type';
 
-
-
 @Injectable()
 export class AuthService {
   constructor(
