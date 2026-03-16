@@ -8,6 +8,7 @@ import { randomUUID } from 'crypto';
 import { CreateNotificationDto } from './dto/create-notification.dto';
 import { UpdateNotificationDto } from './dto/update-notification.dto';
 import { TCtx } from './types/context.type';
+import { mapUpdateNotificationDtoToData } from './mappers/update-notification.mapper';
 
 @Injectable()
 export class NotificationsService {
@@ -65,29 +66,23 @@ export class NotificationsService {
     const existing = await this.prisma.notification.findUnique({
       where: { id },
     });
-    if (!existing) throw new NotFoundException('Notification not found');
-    if (existing.createdById !== ctx.userId)
-      throw new ForbiddenException('Access denied');
 
-    let readAtUpdate: Date | null | undefined = undefined;
-    if (dto.isRead !== undefined) {
-      readAtUpdate = dto.isRead ? new Date() : null;
+    if (!existing) {
+      throw new NotFoundException('Notification not found');
+    }
+
+    if (existing.createdById !== ctx.userId) {
+      throw new ForbiddenException('Access denied');
     }
 
     return this.prisma.notification.update({
       where: { id },
-      data: {
-        ...(dto.type !== undefined ? { type: dto.type } : {}),
-        ...(dto.title !== undefined ? { title: dto.title } : {}),
-        ...(dto.message !== undefined ? { message: dto.message } : {}),
-        ...(dto.isRead !== undefined ? { isRead: dto.isRead } : {}),
-        ...(readAtUpdate !== undefined ? { readAt: readAtUpdate } : {}),
-        updatedAt: new Date(),
-        updatedById: ctx.userId,
-      },
+      data: mapUpdateNotificationDtoToData({
+        dto,
+        userId: ctx.userId,
+      }),
     });
   }
-
   // DELETE — tylko moje
   async remove(id: string, ctx: TCtx) {
     const existing = await this.prisma.notification.findUnique({
