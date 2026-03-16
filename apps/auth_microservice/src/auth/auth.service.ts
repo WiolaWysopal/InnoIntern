@@ -15,11 +15,9 @@ import type { StringValue } from 'ms';
 import { Prisma } from '@prisma/client';
 import { ConfigService } from '@nestjs/config';
 import { UserRole, AuthProvider } from '@prisma/client';
+import { TAccessPayload } from './types/access-payload.type';
 
-type AccessPayload = {
-  sub: string; // userId
-  profileId: string; // profileId
-};
+
 
 @Injectable()
 export class AuthService {
@@ -50,7 +48,7 @@ export class AuthService {
     );
   }
 
-  private signAccessToken(payload: AccessPayload) {
+  private signAccessToken(payload: TAccessPayload) {
     return this.jwt.sign(payload, {
       secret: this.accessSecret(),
       expiresIn: this.accessExpiresIn(),
@@ -113,7 +111,7 @@ export class AuthService {
 
   async validate(accessToken: string) {
     try {
-      const payload = this.jwt.verify<AccessPayload>(accessToken, {
+      const payload = this.jwt.verify<TAccessPayload>(accessToken, {
         secret: this.accessSecret(),
       });
 
