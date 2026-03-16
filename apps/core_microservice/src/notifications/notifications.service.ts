@@ -7,8 +7,7 @@ import { PrismaService } from '@org/db';
 import { randomUUID } from 'crypto';
 import { CreateNotificationDto } from './dto/create-notification.dto';
 import { UpdateNotificationDto } from './dto/update-notification.dto';
-
-type Ctx = { userId: string };
+import { TCtx } from './types/context.type';
 
 @Injectable()
 export class NotificationsService {
@@ -19,7 +18,7 @@ export class NotificationsService {
   }
 
   // CREATE
-  async create(dto: CreateNotificationDto, ctx: Ctx) {
+  async create(dto: CreateNotificationDto, ctx: TCtx) {
     const now = new Date();
     const isRead = dto.isRead ?? false;
 
@@ -42,7 +41,7 @@ export class NotificationsService {
   }
 
   // READ LIST — tylko moje
-  async findAll(ctx: Ctx, query?: { isRead?: boolean }) {
+  async findAll(ctx: TCtx, query?: { isRead?: boolean }) {
     return this.prisma.notification.findMany({
       where: {
         createdById: ctx.userId,
@@ -53,7 +52,7 @@ export class NotificationsService {
   }
 
   // READ ONE — tylko moje
-  async findOne(id: string, ctx: Ctx) {
+  async findOne(id: string, ctx: TCtx) {
     const n = await this.prisma.notification.findUnique({ where: { id } });
     if (!n) throw new NotFoundException('Notification not found');
     if (n.createdById !== ctx.userId)
@@ -62,7 +61,7 @@ export class NotificationsService {
   }
 
   // UPDATE — tylko moje
-  async update(id: string, dto: UpdateNotificationDto, ctx: Ctx) {
+  async update(id: string, dto: UpdateNotificationDto, ctx: TCtx) {
     const existing = await this.prisma.notification.findUnique({
       where: { id },
     });
@@ -90,7 +89,7 @@ export class NotificationsService {
   }
 
   // DELETE — tylko moje
-  async remove(id: string, ctx: Ctx) {
+  async remove(id: string, ctx: TCtx) {
     const existing = await this.prisma.notification.findUnique({
       where: { id },
     });
