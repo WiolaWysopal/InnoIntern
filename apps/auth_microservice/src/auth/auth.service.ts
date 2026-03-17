@@ -17,11 +17,7 @@ import { RedisAuthRepository } from './redis/redis-auth.repository';
 import type { GoogleUser } from './google.strategy';
 import { ConfigService } from '@nestjs/config';
 import { UserRole, AuthProvider } from '@prisma/client';
-
-type AccessPayload = {
-  sub: string; // userId
-  profileId: string; // profileId
-};
+import { TAccessPayload } from './types/access-payload.type';
 
 @Injectable()
 export class AuthService {
@@ -53,7 +49,7 @@ export class AuthService {
     );
   }
 
-  private signAccessToken(payload: AccessPayload) {
+  private signAccessToken(payload: TAccessPayload) {
     return this.jwt.sign(payload, {
       secret: this.accessSecret(),
       expiresIn: this.accessExpiresIn(),
@@ -109,7 +105,7 @@ export class AuthService {
 
   async validate(accessToken: string) {
     try {
-      const payload = this.jwt.verify<AccessPayload>(accessToken, {
+      const payload = this.jwt.verify<TAccessPayload>(accessToken, {
         secret: this.accessSecret(),
       });
 
