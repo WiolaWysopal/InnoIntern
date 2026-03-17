@@ -1,7 +1,13 @@
-import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 export class CreateMessageDto {
-  @IsString()
+  @IsUUID()
   chatId!: string;
 
   @IsString()
@@ -10,6 +16,6 @@ export class CreateMessageDto {
   content!: string;
 
   @IsOptional()
-  @IsString()
+  @IsUUID()
   replyToMessageId?: string;
 }

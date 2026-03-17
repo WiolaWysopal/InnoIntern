@@ -8,8 +8,7 @@ import { PrismaService } from '@org/db';
 import { randomUUID } from 'crypto';
 import { CreateMessageDto } from './dto/create-message.dto';
 import { UpdateMessageDto } from './dto/update-message.dto';
-
-type Ctx = { userId: string; profileId: string };
+import { TCtx } from './types/context.type';
 
 @Injectable()
 export class MessagesService {
@@ -27,7 +26,7 @@ export class MessagesService {
     if (!m || m.leftAt) throw new ForbiddenException('Not a chat participant');
   }
 
-  async create(dto: CreateMessageDto, ctx: Ctx) {
+  async create(dto: CreateMessageDto, ctx: TCtx) {
     const now = new Date();
 
     // chat musi istnieć + membership
@@ -81,7 +80,7 @@ export class MessagesService {
   }
 
   async findAll(
-    ctx: Pick<Ctx, 'profileId'>,
+    ctx: Pick<TCtx, 'profileId'>,
     query: { chatId: string; includeDeleted?: boolean }
   ) {
     await this.ensureMember(query.chatId, ctx.profileId);
@@ -96,7 +95,7 @@ export class MessagesService {
     });
   }
 
-  async findOne(id: string, ctx: Pick<Ctx, 'profileId'>) {
+  async findOne(id: string, ctx: Pick<TCtx, 'profileId'>) {
     const msg = await this.prisma.message.findUnique({
       where: { id },
       include: { assets: true },
@@ -109,7 +108,7 @@ export class MessagesService {
     return msg;
   }
 
-  async update(id: string, dto: UpdateMessageDto, ctx: Ctx) {
+  async update(id: string, dto: UpdateMessageDto, ctx: TCtx) {
     const existing = await this.prisma.message.findUnique({
       where: { id },
       select: { id: true, chatId: true, profileId: true, deleted: true },
@@ -134,7 +133,7 @@ export class MessagesService {
     });
   }
 
-  async remove(id: string, ctx: Ctx) {
+  async remove(id: string, ctx: TCtx) {
     const existing = await this.prisma.message.findUnique({
       where: { id },
       select: { id: true, chatId: true, profileId: true, deleted: true },
