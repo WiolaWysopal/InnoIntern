@@ -2,11 +2,12 @@ import { Module } from '@nestjs/common';
 import { PostsController } from './posts.controller';
 import { PostsService } from './posts.service';
 import { AuthModule } from '../auth/auth.module';
+import { PostsRepository } from './repository/posts.repository';
 
 @Module({
   imports: [AuthModule],
   controllers: [PostsController],
-  providers: [PostsService],
+  providers: [PostsService, PostsRepository],
   exports: [PostsService],
 })
 export class PostsModule {}

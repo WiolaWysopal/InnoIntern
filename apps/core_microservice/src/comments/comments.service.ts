@@ -8,11 +8,7 @@ import { PrismaService } from '@org/db';
 import { randomUUID } from 'crypto';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
-
-type Ctx = {
-  userId: string;
-  profileId: string;
-};
+import { TCtx } from './types/comments.types';
 
 @Injectable()
 export class CommentsService {
@@ -22,7 +18,7 @@ export class CommentsService {
     return { ok: true, module: 'comments' };
   }
 
-  async create(dto: CreateCommentDto, ctx: Ctx) {
+  async create(dto: CreateCommentDto, ctx: TCtx) {
     const now = new Date();
 
     // post musi istnieć
@@ -67,7 +63,7 @@ export class CommentsService {
   }
 
   async findAll(
-    ctx: Pick<Ctx, 'profileId'>,
+    ctx: Pick<TCtx, 'profileId'>,
     query?: { postId?: string; parentCommentId?: string | null }
   ) {
     // Basic list: zwykle listujemy komentarze dla posta.
@@ -102,7 +98,7 @@ export class CommentsService {
     return comment;
   }
 
-  async update(id: string, dto: UpdateCommentDto, ctx: Ctx) {
+  async update(id: string, dto: UpdateCommentDto, ctx: TCtx) {
     const existing = await this.prisma.comment.findUnique({
       where: { id },
       select: { id: true, profileId: true },
@@ -124,7 +120,7 @@ export class CommentsService {
     });
   }
 
-  async remove(id: string, ctx: Ctx) {
+  async remove(id: string, ctx: TCtx) {
     const existing = await this.prisma.comment.findUnique({
       where: { id },
       select: { id: true, profileId: true },
