@@ -8,8 +8,6 @@ import { AuthController } from '../auth/auth.controller';
 import { AuthService } from '../auth/auth.service';
 import { PostsController } from '../posts/posts.controller';
 import { PostsService } from '../posts/posts.service';
-import { CommentsController } from '../comments/comments.controller';
-import { CommentsService } from '../comments/comments.service';
 import { ChatsController } from '../chats/chats.controller';
 import { ChatsService } from '../chats/chats.service';
 import { NotificationsController } from '../notifications/notifications.controller';
@@ -18,15 +16,15 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { MessagesController } from '../messages/messages.controller';
 import { MessagesService } from '../messages/messages.service';
 import { UsersModule } from '../users/users.module';
+import { CommentsModule } from '../comments/comments.module';
 
 @Module({
-  imports: [DbModule, PrismaModule, UsersModule],
+  imports: [DbModule, PrismaModule, UsersModule, CommentsModule],
   controllers: [
     AppController,
     HealthController,
     AuthController,
     PostsController,
-    CommentsController,
     ChatsController,
     NotificationsController,
     MessagesController,
@@ -36,7 +34,6 @@ import { UsersModule } from '../users/users.module';
     HealthService,
     AuthService,
     PostsService,
-    CommentsService,
     ChatsService,
     NotificationsService,
     MessagesService,
