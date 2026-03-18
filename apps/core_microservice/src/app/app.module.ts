@@ -6,43 +6,26 @@ import { HealthService } from '../health/health.service';
 import { HealthController } from '../health/health.controller';
 import { AuthController } from '../auth/auth.controller';
 import { AuthService } from '../auth/auth.service';
-import { UsersController } from '../users/users.controller';
-import { UsersService } from '../users/users.service';
-import { PostsController } from '../posts/posts.controller';
-import { PostsService } from '../posts/posts.service';
-import { CommentsController } from '../comments/comments.controller';
-import { CommentsService } from '../comments/comments.service';
-import { ChatsController } from '../chats/chats.controller';
-import { ChatsService } from '../chats/chats.service';
-import { NotificationsController } from '../notifications/notifications.controller';
-import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaModule } from '../prisma/prisma.module';
-import { MessagesController } from '../messages/messages.controller';
-import { MessagesService } from '../messages/messages.service';
+import { UsersModule } from '../users/users.module';
+import { CommentsModule } from '../comments/comments.module';
+import { NotificationsModule } from '../notifications/notifications.module';
+import { ChatsModule } from '../chats/chats.module';
+import { PostsModule } from '../posts/posts.module';
+import { MessagesModule } from '../messages/messages.module';
 
 @Module({
-  imports: [DbModule, PrismaModule],
-  controllers: [
-    AppController,
-    HealthController,
-    AuthController,
-    UsersController,
-    PostsController,
-    CommentsController,
-    ChatsController,
-    NotificationsController,
-    MessagesController,
+  imports: [
+    DbModule,
+    PrismaModule,
+    UsersModule,
+    CommentsModule,
+    NotificationsModule,
+    ChatsModule,
+    PostsModule,
+    MessagesModule,
   ],
-  providers: [
-    AppService,
-    HealthService,
-    AuthService,
-    UsersService,
-    PostsService,
-    CommentsService,
-    ChatsService,
-    NotificationsService,
-    MessagesService,
-  ],
+  controllers: [AppController, HealthController, AuthController],
+  providers: [AppService, HealthService, AuthService],
 })
 export class AppModule {}
