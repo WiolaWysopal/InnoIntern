@@ -18,6 +18,9 @@ import type { GoogleUser } from './google.strategy';
 import { ConfigService } from '@nestjs/config';
 import { UserRole, AuthProvider } from '@prisma/client';
 import { TAccessPayload } from './types/access-payload.type';
+import { AuthTokensResponse } from './types/auth-tokens-response.type';
+import { ValidateTokenResponse } from './types/validate-token-response.type';
+import { LogoutResponse } from './types/logout-response.type';
 
 @Injectable()
 export class AuthService {
@@ -85,7 +88,7 @@ export class AuthService {
     return { refreshTokenId };
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto): Promise<AuthTokensResponse> {
     const account = await this.getAccountByEmail(dto.email);
     if (!account) throw new UnauthorizedException('Invalid credentials');
 
@@ -103,7 +106,7 @@ export class AuthService {
     return { accessToken, refreshTokenId };
   }
 
-  async validate(accessToken: string) {
+  async validate(accessToken: string): Promise<ValidateTokenResponse> {
     try {
       const payload = this.jwt.verify<TAccessPayload>(accessToken, {
         secret: this.accessSecret(),
@@ -115,7 +118,7 @@ export class AuthService {
     }
   }
 
-  async refresh(refreshTokenId: string) {
+  async refresh(refreshTokenId: string): Promise<AuthTokensResponse> {
     const session = await this.redisAuthRepo.findSessionByTokenId(
       refreshTokenId
     );
@@ -136,12 +139,12 @@ export class AuthService {
     return { accessToken, refreshTokenId: newId };
   }
 
-  async logout(refreshTokenId: string) {
+  async logout(refreshTokenId: string): Promise<LogoutResponse> {
     await this.redisAuthRepo.deleteSessionByTokenId(refreshTokenId);
     return { ok: true };
   }
 
-  async register(dto: RegisterDto) {
+  async register(dto: RegisterDto): Promise<AuthTokensResponse> {
     const [emailTaken, usernameTaken] = await Promise.all([
       this.prisma.account.findUnique({
         where: { email: dto.email },
@@ -310,7 +313,7 @@ export class AuthService {
 
     return { userId, profileId };
   }
-  async googleLogin(google: GoogleUser) {
+  async googleLogin(google: GoogleUser): Promise<AuthTokensResponse> {
     const { userId, profileId } = await this.findOrCreateGoogleAccount(google);
 
     const finalProfileId =
