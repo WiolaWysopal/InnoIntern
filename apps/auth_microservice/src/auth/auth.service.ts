@@ -63,7 +63,7 @@ export class AuthService {
     });
   }
 
-  private async getSomeProfileId(userId: string) {
+  private async getProfileIdByUserId(userId: string) {
     const profile = await this.prisma.profile.findFirst({
       where: { userId },
       select: { id: true },
@@ -92,7 +92,7 @@ export class AuthService {
     const ok = await bcrypt.compare(dto.password, account.passwordHash);
     if (!ok) throw new UnauthorizedException('Invalid credentials');
 
-    const profileId = await this.getSomeProfileId(account.userId);
+    const profileId = await this.getProfileIdByUserId(account.userId);
 
     const accessToken = this.signAccessToken({
       sub: account.userId,
@@ -121,7 +121,7 @@ export class AuthService {
     );
     if (!session) throw new UnauthorizedException('Invalid refresh token');
 
-    const profileId = await this.getSomeProfileId(session.userId);
+    const profileId = await this.getProfileIdByUserId(session.userId);
     const accessToken = this.signAccessToken({
       sub: session.userId,
       profileId,
@@ -313,7 +313,7 @@ export class AuthService {
   async googleLogin(google: GoogleUser) {
     const { userId, profileId } = await this.findOrCreateGoogleAccount(google);
 
-    const finalProfileId = profileId ?? (await this.getSomeProfileId(userId));
+    const finalProfileId = profileId ?? (await this.getProfileIdByUserId(userId));
 
     const accessToken = this.signAccessToken({
       sub: userId,
