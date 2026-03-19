@@ -313,7 +313,8 @@ export class AuthService {
   async googleLogin(google: GoogleUser) {
     const { userId, profileId } = await this.findOrCreateGoogleAccount(google);
 
-    const finalProfileId = profileId ?? (await this.getProfileIdByUserId(userId));
+    const finalProfileId =
+      profileId ?? (await this.getProfileIdByUserId(userId));
 
     const accessToken = this.signAccessToken({
       sub: userId,
