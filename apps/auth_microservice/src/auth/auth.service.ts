@@ -3,6 +3,7 @@ import {
   UnauthorizedException,
   ConflictException,
   BadRequestException,
+  Logger,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '@org/db';
@@ -24,6 +25,7 @@ import { LogoutResponse } from './types/logout-response.type';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
@@ -113,7 +115,13 @@ export class AuthService {
       });
 
       return { valid: true, userId: payload.sub, profileId: payload.profileId };
-    } catch {
+    } catch (error: unknown) {
+      this.logger.warn(
+        `Access token validation failed: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`
+      );
+
       throw new UnauthorizedException('Invalid access token');
     }
   }
@@ -227,15 +235,20 @@ export class AuthService {
       const { refreshTokenId } = await this.issueSession(userId);
 
       return { accessToken, refreshTokenId };
-    } catch (e: unknown) {
+    } catch (error: unknown) {
+      this.logger.error(
+        `Register failed for email=${dto.email}`,
+        error instanceof Error ? error.stack : undefined
+      );
+
       if (
-        e instanceof Prisma.PrismaClientKnownRequestError &&
-        e.code === 'P2002'
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
       ) {
         throw new ConflictException('Provided data is already in use');
       }
 
-      throw e;
+      throw error;
     }
   }
   private async findOrCreateGoogleAccount(google: GoogleUser) {
