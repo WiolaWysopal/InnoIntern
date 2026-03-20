@@ -27,8 +27,6 @@ export class ChatsRepository {
         name: data.name,
         description: data.description,
         type: data.type,
-        createdAt: data.createdAt,
-        updatedAt: data.updatedAt,
         createdById: data.createdById,
         updatedById: data.updatedById,
         participants: {
@@ -99,13 +97,10 @@ export class ChatsRepository {
     profileId: string,
     userId: string
   ) {
-    const now = new Date();
-
     return this.prisma.chatParticipant.update({
       where: { profileId_chatId: { profileId, chatId } },
       data: {
-        leftAt: now,
-        updatedAt: now,
+        leftAt: new Date(),
         updatedById: userId,
       },
     });
