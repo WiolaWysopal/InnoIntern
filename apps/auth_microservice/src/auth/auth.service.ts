@@ -3,6 +3,7 @@ import {
   UnauthorizedException,
   ConflictException,
   BadRequestException,
+  Logger,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '@org/db';
@@ -18,9 +19,13 @@ import type { GoogleUser } from './google.strategy';
 import { ConfigService } from '@nestjs/config';
 import { UserRole, AuthProvider } from '@prisma/client';
 import { TAccessPayload } from './types/access-payload.type';
+import { AuthTokensResponse } from './types/auth-tokens-response.type';
+import { ValidateTokenResponse } from './types/validate-token-response.type';
+import { LogoutResponse } from './types/logout-response.type';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
@@ -63,7 +68,7 @@ export class AuthService {
     });
   }
 
-  private async getSomeProfileId(userId: string) {
+  private async getProfileIdByUserId(userId: string) {
     const profile = await this.prisma.profile.findFirst({
       where: { userId },
       select: { id: true },
@@ -85,14 +90,14 @@ export class AuthService {
     return { refreshTokenId };
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto): Promise<AuthTokensResponse> {
     const account = await this.getAccountByEmail(dto.email);
     if (!account) throw new UnauthorizedException('Invalid credentials');
 
     const ok = await bcrypt.compare(dto.password, account.passwordHash);
     if (!ok) throw new UnauthorizedException('Invalid credentials');
 
-    const profileId = await this.getSomeProfileId(account.userId);
+    const profileId = await this.getProfileIdByUserId(account.userId);
 
     const accessToken = this.signAccessToken({
       sub: account.userId,
@@ -103,25 +108,31 @@ export class AuthService {
     return { accessToken, refreshTokenId };
   }
 
-  async validate(accessToken: string) {
+  async validate(accessToken: string): Promise<ValidateTokenResponse> {
     try {
       const payload = this.jwt.verify<TAccessPayload>(accessToken, {
         secret: this.accessSecret(),
       });
 
       return { valid: true, userId: payload.sub, profileId: payload.profileId };
-    } catch {
+    } catch (error: unknown) {
+      this.logger.warn(
+        `Access token validation failed: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`
+      );
+
       throw new UnauthorizedException('Invalid access token');
     }
   }
 
-  async refresh(refreshTokenId: string) {
+  async refresh(refreshTokenId: string): Promise<AuthTokensResponse> {
     const session = await this.redisAuthRepo.findSessionByTokenId(
       refreshTokenId
     );
     if (!session) throw new UnauthorizedException('Invalid refresh token');
 
-    const profileId = await this.getSomeProfileId(session.userId);
+    const profileId = await this.getProfileIdByUserId(session.userId);
     const accessToken = this.signAccessToken({
       sub: session.userId,
       profileId,
@@ -136,12 +147,12 @@ export class AuthService {
     return { accessToken, refreshTokenId: newId };
   }
 
-  async logout(refreshTokenId: string) {
+  async logout(refreshTokenId: string): Promise<LogoutResponse> {
     await this.redisAuthRepo.deleteSessionByTokenId(refreshTokenId);
     return { ok: true };
   }
 
-  async register(dto: RegisterDto) {
+  async register(dto: RegisterDto): Promise<AuthTokensResponse> {
     const [emailTaken, usernameTaken] = await Promise.all([
       this.prisma.account.findUnique({
         where: { email: dto.email },
@@ -224,15 +235,20 @@ export class AuthService {
       const { refreshTokenId } = await this.issueSession(userId);
 
       return { accessToken, refreshTokenId };
-    } catch (e: unknown) {
+    } catch (error: unknown) {
+      this.logger.error(
+        `Register failed for email=${dto.email}`,
+        error instanceof Error ? error.stack : undefined
+      );
+
       if (
-        e instanceof Prisma.PrismaClientKnownRequestError &&
-        e.code === 'P2002'
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
       ) {
         throw new ConflictException('Provided data is already in use');
       }
 
-      throw e;
+      throw error;
     }
   }
   private async findOrCreateGoogleAccount(google: GoogleUser) {
@@ -310,10 +326,11 @@ export class AuthService {
 
     return { userId, profileId };
   }
-  async googleLogin(google: GoogleUser) {
+  async googleLogin(google: GoogleUser): Promise<AuthTokensResponse> {
     const { userId, profileId } = await this.findOrCreateGoogleAccount(google);
 
-    const finalProfileId = profileId ?? (await this.getSomeProfileId(userId));
+    const finalProfileId =
+      profileId ?? (await this.getProfileIdByUserId(userId));
 
     const accessToken = this.signAccessToken({
       sub: userId,
