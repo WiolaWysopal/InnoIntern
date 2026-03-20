@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@org/db';
+import { randomUUID } from 'crypto';
+import { ParticipantRole } from '../enums/participant-role.enum';
 import {
   TCreateChatRecordInput,
   TUpdateChatRecordInput,
@@ -30,7 +32,16 @@ export class ChatsRepository {
         createdById: data.createdById,
         updatedById: data.updatedById,
         participants: {
-          create: data.participants,
+          create: data.participantProfileIds.map((profileId) => ({
+            id: randomUUID(),
+            profileId,
+            role:
+              profileId === data.adminProfileId
+                ? ParticipantRole.ADMIN
+                : ParticipantRole.MEMBER,
+            createdById: data.createdById,
+            updatedById: null,
+          })),
         },
       },
       include: {
