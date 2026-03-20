@@ -32,3 +32,8 @@ export type TUpdateChatRecordInput = {
   updatedAt: Date;
   updatedById: string;
 };
+
+export type TChatRequestContext = {
+  userId: string;
+  profileId: string;
+};
