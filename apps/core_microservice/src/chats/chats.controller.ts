@@ -1,10 +1,8 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
-  Headers,
   Param,
   Patch,
   Post,
@@ -13,6 +11,9 @@ import { ApiHeader, ApiParam, ApiTags } from '@nestjs/swagger';
 import { ChatsService } from './chats.service';
 import { CreateChatDto } from './dto/create-chat.dto';
 import { UpdateChatDto } from './dto/update-chat.dto';
+import { ChatCtx } from './decorators/chat-ctx.decorator';
+import { ProfileId } from './decorators/profile-id.decorator';
+import type { TChatRequestContext } from './types/chats.repository.types';
 
 @ApiTags('chats')
 @Controller('chats')
@@ -24,43 +25,23 @@ export class ChatsController {
     return this.chatsService.health();
   }
 
-  private getCtx(headers: Record<string, string | undefined>) {
-    const userId = headers['x-user-id'];
-    const profileId = headers['x-profile-id'];
-    if (!userId || !profileId)
-      throw new BadRequestException('Missing x-user-id or x-profile-id header');
-    return { userId, profileId };
-  }
-
   @ApiHeader({ name: 'x-user-id', required: true })
   @ApiHeader({ name: 'x-profile-id', required: true })
   @Post()
-  create(
-    @Body() dto: CreateChatDto,
-    @Headers() headers: Record<string, string | undefined>
-  ) {
-    return this.chatsService.create(dto, this.getCtx(headers));
+  create(@Body() dto: CreateChatDto, @ChatCtx() ctx: TChatRequestContext) {
+    return this.chatsService.create(dto, ctx);
   }
 
   @ApiHeader({ name: 'x-profile-id', required: true })
   @Get()
-  findAll(@Headers() headers: Record<string, string | undefined>) {
-    const profileId = headers['x-profile-id'];
-    if (!profileId)
-      throw new BadRequestException('Missing x-profile-id header');
+  findAll(@ProfileId() profileId: string) {
     return this.chatsService.findAll({ profileId });
   }
 
   @ApiHeader({ name: 'x-profile-id', required: true })
   @ApiParam({ name: 'id' })
   @Get(':id')
-  findOne(
-    @Param('id') id: string,
-    @Headers() headers: Record<string, string | undefined>
-  ) {
-    const profileId = headers['x-profile-id'];
-    if (!profileId)
-      throw new BadRequestException('Missing x-profile-id header');
+  findOne(@Param('id') id: string, @ProfileId() profileId: string) {
     return this.chatsService.findOne(id, { profileId });
   }
 
@@ -71,21 +52,15 @@ export class ChatsController {
   update(
     @Param('id') id: string,
     @Body() dto: UpdateChatDto,
-    @Headers() headers: Record<string, string | undefined>
+    @ChatCtx() ctx: TChatRequestContext
   ) {
-    return this.chatsService.update(id, dto, this.getCtx(headers));
+    return this.chatsService.update(id, dto, ctx);
   }
 
   @ApiHeader({ name: 'x-profile-id', required: true })
   @ApiParam({ name: 'id' })
   @Delete(':id')
-  remove(
-    @Param('id') id: string,
-    @Headers() headers: Record<string, string | undefined>
-  ) {
-    const profileId = headers['x-profile-id'];
-    if (!profileId)
-      throw new BadRequestException('Missing x-profile-id header');
+  remove(@Param('id') id: string, @ProfileId() profileId: string) {
     return this.chatsService.remove(id, { profileId });
   }
 }
