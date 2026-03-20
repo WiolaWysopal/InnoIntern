@@ -72,36 +72,36 @@ export class PostsRepository {
   }
 
   async findFollowedProfileIds(profileId: string) {
-  const follows = await this.prisma.profileFollow.findMany({
-    where: {
-      followerProfileId: profileId,
-      accepted: true,
-    },
-    select: {
-      followedProfileId: true,
-    },
-  });
-
-  return follows.map((f) => f.followedProfileId);
-}
-async findFeedPosts(
-  where: Record<string, unknown>,
-  paging: { skip: number; take: number }
-) {
-  const [items, total] = await this.prisma.$transaction([
-    this.prisma.post.findMany({
-      where,
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      skip: paging.skip,
-      take: paging.take,
-      include: {
-        assets: true,
-        _count: { select: { likes: true, comments: true } },
+    const follows = await this.prisma.profileFollow.findMany({
+      where: {
+        followerProfileId: profileId,
+        accepted: true,
       },
-    }),
-    this.prisma.post.count({ where }),
-  ]);
+      select: {
+        followedProfileId: true,
+      },
+    });
 
-  return { items, total };
-}
+    return follows.map((f) => f.followedProfileId);
+  }
+  async findFeedPosts(
+    where: Record<string, unknown>,
+    paging: { skip: number; take: number }
+  ) {
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.post.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: paging.skip,
+        take: paging.take,
+        include: {
+          assets: true,
+          _count: { select: { likes: true, comments: true } },
+        },
+      }),
+      this.prisma.post.count({ where }),
+    ]);
+
+    return { items, total };
+  }
 }

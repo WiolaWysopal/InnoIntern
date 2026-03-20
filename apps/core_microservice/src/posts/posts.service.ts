@@ -104,78 +104,78 @@ export class PostsService {
   }
 
   async setArchived(id: string, archived: boolean, ctx: TCtx) {
-  const existing = await this.postsRepository.findBasicById(id);
+    const existing = await this.postsRepository.findBasicById(id);
 
-  if (!existing) {
-    throw new NotFoundException('Post not found');
+    if (!existing) {
+      throw new NotFoundException('Post not found');
+    }
+
+    if (existing.profileId !== ctx.profileId) {
+      throw new ForbiddenException('Access denied');
+    }
+
+    return this.postsRepository.update(id, {
+      isArchived: archived,
+      updatedAt: new Date(),
+      updatedById: ctx.userId,
+    });
   }
-
-  if (existing.profileId !== ctx.profileId) {
-    throw new ForbiddenException('Access denied');
-  }
-
-  return this.postsRepository.update(id, {
-    isArchived: archived,
-    updatedAt: new Date(),
-    updatedById: ctx.userId,
-  });
-}
 
   async feed(
-  ctx: Pick<TCtx, 'profileId'>,
-  paging?: { page?: number; limit?: number }
-) {
-  const { skip, take, page, limit } = this.normalizePaging(paging);
+    ctx: Pick<TCtx, 'profileId'>,
+    paging?: { page?: number; limit?: number }
+  ) {
+    const { skip, take, page, limit } = this.normalizePaging(paging);
 
-  const followedIds = await this.postsRepository.findFollowedProfileIds(
-    ctx.profileId
-  );
+    const followedIds = await this.postsRepository.findFollowedProfileIds(
+      ctx.profileId
+    );
 
-  const profileIds = Array.from(new Set([ctx.profileId, ...followedIds]));
+    const profileIds = Array.from(new Set([ctx.profileId, ...followedIds]));
 
-  const where = {
-    isArchived: false,
-    profileId: { in: profileIds },
-  };
+    const where = {
+      isArchived: false,
+      profileId: { in: profileIds },
+    };
 
-  const { items, total } = await this.postsRepository.findFeedPosts(where, {
-    skip,
-    take,
-  });
+    const { items, total } = await this.postsRepository.findFeedPosts(where, {
+      skip,
+      take,
+    });
 
-  return { items, total, page, limit };
-}
-
-  async search(
-  ctx: Pick<TCtx, 'profileId'>,
-  q: string,
-  paging?: { page?: number; limit?: number }
-) {
-  const query = (q ?? '').trim();
-
-  if (!query) {
-    throw new BadRequestException('Missing q query param');
+    return { items, total, page, limit };
   }
 
-  const { skip, take, page, limit } = this.normalizePaging(paging);
+  async search(
+    ctx: Pick<TCtx, 'profileId'>,
+    q: string,
+    paging?: { page?: number; limit?: number }
+  ) {
+    const query = (q ?? '').trim();
 
-  const followedIds = await this.postsRepository.findFollowedProfileIds(
-    ctx.profileId
-  );
+    if (!query) {
+      throw new BadRequestException('Missing q query param');
+    }
 
-  const profileIds = Array.from(new Set([ctx.profileId, ...followedIds]));
+    const { skip, take, page, limit } = this.normalizePaging(paging);
 
-  const where = {
-    isArchived: false,
-    profileId: { in: profileIds },
-    content: { contains: query, mode: 'insensitive' as const },
-  };
+    const followedIds = await this.postsRepository.findFollowedProfileIds(
+      ctx.profileId
+    );
 
-  const { items, total } = await this.postsRepository.findFeedPosts(where, {
-    skip,
-    take,
-  });
+    const profileIds = Array.from(new Set([ctx.profileId, ...followedIds]));
 
-  return { items, total, page, limit, q: query };
-}
+    const where = {
+      isArchived: false,
+      profileId: { in: profileIds },
+      content: { contains: query, mode: 'insensitive' as const },
+    };
+
+    const { items, total } = await this.postsRepository.findFeedPosts(where, {
+      skip,
+      take,
+    });
+
+    return { items, total, page, limit, q: query };
+  }
 }

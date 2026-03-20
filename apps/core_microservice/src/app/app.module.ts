@@ -39,11 +39,6 @@ import { AssetsService } from '../assets/assets.service';
     AuthController,
     AssetsController,
   ],
-  providers: [
-    AppService,
-    HealthService,
-    AuthService,
-    AssetsService,
-  ],
+  providers: [AppService, HealthService, AuthService, AssetsService],
 })
 export class AppModule {}
