@@ -11,6 +11,7 @@ import { ParticipantRole } from './enums/participant-role.enum';
 import { ChatType } from './enums/chat-type.enum';
 import { TCtx } from './types/context.type';
 import { ChatsRepository } from './repository/chats.repository';
+import { mapUpdateChatDtoToRecordInput } from './mappers/update-chat.mapper';
 
 @Injectable()
 export class ChatsService {
@@ -85,14 +86,10 @@ export class ChatsService {
       throw new NotFoundException('Chat not found');
     }
 
-    return this.chatsRepository.update(id, {
-      ...(dto.name !== undefined ? { name: dto.name } : {}),
-      ...(dto.description !== undefined
-        ? { description: dto.description }
-        : {}),
-      ...(dto.type !== undefined ? { type: dto.type } : {}),
-      updatedById: ctx.userId,
-    });
+    return this.chatsRepository.update(
+      id,
+      mapUpdateChatDtoToRecordInput(dto, ctx.userId)
+    );
   }
 
   async remove(id: string, ctx: Pick<TCtx, 'profileId'>) {
