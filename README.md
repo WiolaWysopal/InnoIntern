@@ -1182,3 +1182,61 @@ GOOGLE_CALLBACK_URL=google_callback_url_set_in_google_console
 | Invalid token         | `401 Unauthorized` |
 | Expired token         | `401 Unauthorized` |
 | Redirect URI mismatch | Google OAuth error |
+
+## PR #4: Posts Management System (Backend)
+
+### File Upload Testing (Assets Module)
+
+To test the file upload functionality in the Core Microservice, follow the steps below:
+
+1. Go to the Auth Microservice Swagger
+
+   ```bash
+   http://localhost:3002/swagger
+   ```
+
+2. Register a new user using:
+
+   ```bash
+   POST /internal/auth/register
+   ```
+
+3. Log in using:
+
+   ```bash
+   POST /internal/auth/login
+   ```
+
+4. Copy the returned `accessToken` from the login response:
+
+   1. Open the Core Microservice Swagger
+      → http://localhost:3001/swagger (Docker)
+      → http://localhost:3000/swagger (NX)
+   2. Click the `Authorize` button and paste the copied `accessToken`.
+
+5. Verify that authentication works by testing:
+   ```bash
+   GET /posts/health
+   ```
+6. Go to the `Assets` section and select:
+
+   ```
+   POST /assets/upload
+   ```
+
+7. Click Try it out, then:
+
+   1. Choose one or more image or video files
+   2. `Click Execute`
+   3. If the upload is successful, the response will contain:
+      - asset metadata
+      - generated file name
+      - file path
+      - public URL
+      - total number of uploaded files
+
+8. If needed, uploaded files can be accessed via:
+
+   ```bash
+   http://localhost:3001/uploads/posts/{fileName}
+   ```
