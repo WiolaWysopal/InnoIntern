@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiConsumes,
   ApiOperation,
   ApiParam,
@@ -48,6 +49,21 @@ export class AssetsController {
 
   @ApiOperation({ summary: 'Upload images/videos' })
   @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        files: {
+          type: 'array',
+          items: {
+            type: 'string',
+            format: 'binary',
+          },
+        },
+      },
+      required: ['files'],
+    },
+  })
   @Post('upload')
   @UseInterceptors(FilesInterceptor('files', 10, multerAssetsConfig))
   async upload(

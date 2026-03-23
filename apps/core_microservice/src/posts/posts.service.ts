@@ -18,8 +18,63 @@ export class PostsService {
     return { ok: true, module: 'posts' };
   }
 
+  private normalizePaging(p?: { page?: number; limit?: number }) {
+    const page = p?.page ?? 1;
+    const limit = p?.limit ?? 20;
+
+    if (!Number.isFinite(page) || page < 1) {
+      throw new BadRequestException('page must be a number >= 1');
+    }
+
+    if (!Number.isFinite(limit) || limit < 1 || limit > 50) {
+      throw new BadRequestException('limit must be a number between 1 and 50');
+    }
+
+    const skip = (page - 1) * limit;
+    return { page, limit, skip, take: limit };
+  }
+
+  private normalizeAssetIds(assetIds?: string[]) {
+    if (assetIds === undefined) {
+      return undefined;
+    }
+
+    return Array.from(
+      new Set(assetIds.map((id) => id.trim()).filter((id) => id.length > 0))
+    );
+  }
+
+  private async validateOwnedAssets(
+    assetIds: string[] | undefined,
+    userId: string
+  ) {
+    const normalizedAssetIds = this.normalizeAssetIds(assetIds);
+
+    if (normalizedAssetIds === undefined) {
+      return undefined;
+    }
+
+    if (normalizedAssetIds.length === 0) {
+      return [];
+    }
+
+    const ownedAssets = await this.postsRepository.findAssetsOwnedByUser(
+      normalizedAssetIds,
+      userId
+    );
+
+    if (ownedAssets.length !== normalizedAssetIds.length) {
+      throw new BadRequestException(
+        'Some assets do not exist or do not belong to the authenticated user'
+      );
+    }
+
+    return normalizedAssetIds;
+  }
+
   async create(dto: CreatePostDto, ctx: TCtx) {
     const now = new Date();
+    const assetIds = await this.validateOwnedAssets(dto.assetIds, ctx.userId);
 
     return this.postsRepository.create({
       id: randomUUID(),
@@ -30,6 +85,7 @@ export class PostsService {
       updatedAt: now,
       createdById: ctx.userId,
       updatedById: null,
+      assetIds,
     });
   }
 
@@ -65,12 +121,25 @@ export class PostsService {
       throw new ForbiddenException('Access denied');
     }
 
-    return this.postsRepository.update(id, {
+    const assetIds =
+      dto.assetIds !== undefined
+        ? await this.validateOwnedAssets(dto.assetIds, ctx.userId)
+        : undefined;
+
+    const updatedPost = await this.postsRepository.update(id, {
       ...(dto.content !== undefined ? { content: dto.content } : {}),
       ...(dto.isArchived !== undefined ? { isArchived: dto.isArchived } : {}),
       updatedAt: new Date(),
       updatedById: ctx.userId,
     });
+
+    if (assetIds !== undefined) {
+      return this.postsRepository.replacePostAssets(id, assetIds, {
+        userId: ctx.userId,
+      });
+    }
+
+    return updatedPost;
   }
 
   async remove(id: string, ctx: Pick<TCtx, 'profileId'>) {
@@ -85,22 +154,6 @@ export class PostsService {
     }
 
     return this.postsRepository.delete(id);
-  }
-
-  // PAGINACJA
-  private normalizePaging(p?: { page?: number; limit?: number }) {
-    const page = p?.page ?? 1;
-    const limit = p?.limit ?? 20;
-
-    if (!Number.isFinite(page) || page < 1) {
-      throw new BadRequestException('page must be a number >= 1');
-    }
-    if (!Number.isFinite(limit) || limit < 1 || limit > 50) {
-      throw new BadRequestException('limit must be a number between 1 and 50');
-    }
-
-    const skip = (page - 1) * limit;
-    return { page, limit, skip, take: limit };
   }
 
   async setArchived(id: string, archived: boolean, ctx: TCtx) {
