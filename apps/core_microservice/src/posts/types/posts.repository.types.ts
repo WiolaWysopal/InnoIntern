@@ -7,6 +7,7 @@ export type TCreatePostRecordInput = {
   updatedAt: Date;
   createdById: string;
   updatedById: string | null;
+  assetIds?: string[];
 };
 
 export type TUpdatePostRecordInput = {
