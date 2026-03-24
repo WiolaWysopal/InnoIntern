@@ -1374,3 +1374,48 @@ FOLLOW ENDPOINTS TESTING:
    Description:
    Returns following list.
 ```
+
+### Testing Post Like Feature in Post Module
+
+```bash
+
+Auth Microservice setup:
+
+POST /internal/auth/register
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "StrongPass123!",
+  "username": "testuser",
+  "birthday": "2000-01-15"
+}
+
+POST /internal/auth/login
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "StrongPass123!"
+}
+
+Copy selected accessToken and paste it into Authorize field in Core Microservice.
+
+POST LIKE ENDPOINTS TESTING:
+
+1. POST /posts/{id}/like
+   Required parameters:
+   id - you can get it from POST /posts or GET /posts endpoint
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Paste existing postId.
+   3. Press Execute.
+
+2. DELETE /posts/{id}/like
+   Required parameters:
+   id - use existing postId
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Paste same postId.
+   3. Press Execute.
+```
