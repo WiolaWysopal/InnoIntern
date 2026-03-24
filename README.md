@@ -1240,3 +1240,137 @@ To test the file upload functionality in the Core Microservice, follow the steps
    ```bash
    http://localhost:3001/uploads/posts/{fileName}
    ```
+
+## PR #5: User Interactions and Following (Backend)
+
+### Testing Follows Module
+
+```bash
+
+Auth Microservice setup:
+
+POST /internal/auth/register
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "StrongPass123!",
+  "username": "testuser",
+  "birthday": "2000-01-15"
+}
+
+POST /internal/auth/login
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "StrongPass123!"
+}
+
+Repeat the register step and create a second user.
+
+For the second user create a private profile (isPublic = false).
+You can update profile visibility using PATCH /users endpoint.
+By default every user has public profile.
+
+Copy selected accessToken and paste it into Authorize field in Core Microservice.
+
+Use GET /users endpoint to retrieve users list (there should be 2 users).
+Remember their profileIds.
+
+FOLLOW ENDPOINTS TESTING:
+
+1. GET /follows/health
+   Required parameters:
+   There are no parameters you have to pass; just press Execute button.
+
+2. POST /follows/{profileId}
+   Required parameters:
+   profileId - you can get it from GET /users endpoint
+
+   Steps:
+   1. Authorize with User A token.
+   2. Paste profileId of User B.
+   3. Press Execute.
+
+   Description:
+   Creates follow (public profile) or follow request (private profile).
+
+3. DELETE /follows/{profileId}
+   Required parameters:
+   profileId - you can get it from GET /users endpoint
+
+   Steps:
+   1. First create relation using POST /follows/{profileId}.
+   2. Authorize with User A token.
+   3. Paste same profileId of User B.
+   4. Press Execute.
+
+   Description:
+   Removes follow or pending follow request.
+
+4. GET /follows/requests/pending
+   Required parameters:
+   There are no parameters; user is taken from accessToken.
+
+   Steps:
+   1. Ensure User B profile is private (isPublic = false).
+   2. Login as User A.
+   3. Execute POST /follows/{profileIdB}.
+   4. Switch token in Authorize to User B.
+   5. Press Execute.
+
+   Description:
+   Returns pending follow requests for logged in user.
+
+5. POST /follows/requests/{followId}/accept
+   Required parameters:
+   followId - you can get it from GET /follows/requests/pending endpoint
+
+   Steps:
+   1. Authorize with User B token (private profile owner).
+   2. Paste followId.
+   3. Press Execute.
+
+   Description:
+   Accepts follow request.
+
+   WARNING:
+   followId is ID from profiles_follows table (NOT profileId).
+
+6. POST /follows/requests/{followId}/reject
+   Required parameters:
+   followId - you can get it from GET /follows/requests/pending endpoint
+
+   Steps:
+   1. Authorize with User B token.
+   2. Paste followId.
+   3. Press Execute.
+
+   Description:
+   Rejects follow request.
+
+7. GET /follows/followers/{profileId}
+   Required parameters:
+   profileId - you can get it from GET /users endpoint
+
+   Steps:
+   1. Ensure accepted relation exists:
+      - public profile → after POST /follows/{profileId}
+      - private profile → after accept request
+   2. Paste profileId of observed profile.
+   3. Press Execute.
+
+   Description:
+   Returns followers list.
+
+8. GET /follows/following/{profileId}
+   Required parameters:
+   profileId - you can get it from GET /users endpoint
+
+   Steps:
+   1. Ensure accepted follow relation exists.
+   2. Paste profileId of observer profile.
+   3. Press Execute.
+
+   Description:
+   Returns following list.
+```
