@@ -1419,3 +1419,53 @@ POST LIKE ENDPOINTS TESTING:
    2. Paste same postId.
    3. Press Execute.
 ```
+
+### Testing Comment Like Feature in Comment Module
+
+```bash
+
+Auth Microservice setup:
+
+POST /internal/auth/login
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "StrongPass123!"
+}
+
+Copy selected accessToken and paste it into Authorize field in Core Microservice.
+
+Use existing commentId for testing.
+If you do not have comment:
+- find existing post
+- create comment using POST /comments
+- copy commentId
+
+COMMENT LIKE ENDPOINTS TESTING:
+
+1. POST /comments/{id}/like
+   Required parameters:
+   id - you can get it from POST /comments or GET /comments endpoint
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Paste existing commentId.
+   3. Press Execute.
+
+   Validation:
+   - Execute again → "Comment already liked"
+   - Use random UUID → "Comment not found"
+
+2. DELETE /comments/{id}/like
+   Required parameters:
+   id - use existing commentId
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Paste same commentId.
+   3. Press Execute.
+
+   Validation:
+   - Execute again → "Comment like not found"
+   - Use random UUID → "Comment not found"
+```
