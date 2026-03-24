@@ -204,4 +204,40 @@ export class PostsRepository {
 
     return this.findById(postId);
   }
+
+  async findPostLike(postId: string, profileId: string) {
+    return this.prisma.postLike.findUnique({
+      where: {
+        postId_profileId: {
+          postId,
+          profileId,
+        },
+      },
+    });
+  }
+
+  async createPostLike(data: {
+    id: string;
+    postId: string;
+    profileId: string;
+    createdAt: Date;
+    updatedAt: Date;
+    createdById: string;
+    updatedById: string | null;
+  }) {
+    return this.prisma.postLike.create({
+      data,
+    });
+  }
+
+  async deletePostLike(postId: string, profileId: string) {
+    return this.prisma.postLike.delete({
+      where: {
+        postId_profileId: {
+          postId,
+          profileId,
+        },
+      },
+    });
+  }
 }
