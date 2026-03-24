@@ -231,4 +231,52 @@ export class PostsService {
 
     return { items, total, page, limit, q: query };
   }
+
+  async likePost(id: string, ctx: TCtx) {
+    const post = await this.postsRepository.findBasicById(id);
+
+    if (!post) {
+      throw new NotFoundException('Post not found');
+    }
+
+    const existingLike = await this.postsRepository.findPostLike(
+      id,
+      ctx.profileId
+    );
+
+    if (existingLike) {
+      throw new BadRequestException('Post already liked');
+    }
+
+    const now = new Date();
+
+    return this.postsRepository.createPostLike({
+      id: randomUUID(),
+      postId: id,
+      profileId: ctx.profileId,
+      createdAt: now,
+      updatedAt: now,
+      createdById: ctx.userId,
+      updatedById: null,
+    });
+  }
+
+  async unlikePost(id: string, ctx: TCtx) {
+    const post = await this.postsRepository.findBasicById(id);
+
+    if (!post) {
+      throw new NotFoundException('Post not found');
+    }
+
+    const existingLike = await this.postsRepository.findPostLike(
+      id,
+      ctx.profileId
+    );
+
+    if (!existingLike) {
+      throw new NotFoundException('Post like not found');
+    }
+
+    return this.postsRepository.deletePostLike(id, ctx.profileId);
+  }
 }
