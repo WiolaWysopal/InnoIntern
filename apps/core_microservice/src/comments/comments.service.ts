@@ -131,4 +131,74 @@ export class CommentsService {
 
     return this.prisma.comment.delete({ where: { id } });
   }
+  async likeComment(id: string, ctx: TCtx) {
+    const comment = await this.prisma.comment.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    if (!comment) {
+      throw new NotFoundException('Comment not found');
+    }
+
+    const existingLike = await this.prisma.commentLike.findUnique({
+      where: {
+        commentId_profileId: {
+          commentId: id,
+          profileId: ctx.profileId,
+        },
+      },
+    });
+
+    if (existingLike) {
+      throw new BadRequestException('Comment already liked');
+    }
+
+    const now = new Date();
+
+    return this.prisma.commentLike.create({
+      data: {
+        id: randomUUID(),
+        commentId: id,
+        profileId: ctx.profileId,
+        createdAt: now,
+        updatedAt: now,
+        createdById: ctx.userId,
+        updatedById: null,
+      },
+    });
+  }
+
+  async unlikeComment(id: string, ctx: TCtx) {
+    const comment = await this.prisma.comment.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    if (!comment) {
+      throw new NotFoundException('Comment not found');
+    }
+
+    const existingLike = await this.prisma.commentLike.findUnique({
+      where: {
+        commentId_profileId: {
+          commentId: id,
+          profileId: ctx.profileId,
+        },
+      },
+    });
+
+    if (!existingLike) {
+      throw new NotFoundException('Comment like not found');
+    }
+
+    return this.prisma.commentLike.delete({
+      where: {
+        commentId_profileId: {
+          commentId: id,
+          profileId: ctx.profileId,
+        },
+      },
+    });
+  }
 }
