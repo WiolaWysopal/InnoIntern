@@ -240,4 +240,41 @@ export class PostsRepository {
       },
     });
   }
+
+  async findPostOwnerProfile(id: string) {
+    return this.prisma.post.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        profileId: true,
+        isArchived: true,
+        profile: {
+          select: {
+            id: true,
+            isPublic: true,
+            deleted: true,
+          },
+        },
+      },
+    });
+  }
+
+  async isAcceptedFollower(
+    followerProfileId: string,
+    followedProfileId: string
+  ) {
+    const follow = await this.prisma.profileFollow.findUnique({
+      where: {
+        followerProfileId_followedProfileId: {
+          followerProfileId,
+          followedProfileId,
+        },
+      },
+      select: {
+        accepted: true,
+      },
+    });
+
+    return follow?.accepted === true;
+  }
 }
