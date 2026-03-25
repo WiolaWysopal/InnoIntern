@@ -9,10 +9,14 @@ import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { PostsRepository } from './repository/posts.repository';
 import { TCtx } from './types/context.type';
+import { PostAccessHelper } from './helpers/post-access.helper';
 
 @Injectable()
 export class PostsService {
-  constructor(private readonly postsRepository: PostsRepository) {}
+  constructor(
+    private readonly postsRepository: PostsRepository,
+    private readonly postAccess: PostAccessHelper
+  ) {}
 
   health() {
     return { ok: true, module: 'posts' };
@@ -97,14 +101,12 @@ export class PostsService {
   }
 
   async findOne(id: string, ctx: Pick<TCtx, 'profileId'>) {
+    await this.postAccess.ensureCanAccessPost(id, ctx.profileId);
+
     const post = await this.postsRepository.findById(id);
 
     if (!post) {
       throw new NotFoundException('Post not found');
-    }
-
-    if (post.profileId !== ctx.profileId) {
-      throw new ForbiddenException('Access denied');
     }
 
     return post;
@@ -233,11 +235,7 @@ export class PostsService {
   }
 
   async likePost(id: string, ctx: TCtx) {
-    const post = await this.postsRepository.findBasicById(id);
-
-    if (!post) {
-      throw new NotFoundException('Post not found');
-    }
+    await this.postAccess.ensureCanAccessPost(id, ctx.profileId);
 
     const existingLike = await this.postsRepository.findPostLike(
       id,
@@ -262,11 +260,7 @@ export class PostsService {
   }
 
   async unlikePost(id: string, ctx: TCtx) {
-    const post = await this.postsRepository.findBasicById(id);
-
-    if (!post) {
-      throw new NotFoundException('Post not found');
-    }
+    await this.postAccess.ensureCanAccessPost(id, ctx.profileId);
 
     const existingLike = await this.postsRepository.findPostLike(
       id,
