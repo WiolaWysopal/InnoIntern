@@ -90,8 +90,9 @@ export class CommentsController {
   @ApiOperation({ summary: 'Get comment by id' })
   @ApiParam({ name: 'id', type: String })
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.commentsService.findOne(id);
+  findOne(@Param('id') id: string, @Req() req: RequestWithUser) {
+    const { profileId } = this.getCtx(req);
+    return this.commentsService.findOne(id, { profileId });
   }
 
   @ApiOperation({ summary: 'Update comment' })
