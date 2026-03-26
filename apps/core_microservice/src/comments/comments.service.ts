@@ -9,10 +9,14 @@ import { randomUUID } from 'crypto';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
 import { TCtx } from './types/comments.types';
+import { PostAccessHelper } from '../posts/helpers/post-access.helper';
 
 @Injectable()
 export class CommentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly postAccess: PostAccessHelper
+  ) {}
 
   health() {
     return { ok: true, module: 'comments' };
@@ -22,11 +26,10 @@ export class CommentsService {
     const now = new Date();
 
     // post musi istnieć
-    const post = await this.prisma.post.findUnique({
-      where: { id: dto.postId },
-      select: { id: true, isArchived: true },
-    });
-    if (!post) throw new NotFoundException('Post not found');
+    const post = await this.postAccess.ensureCanAccessPost(
+      dto.postId,
+      ctx.profileId
+    );
     if (post.isArchived)
       throw new BadRequestException('Cannot comment archived post');
 
@@ -66,6 +69,9 @@ export class CommentsService {
     ctx: Pick<TCtx, 'profileId'>,
     query?: { postId?: string; parentCommentId?: string | null }
   ) {
+    if (query?.postId) {
+      await this.postAccess.ensureCanAccessPost(query.postId, ctx.profileId);
+    }
     // Basic list: zwykle listujemy komentarze dla posta.
     // Jeśli postId nie zostaie podany, zwróci komentarze własnego profilu (sensowny fallback).
     const where = query?.postId
@@ -86,7 +92,7 @@ export class CommentsService {
     });
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, ctx?: Pick<TCtx, 'profileId'>) {
     const comment = await this.prisma.comment.findUnique({
       where: { id },
       include: {
@@ -95,6 +101,11 @@ export class CommentsService {
     });
 
     if (!comment) throw new NotFoundException('Comment not found');
+
+    if (ctx?.profileId) {
+      await this.postAccess.ensureCanAccessPost(comment.postId, ctx.profileId);
+    }
+
     return comment;
   }
 
@@ -134,12 +145,13 @@ export class CommentsService {
   async likeComment(id: string, ctx: TCtx) {
     const comment = await this.prisma.comment.findUnique({
       where: { id },
-      select: { id: true },
+      select: { id: true, postId: true },
     });
 
     if (!comment) {
       throw new NotFoundException('Comment not found');
     }
+    await this.postAccess.ensureCanAccessPost(comment.postId, ctx.profileId);
 
     const existingLike = await this.prisma.commentLike.findUnique({
       where: {
@@ -172,12 +184,14 @@ export class CommentsService {
   async unlikeComment(id: string, ctx: TCtx) {
     const comment = await this.prisma.comment.findUnique({
       where: { id },
-      select: { id: true },
+      select: { id: true, postId: true },
     });
 
     if (!comment) {
       throw new NotFoundException('Comment not found');
     }
+
+    await this.postAccess.ensureCanAccessPost(comment.postId, ctx.profileId);
 
     const existingLike = await this.prisma.commentLike.findUnique({
       where: {
