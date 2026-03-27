@@ -10,12 +10,16 @@ import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
 import { TCtx } from './types/comments.types';
 import { PostAccessHelper } from '../posts/helpers/post-access.helper';
+import { UsersRepository } from '../users/repository/users.repository';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class CommentsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly postAccess: PostAccessHelper
+    private readonly postAccess: PostAccessHelper,
+    private readonly usersRepository: UsersRepository,
+    private readonly notificationsService: NotificationsService
   ) {}
 
   health() {
@@ -47,7 +51,7 @@ export class CommentsService {
       }
     }
 
-    return this.prisma.comment.create({
+    const createdComment = await this.prisma.comment.create({
       data: {
         id: randomUUID(),
         postId: dto.postId,
@@ -63,6 +67,16 @@ export class CommentsService {
         _count: { select: { likes: true, replies: true } },
       },
     });
+
+    await this.notifyMentionedUsers({
+      content: dto.content,
+      authorUserId: ctx.userId,
+      authorProfileId: ctx.profileId,
+      commentId: createdComment.id,
+      postId: dto.postId,
+    });
+
+    return createdComment;
   }
 
   async findAll(
@@ -118,7 +132,7 @@ export class CommentsService {
     if (existing.profileId !== ctx.profileId)
       throw new ForbiddenException('Access denied');
 
-    return this.prisma.comment.update({
+    const updatedComment = await this.prisma.comment.update({
       where: { id },
       data: {
         ...(dto.content !== undefined ? { content: dto.content } : {}),
@@ -129,6 +143,18 @@ export class CommentsService {
         _count: { select: { likes: true, replies: true } },
       },
     });
+
+    if (dto.content !== undefined) {
+      await this.notifyMentionedUsers({
+        content: dto.content,
+        authorUserId: ctx.userId,
+        authorProfileId: ctx.profileId,
+        commentId: updatedComment.id,
+        postId: updatedComment.postId,
+      });
+    }
+
+    return updatedComment;
   }
 
   async remove(id: string, ctx: TCtx) {
@@ -214,5 +240,51 @@ export class CommentsService {
         },
       },
     });
+  }
+  private extractMentionedUsernames(content: string): string[] {
+    const matches = content.match(/@([a-zA-Z0-9_]+)/g) ?? [];
+
+    return Array.from(
+      new Set(matches.map((match) => match.slice(1).toLowerCase()))
+    );
+  }
+
+  private async notifyMentionedUsers(params: {
+    content: string;
+    authorUserId: string;
+    authorProfileId: string;
+    commentId: string;
+    postId: string;
+  }) {
+    const usernames = this.extractMentionedUsernames(params.content);
+
+    if (!usernames.length) {
+      return;
+    }
+
+    const profiles = await this.usersRepository.findProfilesByUsernames(
+      usernames
+    );
+
+    const recipients = profiles.filter(
+      (profile) => profile.id !== params.authorProfileId
+    );
+
+    for (const profile of recipients) {
+      await this.notificationsService.create(
+        {
+          type: 'mention',
+          title: 'You were mentioned',
+          message: `You were mentioned in a comment`,
+          data: {
+            commentId: params.commentId,
+            postId: params.postId,
+            mentionedProfileId: profile.id,
+            mentionedUsername: profile.username,
+          },
+        },
+        { userId: profile.userId }
+      );
+    }
   }
 }
