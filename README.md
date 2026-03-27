@@ -1469,3 +1469,432 @@ COMMENT LIKE ENDPOINTS TESTING:
    - Execute again → "Comment like not found"
    - Use random UUID → "Comment not found"
 ```
+
+### Testing Follow Feature in Follow Module
+
+```bash
+
+Auth Microservice setup:
+
+POST /internal/auth/register
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "StrongPass123!",
+  "username": "testuser",
+  "birthday": "2000-01-15"
+}
+
+POST /internal/auth/login
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "StrongPass123!"
+}
+
+Repeat the register step and create a second user.
+
+For the second user create a private profile (isPublic = false).
+You can update profile visibility using PATCH /users endpoint.
+By default every user has public profile.
+
+Copy selected accessToken and paste it into Authorize field in Core Microservice.
+
+Use GET /users endpoint to retrieve users list.
+Remember profileIds of both users.
+
+FOLLOW ENDPOINTS TESTING:
+
+1. GET /follows/health
+   Required parameters:
+   There are no parameters you have to pass; just press Execute button.
+
+2. POST /follows/{profileId}
+   Required parameters:
+   profileId - you can get it from GET /users endpoint
+
+   How to test:
+   1. Authorize with User A token.
+   2. Paste User B profileId.
+   3. Press Execute.
+
+   Validation:
+   - Public profile → follow should be created
+   - Private profile → follow request should be created
+
+3. DELETE /follows/{profileId}
+   Required parameters:
+   profileId - use existing User B profileId
+
+   How to test:
+   1. First create relation using POST /follows/{profileId}.
+   2. Authorize with User A token.
+   3. Paste same profileId.
+   4. Press Execute.
+
+   Validation:
+   - Existing follow should be removed
+   - Existing pending request should be removed
+
+4. GET /follows/requests/pending
+   Required parameters:
+   There are no parameters; user is taken from accessToken
+
+   How to test:
+   1. Ensure User B profile is private.
+   2. Authorize with User A token.
+   3. Execute POST /follows/{profileIdB}.
+   4. Switch Authorize token to User B.
+   5. Press Execute.
+
+5. POST /follows/requests/{followId}/accept
+   Required parameters:
+   followId - you can get it from GET /follows/requests/pending endpoint
+
+   How to test:
+   1. Authorize with User B token.
+   2. Paste followId.
+   3. Press Execute.
+
+   Validation:
+   - followId must be record id from profiles_follows table
+   - profileId should not be used here
+
+6. POST /follows/requests/{followId}/reject
+   Required parameters:
+   followId - you can get it from GET /follows/requests/pending endpoint
+
+   How to test:
+   1. Authorize with User B token.
+   2. Paste followId.
+   3. Press Execute.
+
+7. GET /follows/followers/{profileId}
+   Required parameters:
+   profileId - you can get it from GET /users endpoint
+
+   How to test:
+   1. Ensure accepted relation exists.
+   2. Paste observed profileId.
+   3. Press Execute.
+
+   Validation:
+   - Public profile → relation should exist after POST /follows/{profileId}
+   - Private profile → relation should exist after accept
+
+8. GET /follows/following/{profileId}
+   Required parameters:
+   profileId - you can get it from GET /users endpoint
+
+   How to test:
+   1. Ensure accepted follow relation exists.
+   2. Paste observer profileId.
+   3. Press Execute.
+```
+
+### Testing Post Like Feature in Post Module
+
+```bash
+
+Auth Microservice setup:
+
+POST /internal/auth/login
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "StrongPass123!"
+}
+
+Copy selected accessToken and paste it into Authorize field in Core Microservice.
+
+Use existing postId for testing.
+You can get it from:
+- POST /posts
+- GET /posts
+
+POST LIKE ENDPOINTS TESTING:
+
+1. POST /posts/{id}/like
+   Required parameters:
+   id - you can get it from POST /posts or GET /posts endpoint
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Paste existing postId.
+   3. Press Execute.
+
+   Validation:
+   - Execute again → "Post already liked"
+   - Use random UUID → "Post not found"
+
+2. DELETE /posts/{id}/like
+   Required parameters:
+   id - use existing postId
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Paste same postId.
+   3. Press Execute.
+
+   Validation:
+   - Execute again → "Post like not found"
+   - Use random UUID → "Post not found"
+```
+
+### Testing Comment Feature in Comment Module
+
+```bash
+
+Auth Microservice setup:
+
+POST /internal/auth/login
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "StrongPass123!"
+}
+
+Copy selected accessToken and paste it into Authorize field in Core Microservice.
+
+Use existing postId for testing parent comment creation.
+You can get it from:
+- POST /posts
+- GET /posts
+
+COMMENT ENDPOINTS TESTING:
+
+1. POST /comments
+   Required parameters:
+   There are no URL parameters
+
+   Request Body:
+   {
+     "postId": "POST_ID",
+     "content": "Test comment from Swagger"
+   }
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Paste existing postId into request body.
+   3. Press Execute.
+
+   Validation:
+   - Comment should be created
+   - Use random postId → "Post not found"
+
+2. POST /comments
+   Required parameters:
+   There are no URL parameters
+
+   Request Body:
+   {
+     "postId": "POST_ID",
+     "parentCommentId": "PARENT_COMMENT_ID",
+     "content": "Nested comment from Swagger"
+   }
+
+   How to test:
+   1. First create parent comment.
+   2. Copy parentCommentId.
+   3. Paste postId and parentCommentId into request body.
+   4. Press Execute.
+
+   Validation:
+   - Nested comment should be created
+   - Use random parentCommentId → parent comment validation error
+
+3. PATCH /comments/{id}
+   Required parameters:
+   id - you can get it from POST /comments endpoint
+
+   Request Body:
+   {
+     "content": "Updated comment content"
+   }
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Paste existing commentId.
+   3. Update content.
+   4. Press Execute.
+
+   Validation:
+   - Comment content should be updated
+   - Use random UUID → "Comment not found"
+
+4. DELETE /comments/{id}
+   Required parameters:
+   id - you can get it from POST /comments endpoint
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Paste existing commentId.
+   3. Press Execute.
+
+   Validation:
+   - Comment should be removed
+   - Use random UUID → "Comment not found"
+```
+
+### Testing Comment Like Feature in Comment Module
+
+```bash
+
+Auth Microservice setup:
+
+POST /internal/auth/login
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "StrongPass123!"
+}
+
+Copy selected accessToken and paste it into Authorize field in Core Microservice.
+
+Use existing commentId for testing.
+If you do not have comment:
+- find existing post
+- create comment using POST /comments
+- copy commentId
+
+COMMENT LIKE ENDPOINTS TESTING:
+
+1. POST /comments/{id}/like
+   Required parameters:
+   id - you can get it from POST /comments or GET /comments endpoint
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Paste existing commentId.
+   3. Press Execute.
+
+   Validation:
+   - Execute again → "Comment already liked"
+   - Use random UUID → "Comment not found"
+
+2. DELETE /comments/{id}/like
+   Required parameters:
+   id - use existing commentId
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Paste same commentId.
+   3. Press Execute.
+
+   Validation:
+   - Execute again → "Comment like not found"
+   - Use random UUID → "Comment not found"
+```
+
+### Testing Profile Visibility Control in Users Module
+
+```bash
+
+Auth Microservice setup:
+
+POST /internal/auth/login
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "StrongPass123!"
+}
+
+Copy selected accessToken and paste it into Authorize field in Core Microservice.
+
+Use existing user/profile data from GET /users endpoint.
+
+PROFILE VISIBILITY ENDPOINT TESTING:
+
+1. PATCH /users
+   Required parameters:
+   There are no URL parameters; user is taken from accessToken
+
+   Request Body:
+   {
+     "isPublic": false
+   }
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Set isPublic to false.
+   3. Press Execute.
+
+   Validation:
+   - Profile should become private
+
+2. PATCH /users
+   Required parameters:
+   There are no URL parameters; user is taken from accessToken
+
+   Request Body:
+   {
+     "isPublic": true
+   }
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Set isPublic to true.
+   3. Press Execute.
+
+   Validation:
+   - Profile should become public
+```
+
+### Testing Mentions in Comment Module
+
+```bash
+
+Auth Microservice setup:
+
+POST /internal/auth/login
+Request Body:
+{
+  "email": "test@example.com",
+  "password": "StrongPass123!"
+}
+
+Copy selected accessToken and paste it into Authorize field in Core Microservice.
+
+Use existing postId and existing username for testing.
+
+MENTIONS TESTING:
+
+1. POST /comments
+   Required parameters:
+   There are no URL parameters
+
+   Request Body:
+   {
+     "postId": "POST_ID",
+     "content": "Hello @existing_username"
+   }
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Paste existing postId.
+   3. Use valid username in comment content.
+   4. Press Execute.
+
+   Validation:
+   - Comment should be created with mention inside content
+   - Mentioned user should be parsed correctly if mention handling is implemented in service logic
+
+2. PATCH /comments/{id}
+   Required parameters:
+   id - you can get it from POST /comments endpoint
+
+   Request Body:
+   {
+     "content": "Updated comment with @existing_username"
+   }
+
+   How to test:
+   1. Authorize with valid user token.
+   2. Paste existing commentId.
+   3. Update content with mention.
+   4. Press Execute.
+
+   Validation:
+   - Updated content should be saved
+   - Mention should be parsed correctly if mention handling is implemented in update logic
+```
