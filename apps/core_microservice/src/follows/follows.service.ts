@@ -7,10 +7,14 @@ import {
 import { randomUUID } from 'crypto';
 import { FollowsRepository } from './repository/follows.repository';
 import { TFollowsCtx } from './types/follows-context.type';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class FollowsService {
-  constructor(private readonly followsRepository: FollowsRepository) {}
+  constructor(
+    private readonly followsRepository: FollowsRepository,
+    private readonly notificationsService: NotificationsService
+  ) {}
 
   health() {
     return { ok: true, module: 'follows' };
@@ -40,7 +44,7 @@ export class FollowsService {
 
     const now = new Date();
 
-    return this.followsRepository.create({
+    const createdFollow = await this.followsRepository.create({
       id: randomUUID(),
       followerProfileId: ctx.profileId,
       followedProfileId: targetProfileId,
@@ -50,6 +54,25 @@ export class FollowsService {
       createdById: ctx.userId,
       updatedById: null,
     });
+
+    if (!targetProfile.isPublic) {
+      await this.notificationsService.create(
+        {
+          type: 'follow_request',
+          title: 'New follow request',
+          message: `${createdFollow.followerProfile.username} sent you a follow request`,
+          data: {
+            followId: createdFollow.id,
+            followerProfileId: createdFollow.followerProfileId,
+            followerUsername: createdFollow.followerProfile.username,
+            followedProfileId: createdFollow.followedProfileId,
+          },
+        },
+        { userId: targetProfile.userId }
+      );
+    }
+
+    return createdFollow;
   }
 
   async unfollow(targetProfileId: string, ctx: TFollowsCtx) {
@@ -91,11 +114,28 @@ export class FollowsService {
       throw new BadRequestException('Follow request already accepted');
     }
 
-    return this.followsRepository.update(followId, {
+    const acceptedFollow = await this.followsRepository.update(followId, {
       accepted: true,
       updatedAt: new Date(),
       updatedById: ctx.userId,
     });
+
+    await this.notificationsService.create(
+      {
+        type: 'follow_accepted',
+        title: 'Follow request accepted',
+        message: `${acceptedFollow.followedProfile.username} accepted your follow request`,
+        data: {
+          followId: acceptedFollow.id,
+          followerProfileId: acceptedFollow.followerProfileId,
+          followedProfileId: acceptedFollow.followedProfileId,
+          followedUsername: acceptedFollow.followedProfile.username,
+        },
+      },
+      { userId: acceptedFollow.followerProfile.userId }
+    );
+
+    return acceptedFollow;
   }
 
   async rejectRequest(followId: string, ctx: TFollowsCtx) {
