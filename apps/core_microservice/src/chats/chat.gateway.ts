@@ -6,13 +6,9 @@ import {
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
+  WsException,
 } from '@nestjs/websockets';
-import {
-  ForbiddenException,
-  Logger,
-  ValidationPipe,
-  UsePipes,
-} from '@nestjs/common';
+import { Logger, ValidationPipe, UsePipes } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { AuthService } from '../auth/auth.service';
 import { ChatsService } from './chats.service';
@@ -204,7 +200,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   private requireUser(client: AuthedSocket): SocketUser {
     if (!client.user) {
-      throw new ForbiddenException('Unauthenticated socket');
+      throw new WsException('Unauthenticated socket');
     }
 
     return client.user;
