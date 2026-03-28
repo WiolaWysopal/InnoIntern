@@ -21,6 +21,9 @@ import { MessagesService } from '../messages/messages.service';
 import { SendMessageEventDto } from './dto/send-message.event.dto';
 import { EditMessageEventDto } from './dto/edit-message.event.dto';
 import { DeleteMessageEventDto } from './dto/delete-message.event.dto';
+import { JoinChatEventDto } from './dto/join-chat.dto';
+import { LeaveChatEventDto } from './dto/leave-chat.dto';
+import { TypingEventDto } from './dto/typing.dto';
 
 @WebSocketGateway({
   cors: {
@@ -83,7 +86,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @SubscribeMessage('chat:join')
   async handleJoinChat(
     @ConnectedSocket() client: AuthedSocket,
-    @MessageBody() body: { chatId: string }
+    @MessageBody() body: JoinChatEventDto
   ) {
     const user = this.requireUser(client);
 
@@ -109,7 +112,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @SubscribeMessage('chat:leave')
   async handleLeaveChat(
     @ConnectedSocket() client: AuthedSocket,
-    @MessageBody() body: { chatId: string }
+    @MessageBody() body: LeaveChatEventDto
   ) {
     const user = this.requireUser(client);
 
@@ -135,7 +138,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @SubscribeMessage('typing:start')
   async handleTypingStart(
     @ConnectedSocket() client: AuthedSocket,
-    @MessageBody() body: { chatId: string }
+    @MessageBody() body: TypingEventDto
   ) {
     const user = this.requireUser(client);
 
@@ -160,7 +163,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @SubscribeMessage('typing:stop')
   async handleTypingStop(
     @ConnectedSocket() client: AuthedSocket,
-    @MessageBody() body: { chatId: string }
+    @MessageBody() body: TypingEventDto
   ) {
     const user = this.requireUser(client);
 
