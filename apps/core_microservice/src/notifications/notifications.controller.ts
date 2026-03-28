@@ -52,7 +52,7 @@ export class NotificationsController {
   @ApiOperation({ summary: 'Create notification' })
   @Post()
   create(@Body() dto: CreateNotificationDto, @Req() req: RequestWithUser) {
-    return this.service.create(dto, this.getCtx(req));
+    return this.service.createAndEmit(dto, this.getCtx(req));
   }
 
   @ApiOperation({ summary: 'Get my notifications' })

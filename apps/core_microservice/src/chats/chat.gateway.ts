@@ -214,6 +214,11 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     return `user:${userId}`;
   }
 
+  emitNotificationToUser(userId: string, notification: unknown) {
+    const room = this.getUserRoom(userId);
+    this.server.to(room).emit('notification:new', notification);
+  }
+
   @SubscribeMessage('message:send')
   async handleSendMessage(
     @ConnectedSocket() client: AuthedSocket,

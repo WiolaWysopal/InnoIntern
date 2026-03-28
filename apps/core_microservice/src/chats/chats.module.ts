@@ -11,5 +11,6 @@ import { MessagesModule } from '../messages/messages.module';
   imports: [DbModule, AuthModule, MessagesModule],
   controllers: [ChatsController],
   providers: [ChatsService, ChatsRepository, ChatGateway],
+  exports: [ChatGateway],
 })
 export class ChatsModule {}
