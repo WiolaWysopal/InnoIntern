@@ -17,6 +17,8 @@ import { Server, Socket } from 'socket.io';
 import { AuthService } from '../auth/auth.service';
 import { ChatsService } from './chats.service';
 import type { AuthedSocket, SocketUser } from './types/socket.types';
+import { MessagesService } from '../messages/messages.service';
+import { SendMessageEventDto } from './dto/send-message.event.dto';
 
 @WebSocketGateway({
   cors: {
@@ -40,7 +42,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   constructor(
     private readonly authService: AuthService,
-    private readonly chatsService: ChatsService
+    private readonly chatsService: ChatsService,
+    private readonly messagesService: MessagesService
   ) {}
 
   async handleConnection(client: AuthedSocket) {
@@ -208,5 +211,28 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   private getUserRoom(userId: string) {
     return `user:${userId}`;
+  }
+
+  @SubscribeMessage('message:send')
+  async handleSendMessage(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody() body: SendMessageEventDto
+  ) {
+    const user = this.requireUser(client);
+
+    const message = await this.messagesService.create(body, {
+      userId: user.userId,
+      profileId: user.profileId,
+    });
+
+    const room = this.getChatRoom(body.chatId);
+
+    this.server.to(room).emit('message:created', message);
+
+    return {
+      ok: true,
+      event: 'message:send',
+      message,
+    };
   }
 }
