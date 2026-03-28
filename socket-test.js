@@ -1,8 +1,7 @@
 const { io } = require('socket.io-client');
 
-const token =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhYjY2ZWQyMC0wM2U5LTQxNWEtODhhZC1mYWZjNTg1ZjUyZTAiLCJwcm9maWxlSWQiOiJiNjk3MDAzOC02YWFmLTQyYTgtOTUzZC1jODg1YWE1MTU5MWEiLCJpYXQiOjE3NzQ3MTkyMTUsImV4cCI6MTc3NDcyMDExNX0.B4O56f50LNc2kW1fVtxN3wwTCp3gKADw8IIC2UlK_Zc';
-const chatId = 'cf00cbe9-7615-466a-9d2f-dbe75f4c9f94';
+const token = 'ACCESS_TOKEN_PASTE_HERE';
+const chatId = 'CHAT_ID_PASTE_HERE';
 
 const socket = io('http://localhost:3001/chat', {
   auth: { token },
