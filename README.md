@@ -1916,11 +1916,12 @@ SOCKET.IO TESTING:
 
 Required parameters:
 
-- token - accesToken
+- token - accessToken
 - chatId - chatId
 - assetIds - assetID
 
 You can get them from Swagger.
+
 
 1. Register test user:
    POST /internal/auth/register
@@ -1931,14 +1932,27 @@ You can get them from Swagger.
 3. Prepare test data:
    - copy accessToken
    - get existing chatId for this user
+   - (optional) get existing assetId
 
 4. Configure socket test file:
    - open socket-test.js
    - paste accessToken
    - paste chatId
+   - (optional) paste assetIds
 
 5. Run test:
    node socket-test.js
+
+6. While socket is running, test notifications:
+   - open Swagger
+   - call POST /notifications with same user token
+
+   Example body:
+   {
+     "type": "INFO",
+     "title": "Test notification",
+     "message": "Hello from realtime notification test"
+   }
 
 
 EXPECTED EVENT FLOW:
@@ -1949,6 +1963,7 @@ After running the test, events should appear in the following order:
 2. message:created
 3. message:updated
 4. message:deleted
+5. notification:new (after calling POST /notifications)
 
 
 VALIDATION:
@@ -1956,6 +1971,13 @@ VALIDATION:
 - message:created → new message is emitted
 - message:updated → message content changes and isEdited = true
 - message:deleted → message is removed (only messageId + chatId returned)
+- notification:new → notification is emitted to connected user in real-time
+
+
+IMPORTANT:
+
+- socket-test.js must be running BEFORE calling POST /notifications
+- notification is emitted only to connected user
 
 
 SAMPLE OUTPUT:
@@ -1984,5 +2006,12 @@ message:updated: {
 message:deleted: {
   messageId: '<message_id>',
   chatId: '<chat_id>'
+}
+
+notification:new: {
+  id: '<notification_id>',
+  type: 'INFO',
+  title: 'Test notification',
+  message: 'Hello from realtime notification test'
 }
 ```
