@@ -19,6 +19,8 @@ import { ChatsService } from './chats.service';
 import type { AuthedSocket, SocketUser } from './types/socket.types';
 import { MessagesService } from '../messages/messages.service';
 import { SendMessageEventDto } from './dto/send-message.event.dto';
+import { EditMessageEventDto } from './dto/edit-message.event.dto';
+import { DeleteMessageEventDto } from './dto/delete-message.event.dto';
 
 @WebSocketGateway({
   cors: {
@@ -233,6 +235,62 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       ok: true,
       event: 'message:send',
       message,
+    };
+  }
+  @SubscribeMessage('message:edit')
+  async handleEditMessage(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody() body: EditMessageEventDto
+  ) {
+    const user = this.requireUser(client);
+
+    const updated = await this.messagesService.update(body.messageId, body, {
+      userId: user.userId,
+      profileId: user.profileId,
+    });
+
+    const room = this.getChatRoom(updated.chatId);
+
+    this.server.to(room).emit('message:updated', updated);
+
+    return {
+      ok: true,
+      event: 'message:edit',
+      message: updated,
+    };
+  }
+
+  @SubscribeMessage('message:delete')
+  async handleDeleteMessage(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody() body: DeleteMessageEventDto
+  ) {
+    const user = this.requireUser(client);
+
+    const existing = await this.messagesService.findOneForSocket(
+      body.messageId,
+      {
+        profileId: user.profileId,
+      }
+    );
+
+    await this.messagesService.remove(body.messageId, {
+      userId: user.userId,
+      profileId: user.profileId,
+    });
+
+    const room = this.getChatRoom(existing.chatId);
+
+    this.server.to(room).emit('message:deleted', {
+      messageId: body.messageId,
+      chatId: existing.chatId,
+    });
+
+    return {
+      ok: true,
+      event: 'message:delete',
+      messageId: body.messageId,
+      chatId: existing.chatId,
     };
   }
 }
