@@ -1914,6 +1914,14 @@ This approach provides a responsive, real-time user experience, which is essenti
 ```bash
 SOCKET.IO TESTING:
 
+Required parameters:
+
+- token - accesToken
+- chatId - chatId
+- assetIds - assetID
+
+You can get them from Swagger.
+
 1. Register test user:
    POST /internal/auth/register
 

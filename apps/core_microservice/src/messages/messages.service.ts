@@ -64,6 +64,7 @@ export class MessagesService {
       profileId: ctx.profileId,
       content: dto.content,
       replyToMessageId: dto.replyToMessageId ?? null,
+      assetIds: dto.assetIds ?? [],
       isEdited: false,
       deleted: false,
       createdAt: now,
@@ -71,7 +72,6 @@ export class MessagesService {
       createdById: ctx.userId,
       updatedById: null,
     });
-
     await this.messagesRepository.bumpChatUpdatedAt(dto.chatId, now);
 
     return message;
