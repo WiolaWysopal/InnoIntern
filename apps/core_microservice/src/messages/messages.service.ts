@@ -151,4 +151,16 @@ export class MessagesService {
       updatedById: ctx.userId,
     });
   }
+
+  async findOneForSocket(id: string, ctx: Pick<TCtx, 'profileId'>) {
+    const message = await this.messagesRepository.findById(id);
+
+    if (!message) {
+      throw new NotFoundException('Message not found');
+    }
+
+    await this.ensureMember(message.chatId, ctx.profileId);
+
+    return message;
+  }
 }
