@@ -6,8 +6,6 @@ import { AppService } from './app.service';
 import { DbModule } from '@org/db';
 import { HealthService } from '../health/health.service';
 import { HealthController } from '../health/health.controller';
-import { AuthController } from '../auth/auth.controller';
-import { AuthService } from '../auth/auth.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { UsersModule } from '../users/users.module';
 import { CommentsModule } from '../comments/comments.module';
@@ -18,11 +16,13 @@ import { MessagesModule } from '../messages/messages.module';
 import { AssetsController } from '../assets/assets.controller';
 import { AssetsService } from '../assets/assets.service';
 import { FollowsModule } from '../follows/follows.module';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
   imports: [
     DbModule,
     PrismaModule,
+    AuthModule,
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'uploads'),
       serveRoot: '/uploads',
@@ -35,12 +35,7 @@ import { FollowsModule } from '../follows/follows.module';
     MessagesModule,
     FollowsModule,
   ],
-  controllers: [
-    AppController,
-    HealthController,
-    AuthController,
-    AssetsController,
-  ],
-  providers: [AppService, HealthService, AuthService, AssetsService],
+  controllers: [AppController, HealthController, AssetsController],
+  providers: [AppService, HealthService, AssetsService],
 })
 export class AppModule {}
