@@ -8,5 +8,6 @@ import { MessagesRepository } from './repository/messages.repository';
   imports: [DbModule],
   controllers: [MessagesController],
   providers: [MessagesService, MessagesRepository],
+  exports: [MessagesService],
 })
 export class MessagesModule {}
