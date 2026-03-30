@@ -48,7 +48,7 @@ export default function LoginForm() {
       setIsSubmitting(true);
       await login(email, password);
       router.push('/dashboard');
-    } catch (error) {
+    } catch {
       setFormError('Login failed. Check your credentials.');
     } finally {
       setIsSubmitting(false);

@@ -7,20 +7,17 @@ export interface SignupDto {
   email: string;
   password: string;
   confirmPassword: string;
-}
-
-export interface AuthTokens {
-  accessToken: string;
-  refreshToken?: string;
-}
-
-export interface AuthUser {
-  id: string;
-  email: string;
-  username?: string;
+  username: string;
+  birthday: string;
+  displayName?: string;
 }
 
 export interface AuthResponse {
-  user: AuthUser;
-  tokens: AuthTokens;
+  accessToken: string;
+  refreshTokenId: string;
+}
+
+export interface AuthUser {
+  userId: string;
+  profileId: string;
 }
