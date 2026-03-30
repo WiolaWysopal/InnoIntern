@@ -50,3 +50,4 @@ out
 # Adding environment files with secrets
 .env
 .env.docker
+.env.local
