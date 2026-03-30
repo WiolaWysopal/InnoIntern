@@ -18,6 +18,5 @@ export interface AuthResponse {
 }
 
 export interface AuthUser {
-  userId: string;
-  profileId: string;
+  id: string;
 }
