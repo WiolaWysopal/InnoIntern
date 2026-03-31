@@ -2015,3 +2015,157 @@ notification:new: {
   message: 'Hello from realtime notification test'
 }
 ```
+
+## PR #7: Client Application Foundation
+
+### Client Application (Next.js)
+
+Frontend application built with Next.js (App Router) and TypeScript.  
+Provides authentication flow, basic UI, and integration with backend microservices.
+
+---
+
+### 🚀 Getting Started
+
+1. Run the client app:
+
+```bash
+npm run dev
+```
+
+2. Open in browser:
+
+```bash
+http://localhost:3000/login
+```
+
+### 🔐 Features
+
+- Authentication (`login` / `signup`)
+- `Google OAuth` entry point
+- Persistent session (`localStorage`)
+- Protected routes (`dashboard`, `profile`)
+- User profile view (fetched from `Core Microservice`)
+- Global navigation (`navbar`)
+- Form validation and error handling
+- Reusable `UI` components
+
+### 🔁 Application Flow
+
+- User enters `/login` or `/signup`
+- Credentials are sent to `Auth Microservice`
+- Access token is stored in `localStorage`
+- User is redirected to `/dashboard`
+- Protected routes require authentication
+- Profile page fetches user data from `Core Microservice`
+- Logout clears session and redirects to `login`
+
+### 📁 Project Structure
+
+```bash
+apps/client_app/src/
+├── app/
+│   ├── login/
+│   │   └── page.tsx          # Login page
+│   ├── signup/
+│   │   └── page.tsx          # Signup page
+│   ├── dashboard/
+│   │   └── page.tsx          # Protected dashboard
+│   ├── profile/
+│   │   └── page.tsx          # Profile page (data from backend)
+│   ├── api/
+│   │   └── hello/
+│   │       └── route.ts      # Example API route
+│   ├── layout.tsx            # Root layout + AuthProvider + Navbar
+│   ├── page.tsx              # Redirect based on auth state
+│   └── global.css            # Global styles
+│
+├── components/
+│   ├── ui/                   # Reusable UI components
+│   │   ├── button.tsx
+│   │   ├── input.tsx
+│   │   ├── form-error.tsx
+│   │   └── loading-spinner.tsx
+│   │
+│   ├── forms/                # Form components
+│   │   ├── login-form.tsx
+│   │   ├── signup-form.tsx
+│   │   └── profile-form.tsx  # (optional / future use)
+│   │
+│   └── layout/
+│       ├── navbar.tsx        # Navigation bar
+│       └── protected-route.tsx # Route guard
+│
+├── context/
+│   └── auth-context.tsx      # Auth state management
+│
+├── hooks/
+│   └── use-auth.ts           # Auth hook
+│
+├── lib/
+│   ├── api-client.ts         # Generic API handler
+│   ├── auth-api.ts           # Auth endpoints
+│   ├── profile-api.ts        # User/profile endpoints
+│   └── utils.ts
+│
+├── types/
+│   ├── auth.ts               # Auth types
+│   └── user.ts               # User/profile types
+│
+└── middleware.ts             # (optional / future use)
+```
+
+### 🔗 API Integration
+
+#### 🗝️ Auth Microservice
+
+```bash
+http://localhost:3002/internal/auth
+```
+
+Used for:
+
+- login
+- register
+- `Google OAuth`
+- get current user (`/me`)
+
+#### Core Microservice
+
+```bash
+http://localhost:3001
+```
+
+Used for:
+
+- fetching user data (`/users/:id`)
+
+🧠 Key Concepts
+Auth Context
+
+Global authentication state:
+
+user
+accessToken
+login / signup / logout
+Protected Routes
+
+Pages wrapped with ProtectedRoute:
+
+/dashboard
+/profile
+
+Redirects unauthenticated users to /login.
+
+API Client
+
+Reusable api-client.ts:
+
+handles headers
+attaches token
+throws typed errors
+🧪 Example Routes
+/login → login form
+/signup → registration form
+/dashboard → protected page (after login)
+/profile → user data from backend
