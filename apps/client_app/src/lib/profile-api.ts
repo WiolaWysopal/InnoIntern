@@ -1,21 +1,31 @@
 import { apiRequest } from './api-client';
-import { UserProfile, UpdateProfileDto } from '../types/user';
 
 const CORE_API = process.env.NEXT_PUBLIC_CORE_API_URL;
 
-export async function getMyProfile(token: string): Promise<UserProfile> {
-  return apiRequest<UserProfile>(`${CORE_API}/profiles/me`, {
-    token,
-  });
+export interface UserDetailsResponse {
+  id: string;
+  role?: string;
+  disabled?: boolean;
+  accounts?: Array<{
+    id: string;
+    email: string;
+    provider?: string;
+    providerId?: string | null;
+  }>;
+  profiles?: Array<{
+    id: string;
+    username: string;
+    displayName: string;
+    birthday: string;
+    bio?: string | null;
+    avatarUrl?: string | null;
+    isPublic?: boolean;
+    deleted?: boolean;
+  }>;
 }
 
-export async function updateMyProfile(
-  token: string,
-  data: UpdateProfileDto
-): Promise<UserProfile> {
-  return apiRequest<UserProfile>(`${CORE_API}/profiles/me`, {
-    method: 'PATCH',
-    token,
-    body: data,
-  });
+export async function getUserById(
+  userId: string
+): Promise<UserDetailsResponse> {
+  return apiRequest<UserDetailsResponse>(`${CORE_API}/users/${userId}`);
 }
