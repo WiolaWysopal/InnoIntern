@@ -1,5 +1,6 @@
 import './global.css';
-import { AuthProvider } from '@/context/auth-context';
+import { AuthProvider } from '../context/auth-context';
+import Navbar from '../components/layout/navbar';
 
 export const metadata = {
   title: 'Client App',
@@ -14,7 +15,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <Navbar />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );
