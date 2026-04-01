@@ -2172,3 +2172,28 @@ Reusable `api-client.ts`:
 - `/signup` → registration form
 - `/dashboard` → protected page (after login)
 - `/profile` → user data from backend
+
+## PR #8: Feed and Posts UI
+
+### 🏷️ Client App Structure
+
+```bash
+app/
+└── feed/
+    └── page.tsx
+
+components/
+└── posts/
+    ├── PostCard.tsx
+    ├── PostList.tsx
+    ├── PostActions.tsx
+    ├── PostMediaGallery.tsx
+    └── CreatePostForm.tsx
+
+lib/
+└── posts-api.ts
+
+types/
+├── post.ts
+└── asset.ts
+```
