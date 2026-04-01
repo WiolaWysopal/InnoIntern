@@ -2130,7 +2130,7 @@ Used for:
 - `Google OAuth`
 - get current user (`/me`)
 
-#### Core Microservice
+#### 🔥 Core Microservice
 
 ```bash
 http://localhost:3001
@@ -2140,32 +2140,35 @@ Used for:
 
 - fetching user data (`/users/:id`)
 
-🧠 Key Concepts
-Auth Context
+### 🧠 Key Concepts
+
+#### 🗝️ Auth Context
 
 Global authentication state:
 
-user
-accessToken
-login / signup / logout
-Protected Routes
+- `user`
+- `accessToken`
+- `login` / `signup` / `logout`
 
-Pages wrapped with ProtectedRoute:
+#### 🔐 Protected Routes
 
-/dashboard
-/profile
+- Pages wrapped with `ProtectedRoute`:
+  - `/dashboard`
+  - `/profile`
 
-Redirects unauthenticated users to /login.
+Redirects unauthenticated users to `/login`.
 
-API Client
+#### 🎯 API Client
 
-Reusable api-client.ts:
+Reusable `api-client.ts`:
 
-handles headers
-attaches token
-throws typed errors
-🧪 Example Routes
-/login → login form
-/signup → registration form
-/dashboard → protected page (after login)
-/profile → user data from backend
+- handles headers
+- attaches token
+- throws typed errors
+
+#### 🧪 Example Routes
+
+- `/login` → login form
+- `/signup` → registration form
+- `/dashboard` → protected page (after login)
+- `/profile` → user data from backend
