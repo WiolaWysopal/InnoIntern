@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { deletePost, getFeed, likePost } from '@/lib/posts-api';
+import { createPost, deletePost, getFeed, likePost } from '@/lib/posts-api';
 import type { PostItem } from '@/types/post';
 import PostList from '@/components/posts/PostList';
+import CreatePostForm from '@/components/posts/CreatePostForm';
 import { useAuth } from '@/context/auth-context';
 
 export default function FeedPage() {
@@ -13,6 +14,26 @@ export default function FeedPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const fetchFeed = async (accessToken: string) => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const response = await getFeed({
+        page: 1,
+        limit: 10,
+        token: accessToken,
+      });
+
+      setPosts(response.items);
+    } catch (err) {
+      console.error(err);
+      setError('Failed to load feed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (authLoading) return;
 
@@ -21,28 +42,29 @@ export default function FeedPage() {
       return;
     }
 
-    const fetchFeed = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-
-        const response = await getFeed({
-          page: 1,
-          limit: 10,
-          token,
-        });
-
-        setPosts(response.items);
-      } catch (err) {
-        console.error(err);
-        setError('Failed to load feed.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchFeed();
+    fetchFeed(token);
   }, [token, authLoading]);
+
+  const handleCreatePost = async (content: string) => {
+    if (!token) return;
+
+    try {
+      setError(null);
+
+      const newPost = await createPost(
+        {
+          content,
+        },
+        token
+      );
+
+      setPosts((prev) => [newPost, ...prev]);
+    } catch (err) {
+      console.error(err);
+      setError('Failed to create post.');
+      throw err;
+    }
+  };
 
   const handleLike = async (postId: string) => {
     if (!token) return;
@@ -109,6 +131,8 @@ export default function FeedPage() {
           Latest posts from you and followed profiles.
         </p>
       </div>
+
+      <CreatePostForm onSubmit={handleCreatePost} />
 
       {loading && (
         <div className="rounded-xl border border-gray-200 bg-white p-6 text-gray-500">
