@@ -6,6 +6,7 @@ interface PostListProps {
   currentProfileId?: string;
   onLike?: (postId: string) => void;
   onDelete?: (postId: string) => void;
+  onEdit?: (postId: string, content: string) => Promise<void>;
 }
 
 export default function PostList({
@@ -13,6 +14,7 @@ export default function PostList({
   currentProfileId,
   onLike,
   onDelete,
+  onEdit,
 }: PostListProps) {
   if (!posts.length) {
     return (
@@ -30,6 +32,7 @@ export default function PostList({
           post={post}
           onLike={onLike}
           onDelete={onDelete}
+          onEdit={onEdit}
           isOwnPost={post.profileId === currentProfileId}
         />
       ))}

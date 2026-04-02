@@ -11,7 +11,8 @@ export async function login(data: LoginDto): Promise<AuthResponse> {
 }
 
 export async function signup(data: SignupDto): Promise<AuthResponse> {
-  const { confirmPassword, ...payload } = data;
+  // const { confirmPassword, ...payload } = data;
+  const { confirmPassword: _confirmPassword, ...payload } = data;
 
   return apiRequest<AuthResponse>(`${AUTH_API}/internal/auth/register`, {
     method: 'POST',

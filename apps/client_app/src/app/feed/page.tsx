@@ -3,16 +3,50 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/auth-context';
 import { PostItem } from '../../types/post';
-import { createPost, deletePost, getFeed, likePost } from '../../lib/posts-api';
+import {
+  createPost,
+  deletePost,
+  getFeed,
+  likePost,
+  updatePost,
+} from '../../lib/posts-api';
 import CreatePostForm from '../../components/posts/CreatePostForm';
 import PostList from '../../components/posts/PostList';
+import { getUserById } from '../../lib/profile-api';
 
 export default function FeedPage() {
-  const { token, isLoading: authLoading, isAuthenticated } = useAuth();
+  const { token, isLoading: authLoading, isAuthenticated, user } = useAuth();
+  const [currentProfileId, setCurrentProfileId] = useState<string | undefined>(
+    undefined
+  );
 
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const handleEdit = async (postId: string, content: string) => {
+    if (!token) return;
+
+    try {
+      setError(null);
+
+      const updatedPost = await updatePost(
+        postId,
+        {
+          content,
+        },
+        token
+      );
+
+      setPosts((prev) =>
+        prev.map((post) => (post.id === postId ? updatedPost : post))
+      );
+    } catch (err) {
+      console.error(err);
+      setError('Failed to update post.');
+      throw err;
+    }
+  };
 
   const fetchFeed = async (accessToken: string) => {
     try {
@@ -44,6 +78,22 @@ export default function FeedPage() {
 
     fetchFeed(token);
   }, [token, authLoading]);
+
+  useEffect(() => {
+    const fetchCurrentProfile = async () => {
+      if (!user?.id || !token) return;
+
+      try {
+        const userDetails = await getUserById(user.id, token);
+        const firstProfileId = userDetails.profiles?.[0]?.id;
+        setCurrentProfileId(firstProfileId);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    fetchCurrentProfile();
+  }, [user, token]);
 
   const handleCreatePost = async (content: string, assetIds?: string[]) => {
     if (!token) return;
@@ -148,7 +198,13 @@ export default function FeedPage() {
       )}
 
       {!loading && !error && (
-        <PostList posts={posts} onLike={handleLike} onDelete={handleDelete} />
+        <PostList
+          posts={posts}
+          currentProfileId={currentProfileId}
+          onLike={handleLike}
+          onDelete={handleDelete}
+          onEdit={handleEdit}
+        />
       )}
     </main>
   );
