@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { createPost, deletePost, getFeed, likePost } from '@/lib/posts-api';
-import type { PostItem } from '@/types/post';
-import PostList from '@/components/posts/PostList';
-import CreatePostForm from '@/components/posts/CreatePostForm';
-import { useAuth } from '@/context/auth-context';
+import { useAuth } from '../../context/auth-context';
+import { PostItem } from '../../types/post';
+import { createPost, deletePost, getFeed, likePost } from '../../lib/posts-api';
+import CreatePostForm from '../../components/posts/CreatePostForm';
+import PostList from '../../components/posts/PostList';
 
 export default function FeedPage() {
   const { token, isLoading: authLoading, isAuthenticated } = useAuth();
@@ -45,7 +45,7 @@ export default function FeedPage() {
     fetchFeed(token);
   }, [token, authLoading]);
 
-  const handleCreatePost = async (content: string) => {
+  const handleCreatePost = async (content: string, assetIds?: string[]) => {
     if (!token) return;
 
     try {
@@ -54,6 +54,7 @@ export default function FeedPage() {
       const newPost = await createPost(
         {
           content,
+          assetIds,
         },
         token
       );

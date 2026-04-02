@@ -1,6 +1,6 @@
 'use client';
 
-import type { PostItem } from '@/types/post';
+import { PostItem } from '../../types/post';
 
 interface PostCardProps {
   post: PostItem;

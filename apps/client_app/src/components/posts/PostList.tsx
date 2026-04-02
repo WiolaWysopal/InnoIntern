@@ -1,4 +1,4 @@
-import type { PostItem } from '@/types/post';
+import { PostItem } from '../../types/post';
 import PostCard from './PostCard';
 
 interface PostListProps {
