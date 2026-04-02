@@ -10,11 +10,13 @@ import { TCtx } from './types/context.type';
 import { mapUpdateNotificationDtoToData } from './mappers/update-notification.mapper';
 import { Prisma } from '@prisma/client';
 import { NotificationsRepository } from './repository/notifications.repository';
+import { ChatGateway } from '../chats/chat.gateway';
 
 @Injectable()
 export class NotificationsService {
   constructor(
-    private readonly notificationsRepository: NotificationsRepository
+    private readonly notificationsRepository: NotificationsRepository,
+    private readonly chatGateway: ChatGateway
   ) {}
 
   health() {
@@ -92,5 +94,13 @@ export class NotificationsService {
     }
 
     return this.notificationsRepository.delete(id);
+  }
+
+  async createAndEmit(dto: CreateNotificationDto, ctx: TCtx) {
+    const notification = await this.create(dto, ctx);
+
+    this.chatGateway.emitNotificationToUser(ctx.userId, notification);
+
+    return notification;
   }
 }

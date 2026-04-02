@@ -5,6 +5,7 @@ import {
   TFindMessagesQuery,
   TUpdateMessageRecordInput,
 } from '../types/messages.repository.types';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class MessagesRepository {
@@ -53,10 +54,31 @@ export class MessagesRepository {
   }
 
   async create(data: TCreateMessageRecordInput) {
+    const { assetIds = [], ...messageData } = data;
+
     return this.prisma.message.create({
-      data,
+      data: {
+        ...messageData,
+        assets: assetIds.length
+          ? {
+              create: assetIds.map((assetId, index) => ({
+                id: randomUUID(),
+                assetId,
+                orderIndex: index,
+                createdAt: data.createdAt,
+                updatedAt: data.updatedAt,
+                createdById: data.createdById,
+                updatedById: data.updatedById,
+              })),
+            }
+          : undefined,
+      },
       include: {
-        assets: true,
+        assets: {
+          include: {
+            asset: true,
+          },
+        },
         replies: false,
       },
     });
@@ -77,7 +99,12 @@ export class MessagesRepository {
       },
       orderBy: { createdAt: 'asc' },
       include: {
-        assets: true,
+        assets: {
+          include: {
+            asset: true,
+          },
+        },
+        replies: false,
       },
     });
   }
@@ -86,7 +113,12 @@ export class MessagesRepository {
     return this.prisma.message.findUnique({
       where: { id },
       include: {
-        assets: true,
+        assets: {
+          include: {
+            asset: true,
+          },
+        },
+        replies: false,
       },
     });
   }
@@ -96,7 +128,12 @@ export class MessagesRepository {
       where: { id },
       data,
       include: {
-        assets: true,
+        assets: {
+          include: {
+            asset: true,
+          },
+        },
+        replies: false,
       },
     });
   }

@@ -64,6 +64,7 @@ export class MessagesService {
       profileId: ctx.profileId,
       content: dto.content,
       replyToMessageId: dto.replyToMessageId ?? null,
+      assetIds: dto.assetIds ?? [],
       isEdited: false,
       deleted: false,
       createdAt: now,
@@ -71,7 +72,6 @@ export class MessagesService {
       createdById: ctx.userId,
       updatedById: null,
     });
-
     await this.messagesRepository.bumpChatUpdatedAt(dto.chatId, now);
 
     return message;
@@ -150,5 +150,17 @@ export class MessagesService {
       updatedAt: new Date(),
       updatedById: ctx.userId,
     });
+  }
+
+  async findOneForSocket(id: string, ctx: Pick<TCtx, 'profileId'>) {
+    const message = await this.messagesRepository.findById(id);
+
+    if (!message) {
+      throw new NotFoundException('Message not found');
+    }
+
+    await this.ensureMember(message.chatId, ctx.profileId);
+
+    return message;
   }
 }

@@ -4,6 +4,7 @@ export type TCreateMessageRecordInput = {
   profileId: string;
   content: string;
   replyToMessageId: string | null;
+  assetIds?: string[];
   isEdited: boolean;
   deleted: boolean;
   createdAt: Date;

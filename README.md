@@ -1898,3 +1898,120 @@ MENTIONS TESTING:
    - Updated content should be saved
    - Mention should be parsed correctly if mention handling is implemented in update logic
 ```
+
+## PR #6: Real-time Features (Backend)
+
+`Socket.IO` enables real-time, bidirectional communication between the client and the server. Unlike traditional HTTP requests (`request → response`), a socket connection stays open, allowing the server to push updates instantly without the client needing to poll for changes.
+
+In this application, Socket.IO is used to power the chat system, which means:
+
+- messages are delivered instantly to all participants
+- updates (edit/delete) are propagated in real time
+- users can receive live events like typing indicators or notifications
+
+This approach provides a responsive, real-time user experience, which is essential for features like chat, notifications, and live updates.
+
+```bash
+SOCKET.IO TESTING:
+
+Required parameters:
+
+- token - accessToken
+- chatId - chatId
+- assetIds - assetID
+
+You can get them from Swagger.
+
+
+1. Register test user:
+   POST /internal/auth/register
+
+2. Login and get accessToken:
+   POST /internal/auth/login
+
+3. Prepare test data:
+   - copy accessToken
+   - get existing chatId for this user
+   - (optional) get existing assetId
+
+4. Configure socket test file:
+   - open socket-test.js
+   - paste accessToken
+   - paste chatId
+   - (optional) paste assetIds
+
+5. Run test:
+   node socket-test.js
+
+6. While socket is running, test notifications:
+   - open Swagger
+   - call POST /notifications with same user token
+
+   Example body:
+   {
+     "type": "INFO",
+     "title": "Test notification",
+     "message": "Hello from realtime notification test"
+   }
+
+
+EXPECTED EVENT FLOW:
+
+After running the test, events should appear in the following order:
+
+1. chat:joined
+2. message:created
+3. message:updated
+4. message:deleted
+5. notification:new (after calling POST /notifications)
+
+
+VALIDATION:
+
+- message:created → new message is emitted
+- message:updated → message content changes and isEdited = true
+- message:deleted → message is removed (only messageId + chatId returned)
+- notification:new → notification is emitted to connected user in real-time
+
+
+IMPORTANT:
+
+- socket-test.js must be running BEFORE calling POST /notifications
+- notification is emitted only to connected user
+
+
+SAMPLE OUTPUT:
+
+node socket-test.js
+Connected: <socket_id>
+
+chat:joined: {
+  chatId: '<chat_id>',
+  profileId: '<profile_id>'
+}
+
+message:created: {
+  id: '<message_id>',
+  content: 'Hello from socket test',
+  isEdited: false,
+  deleted: false
+}
+
+message:updated: {
+  id: '<message_id>',
+  content: 'Edited from socket test',
+  isEdited: true
+}
+
+message:deleted: {
+  messageId: '<message_id>',
+  chatId: '<chat_id>'
+}
+
+notification:new: {
+  id: '<notification_id>',
+  type: 'INFO',
+  title: 'Test notification',
+  message: 'Hello from realtime notification test'
+}
+```
