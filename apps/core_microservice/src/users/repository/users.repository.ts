@@ -153,4 +153,23 @@ export class UsersRepository {
       where: { id },
     });
   }
+
+  async findProfilesByUsernames(usernames: string[]) {
+    if (!usernames.length) {
+      return [];
+    }
+
+    return this.prisma.profile.findMany({
+      where: {
+        username: { in: usernames },
+        deleted: false,
+      },
+      select: {
+        id: true,
+        userId: true,
+        username: true,
+        displayName: true,
+      },
+    });
+  }
 }

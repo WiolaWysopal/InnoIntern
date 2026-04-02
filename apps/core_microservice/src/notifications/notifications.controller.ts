@@ -1,87 +1,90 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
-  Headers,
   Param,
   Patch,
   Post,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiHeader, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { Request } from 'express';
 import { NotificationsService } from './notifications.service';
 import { CreateNotificationDto } from './dto/create-notification.dto';
 import { UpdateNotificationDto } from './dto/update-notification.dto';
+import { AccessTokenGuard } from '../auth/guards/access-token.guard';
 
+type CoreUser = { userId: string; profileId: string };
+type RequestWithUser = Request & { user?: CoreUser };
+
+@ApiBearerAuth('access-token')
+@UseGuards(AccessTokenGuard)
 @ApiTags('notifications')
 @Controller('notifications')
 export class NotificationsController {
   constructor(private readonly service: NotificationsService) {}
 
-  private getCtx(headers: Record<string, string | undefined>) {
-    const userId = headers['x-user-id'];
-    if (!userId) throw new BadRequestException('Missing x-user-id header');
-    return { userId };
+  private getCtx(req: RequestWithUser) {
+    const user = req.user;
+
+    if (!user?.userId) {
+      throw new Error('Missing req.user (AccessTokenGuard required)');
+    }
+
+    return { userId: user.userId };
   }
 
+  @ApiOperation({ summary: 'Healthcheck' })
   @Get('health')
   health() {
     return this.service.health();
   }
 
-  // CREATE
-  @ApiHeader({ name: 'x-user-id', required: true })
+  @ApiOperation({ summary: 'Create notification' })
   @Post()
-  create(
-    @Body() dto: CreateNotificationDto,
-    @Headers() headers: Record<string, string | undefined>
-  ) {
-    return this.service.create(dto, this.getCtx(headers));
+  create(@Body() dto: CreateNotificationDto, @Req() req: RequestWithUser) {
+    return this.service.create(dto, this.getCtx(req));
   }
 
-  // LIST (moje)
-  @ApiHeader({ name: 'x-user-id', required: true })
+  @ApiOperation({ summary: 'Get my notifications' })
   @ApiQuery({ name: 'isRead', required: false, type: Boolean })
   @Get()
-  findAll(
-    @Headers() headers: Record<string, string | undefined>,
-    @Query('isRead') isRead?: string
-  ) {
+  findAll(@Req() req: RequestWithUser, @Query('isRead') isRead?: string) {
     const parsed = isRead === undefined ? undefined : isRead === 'true';
-    return this.service.findAll(this.getCtx(headers), { isRead: parsed });
+    return this.service.findAll(this.getCtx(req), { isRead: parsed });
   }
 
-  // READ ONE
-  @ApiHeader({ name: 'x-user-id', required: true })
-  @ApiParam({ name: 'id' })
+  @ApiOperation({ summary: 'Get notification by id' })
+  @ApiParam({ name: 'id', type: String })
   @Get(':id')
-  findOne(
-    @Param('id') id: string,
-    @Headers() headers: Record<string, string | undefined>
-  ) {
-    return this.service.findOne(id, this.getCtx(headers));
+  findOne(@Param('id') id: string, @Req() req: RequestWithUser) {
+    return this.service.findOne(id, this.getCtx(req));
   }
 
-  // UPDATE
-  @ApiHeader({ name: 'x-user-id', required: true })
+  @ApiOperation({ summary: 'Update notification' })
+  @ApiParam({ name: 'id', type: String })
   @Patch(':id')
   update(
     @Param('id') id: string,
     @Body() dto: UpdateNotificationDto,
-    @Headers() headers: Record<string, string | undefined>
+    @Req() req: RequestWithUser
   ) {
-    return this.service.update(id, dto, this.getCtx(headers));
+    return this.service.update(id, dto, this.getCtx(req));
   }
 
-  // DELETE
-  @ApiHeader({ name: 'x-user-id', required: true })
+  @ApiOperation({ summary: 'Delete notification' })
+  @ApiParam({ name: 'id', type: String })
   @Delete(':id')
-  remove(
-    @Param('id') id: string,
-    @Headers() headers: Record<string, string | undefined>
-  ) {
-    return this.service.remove(id, this.getCtx(headers));
+  remove(@Param('id') id: string, @Req() req: RequestWithUser) {
+    return this.service.remove(id, this.getCtx(req));
   }
 }

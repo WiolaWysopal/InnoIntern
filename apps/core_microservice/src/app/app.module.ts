@@ -17,6 +17,7 @@ import { PostsModule } from '../posts/posts.module';
 import { MessagesModule } from '../messages/messages.module';
 import { AssetsController } from '../assets/assets.controller';
 import { AssetsService } from '../assets/assets.service';
+import { FollowsModule } from '../follows/follows.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { AssetsService } from '../assets/assets.service';
     ChatsModule,
     PostsModule,
     MessagesModule,
+    FollowsModule,
   ],
   controllers: [
     AppController,

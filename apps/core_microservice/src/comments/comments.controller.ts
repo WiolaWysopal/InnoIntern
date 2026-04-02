@@ -1,50 +1,64 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
-  Headers,
   Param,
   Patch,
   Post,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiHeader, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { Request } from 'express';
 import { CommentsService } from './comments.service';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
+import { AccessTokenGuard } from '../auth/guards/access-token.guard';
 
+type CoreUser = { userId: string; profileId: string };
+type RequestWithUser = Request & { user?: CoreUser };
+
+@ApiBearerAuth('access-token')
+@UseGuards(AccessTokenGuard)
 @ApiTags('comments')
 @Controller('comments')
 export class CommentsController {
   constructor(private readonly commentsService: CommentsService) {}
 
+  @ApiOperation({ summary: 'Healthcheck' })
   @Get('health')
   health() {
     return this.commentsService.health();
   }
 
-  private getCtx(headers: Record<string, string | undefined>) {
-    const userId = headers['x-user-id'];
-    const profileId = headers['x-profile-id'];
-    if (!userId || !profileId) {
-      throw new BadRequestException('Missing x-user-id or x-profile-id header');
+  private getCtx(req: RequestWithUser) {
+    const user = req.user;
+
+    if (!user?.userId || !user?.profileId) {
+      throw new Error('Missing req.user (AccessTokenGuard required)');
     }
-    return { userId, profileId };
+
+    return {
+      userId: user.userId,
+      profileId: user.profileId,
+    };
   }
 
-  @ApiHeader({ name: 'x-user-id', required: true })
-  @ApiHeader({ name: 'x-profile-id', required: true })
+  @ApiOperation({ summary: 'Create comment' })
   @Post()
-  create(
-    @Body() dto: CreateCommentDto,
-    @Headers() headers: Record<string, string | undefined>
-  ) {
-    return this.commentsService.create(dto, this.getCtx(headers));
+  create(@Body() dto: CreateCommentDto, @Req() req: RequestWithUser) {
+    return this.commentsService.create(dto, this.getCtx(req));
   }
 
-  @ApiHeader({ name: 'x-profile-id', required: true })
+  @ApiOperation({ summary: 'Get comments list' })
   @ApiQuery({ name: 'postId', required: false, type: String })
   @ApiQuery({
     name: 'parentCommentId',
@@ -54,13 +68,11 @@ export class CommentsController {
   })
   @Get()
   findAll(
-    @Headers() headers: Record<string, string | undefined>,
+    @Req() req: RequestWithUser,
     @Query('postId') postId?: string,
     @Query('parentCommentId') parentCommentId?: string
   ) {
-    const profileId = headers['x-profile-id'];
-    if (!profileId)
-      throw new BadRequestException('Missing x-profile-id header');
+    const { profileId } = this.getCtx(req);
 
     const normalizedParent =
       parentCommentId === undefined
@@ -75,32 +87,43 @@ export class CommentsController {
     );
   }
 
+  @ApiOperation({ summary: 'Get comment by id' })
   @ApiParam({ name: 'id', type: String })
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.commentsService.findOne(id);
+  findOne(@Param('id') id: string, @Req() req: RequestWithUser) {
+    const { profileId } = this.getCtx(req);
+    return this.commentsService.findOne(id, { profileId });
   }
 
-  @ApiHeader({ name: 'x-user-id', required: true })
-  @ApiHeader({ name: 'x-profile-id', required: true })
+  @ApiOperation({ summary: 'Update comment' })
   @ApiParam({ name: 'id', type: String })
   @Patch(':id')
   update(
     @Param('id') id: string,
     @Body() dto: UpdateCommentDto,
-    @Headers() headers: Record<string, string | undefined>
+    @Req() req: RequestWithUser
   ) {
-    return this.commentsService.update(id, dto, this.getCtx(headers));
+    return this.commentsService.update(id, dto, this.getCtx(req));
   }
 
-  @ApiHeader({ name: 'x-user-id', required: true })
-  @ApiHeader({ name: 'x-profile-id', required: true })
+  @ApiOperation({ summary: 'Delete comment' })
   @ApiParam({ name: 'id', type: String })
   @Delete(':id')
-  remove(
-    @Param('id') id: string,
-    @Headers() headers: Record<string, string | undefined>
-  ) {
-    return this.commentsService.remove(id, this.getCtx(headers));
+  remove(@Param('id') id: string, @Req() req: RequestWithUser) {
+    return this.commentsService.remove(id, this.getCtx(req));
+  }
+
+  @ApiOperation({ summary: 'Like comment' })
+  @ApiParam({ name: 'id', type: String })
+  @Post(':id/like')
+  likeComment(@Param('id') id: string, @Req() req: RequestWithUser) {
+    return this.commentsService.likeComment(id, this.getCtx(req));
+  }
+
+  @ApiOperation({ summary: 'Unlike comment' })
+  @ApiParam({ name: 'id', type: String })
+  @Delete(':id/like')
+  unlikeComment(@Param('id') id: string, @Req() req: RequestWithUser) {
+    return this.commentsService.unlikeComment(id, this.getCtx(req));
   }
 }

@@ -8,13 +8,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import {
-  ApiHeader,
-  ApiOperation,
-  ApiParam,
-  ApiQuery,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { PostsService } from './posts.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
@@ -56,11 +50,6 @@ export class PostsController {
   // PAGINATION
 
   @ApiOperation({ summary: 'Get feed based on follows' })
-  @ApiHeader({
-    name: 'x-profile-id',
-    required: false,
-    description: 'TEMP: profile id (uuid)',
-  })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 20 })
   @Get('feed')
@@ -81,11 +70,6 @@ export class PostsController {
   }
 
   @ApiOperation({ summary: 'Search posts content' })
-  @ApiHeader({
-    name: 'x-profile-id',
-    required: false,
-    description: 'TEMP: profile id (uuid)',
-  })
   @ApiQuery({ name: 'q', required: true, type: String })
   @ApiQuery({ name: 'page', required: false, type: Number, example: 1 })
   @ApiQuery({ name: 'limit', required: false, type: Number, example: 20 })
@@ -106,16 +90,6 @@ export class PostsController {
   }
 
   @ApiOperation({ summary: 'Create post' })
-  @ApiHeader({
-    name: 'x-user-id',
-    required: false,
-    description: 'TEMP: user id (uuid)',
-  })
-  @ApiHeader({
-    name: 'x-profile-id',
-    required: false,
-    description: 'TEMP: profile id (uuid)',
-  })
   @Post()
   create(@Body() dto: CreatePostDto, @Req() req: RequestWithUser) {
     const ctx = this.getCtx(req);
@@ -123,11 +97,6 @@ export class PostsController {
   }
 
   @ApiOperation({ summary: 'Get posts list' })
-  @ApiHeader({
-    name: 'x-profile-id',
-    required: false,
-    description: 'TEMP: profile id (uuid)',
-  })
   @ApiQuery({ name: 'includeArchived', required: false, type: Boolean })
   @Get()
   findAll(
@@ -143,11 +112,6 @@ export class PostsController {
   }
 
   @ApiOperation({ summary: 'Get post by id' })
-  @ApiHeader({
-    name: 'x-profile-id',
-    required: false,
-    description: 'TEMP: profile id (uuid)',
-  })
   @ApiParam({ name: 'id', type: String })
   @Get(':id')
   findOne(@Param('id') id: string, @Req() req: RequestWithUser) {
@@ -157,16 +121,6 @@ export class PostsController {
   }
 
   @ApiOperation({ summary: 'Update post' })
-  @ApiHeader({
-    name: 'x-user-id',
-    required: false,
-    description: 'TEMP: user id (uuid)',
-  })
-  @ApiHeader({
-    name: 'x-profile-id',
-    required: false,
-    description: 'TEMP: profile id (uuid)',
-  })
   @ApiParam({ name: 'id', type: String })
   @Patch(':id')
   update(
@@ -179,11 +133,6 @@ export class PostsController {
   }
 
   @ApiOperation({ summary: 'Delete post' })
-  @ApiHeader({
-    name: 'x-profile-id',
-    required: false,
-    description: 'TEMP: profile id (uuid)',
-  })
   @ApiParam({ name: 'id', type: String })
   @Delete(':id')
   remove(@Param('id') id: string, @Req() req: RequestWithUser) {
@@ -193,16 +142,6 @@ export class PostsController {
   }
 
   @ApiOperation({ summary: 'Archive post' })
-  @ApiHeader({
-    name: 'x-user-id',
-    required: false,
-    description: 'TEMP: user id (uuid)',
-  })
-  @ApiHeader({
-    name: 'x-profile-id',
-    required: false,
-    description: 'TEMP: profile id (uuid)',
-  })
   @ApiParam({ name: 'id', type: String })
   @Post(':id/archive')
   archive(@Param('id') id: string, @Req() req: RequestWithUser) {
@@ -211,20 +150,26 @@ export class PostsController {
   }
 
   @ApiOperation({ summary: 'Unarchive post' })
-  @ApiHeader({
-    name: 'x-user-id',
-    required: false,
-    description: 'TEMP: user id (uuid)',
-  })
-  @ApiHeader({
-    name: 'x-profile-id',
-    required: false,
-    description: 'TEMP: profile id (uuid)',
-  })
   @ApiParam({ name: 'id', type: String })
   @Post(':id/unarchive')
   unarchive(@Param('id') id: string, @Req() req: RequestWithUser) {
     const ctx = this.getCtx(req);
     return this.postsService.setArchived(id, false, ctx);
+  }
+
+  @ApiOperation({ summary: 'Like post' })
+  @ApiParam({ name: 'id', type: String })
+  @Post(':id/like')
+  likePost(@Param('id') id: string, @Req() req: RequestWithUser) {
+    const ctx = this.getCtx(req);
+    return this.postsService.likePost(id, ctx);
+  }
+
+  @ApiOperation({ summary: 'Unlike post' })
+  @ApiParam({ name: 'id', type: String })
+  @Delete(':id/like')
+  unlikePost(@Param('id') id: string, @Req() req: RequestWithUser) {
+    const ctx = this.getCtx(req);
+    return this.postsService.unlikePost(id, ctx);
   }
 }

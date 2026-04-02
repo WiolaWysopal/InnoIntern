@@ -204,4 +204,77 @@ export class PostsRepository {
 
     return this.findById(postId);
   }
+
+  async findPostLike(postId: string, profileId: string) {
+    return this.prisma.postLike.findUnique({
+      where: {
+        postId_profileId: {
+          postId,
+          profileId,
+        },
+      },
+    });
+  }
+
+  async createPostLike(data: {
+    id: string;
+    postId: string;
+    profileId: string;
+    createdAt: Date;
+    updatedAt: Date;
+    createdById: string;
+    updatedById: string | null;
+  }) {
+    return this.prisma.postLike.create({
+      data,
+    });
+  }
+
+  async deletePostLike(postId: string, profileId: string) {
+    return this.prisma.postLike.delete({
+      where: {
+        postId_profileId: {
+          postId,
+          profileId,
+        },
+      },
+    });
+  }
+
+  async findPostOwnerProfile(id: string) {
+    return this.prisma.post.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        profileId: true,
+        isArchived: true,
+        profile: {
+          select: {
+            id: true,
+            isPublic: true,
+            deleted: true,
+          },
+        },
+      },
+    });
+  }
+
+  async isAcceptedFollower(
+    followerProfileId: string,
+    followedProfileId: string
+  ) {
+    const follow = await this.prisma.profileFollow.findUnique({
+      where: {
+        followerProfileId_followedProfileId: {
+          followerProfileId,
+          followedProfileId,
+        },
+      },
+      select: {
+        accepted: true,
+      },
+    });
+
+    return follow?.accepted === true;
+  }
 }
