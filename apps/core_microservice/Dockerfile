@@ -1,14 +1,19 @@
-FROM node:20-alpine
+FROM node:20-bullseye
+
 WORKDIR /app
 
-# Kopiujemy niezbędne pliki z root repo
 COPY package*.json ./
 COPY nx.json ./
 COPY tsconfig.base.json ./
-COPY apps/core_microservice ./apps/core_microservice
 
-# Instalujemy zależności
 RUN npm install
 
-# Uruchamiamy mikroserwis bezpośrednio przez nx serve
+COPY apps/core_microservice ./apps/core_microservice
+COPY packages/db ./packages/db
+
+RUN npx prisma generate --schema=./packages/db/prisma/schema.prisma
+
+RUN npx tsc -p packages/db/tsconfig.lib.json
+RUN npx nx build core_microservice --verbose
+
 CMD ["npx", "nx", "serve", "core_microservice", "--host", "0.0.0.0"]

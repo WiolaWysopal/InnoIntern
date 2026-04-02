@@ -416,9 +416,9 @@ auth:
   **DOCKER URLs**
 
   ```yml
-  http://localhost:3001/api -> core_microservice
-  http://localhost:3002/api -> auth_microservice
-  http://localhost:3003/api -> notifications_consumer_microservice
+  http://localhost:3001 -> core_microservice
+  http://localhost:3002 -> auth_microservice
+  http://localhost:3003 -> notifications_consumer_microservice
   http://localhost:3004 -> client_app
   ```
 
@@ -431,3 +431,414 @@ auth:
    1. Create `yml` file in `.github/workflows` (sample file: `setup.yml`).
    2. Do one of action mentioned in `on` section of workflow.
    3. Check `Action` bookmark to see if it works.
+
+## PR#2.1: Core Microservice Foundation part 1
+
+**Why Prisma?**
+
+Prisma was chosen as the ORM for the project to provide a type-safe database client, facilitate code-first migrations, and ensure consistent schema management across microservices in the NX monorepo.
+
+**Installation**
+
+1. Install Prisma and the client with pinned versions due to Node.js compatibility across the NX monorepo:
+
+```bash
+npm install prisma@5.10.2 @prisma/client@5.10.2
+```
+
+2. Check the installed version:
+
+```bash
+npx prisma -v
+```
+
+3. Initialize Prisma:
+
+```bash
+npx prisma init
+```
+
+**Prisma Locations**
+
+Prisma was initialized in root directory because I want it to be global available in project.
+
+**PostgreSQL Database**
+
+After initialization, a PostgreSQL database was set up in DBeaver:
+
+```bash
+Database type: PostgreSQL
+Host: localhost
+Port: 5432
+Database: postgres
+Authentication: Username/password
+Username: postgres
+Password: ********
+```
+
+**Prisma Schema**
+
+The `schema.prisma` file in `packages/db/prisma` defines the following entities and relationships:
+
+- Core entities:
+
+  - `User`, `Account`, `Profile`, `Post`, `Comment`, `Asset`, `Chat`, `Message`, `Notification`
+
+- `Many-to-many` relationships:
+  - `PostAsset`, `ProfileFollow`, `ChatParticipant`, `MessageAsset`, `PostLike`, `CommentLike`, `ProfileToProfileConfiguration`
+
+**Migrations**
+
+Migrations ensure the database schema is always in sync with the Prisma schema. Create and apply migrations using:
+
+```bash
+npx prisma migrate dev --name <migration_name>
+```
+
+After running migrations, all tables are visible in **DBeaver**, and the database is ready for use by the microservices.
+
+**Generating Prisma Client**
+
+Generate the Prisma Client in each microservice to enable database queries from NestJS services:
+
+```bash
+npx prisma generate
+```
+
+The generated client provides type-safe queries and auto-completion for all entities defined in the schema.
+
+## PR#2.2: Core Microservice Foundation part 2
+
+**NestJS Modules, Services, and Controllers**
+
+- Modules (`*.module.ts`)
+
+  Modules are responsible for organizing related parts of the application into cohesive blocks. Each module groups its controllers and services, defining which providers are available and which components can be imported by other modules.
+
+- Services (`*.service.ts`)
+
+  Services contain the business logic and handle data access. They interact with the database (through Prisma, for example) and provide reusable methods for controllers.
+
+- Controllers (`*.controller.ts`)
+
+  Controllers handle incoming HTTP requests, map them to service methods, and return responses. They are the interface between the outside world (e.g., API consumers) and the service layer.
+
+**How Modules, Services, and Controllers Work Together**
+
+A typical flow:
+
+```bash
+HTTP request → Controller → Service → Prisma/Database → Service → Controller → HTTP response
+```
+
+1. The controller receives the request.
+2. It calls the appropriate service method.
+3. The service interacts with the database via Prisma.
+4. The result is returned back through the service to the controller, which sends it to the client.
+
+**Why Dedicated Folders for Each Feature**
+
+I created separate folders for each feature (e.g., `auth.module.ts`, `auth.service.ts`, `auth.controller.ts`) because:
+
+- It keeps related logic together and improves code readability.
+- It avoids clutter in the root apps/ folders.
+- It allows independent testing and scaling of each module.
+- Each module can be imported where needed without circular dependencies or confusion.
+
+**Prisma Migration & Docker**
+
+To deploy the database schema and start the service in Docker, we use the command in `docker-compose.yml`:
+
+```bash
+command: sh -c "npx prisma migrate deploy --schema=./packages/db/prisma/schema.prisma && npx nx serve core_microservice --host 0.0.0.0"
+```
+
+- This ensures migrations run before the application starts, so the database is always up-to-date.
+- Eliminates errors like `P2001` or missing tables during container startup.
+- Simplifies Docker setup: one command handles both database migration and service launch.
+
+**Health Endpoints**
+
+While basic modules were establishing, I created basic `/endpoints` to test them:
+
+```bash
+core_microservice/src/users
+
+HEALTH endpoints:
+DOCKER
+http://localhost:3001/auth/health
+http://localhost:3001/users/health
+http://localhost:3001/posts/health
+http://localhost:3001/comments/health
+http://localhost:3001/chats/health
+http://localhost:3001/notifications/health
+
+LOCALHOST
+http://localhost:3000/auth/health
+http://localhost:3000/users/health
+http://localhost:3000/posts/health
+http://localhost:3000/comments/health
+http://localhost:3000/comments/health
+http://localhost:3000/chats/health
+http://localhost:3000/notifications/health
+```
+
+`/Endpoints` above were tested in Postman.
+
+## PR#2.3: Core Microservice Foundation part 3
+
+### Implementation basic CRUD operation
+
+**Core Microservice**
+
+- added Swagger:
+
+  - NX - localhost:3000/swagger
+  - DOCKER - http://localhost:3001/swagger - `core_microservice`
+
+- In Swagger testen the following endpoints:
+  ```bash
+  GET/users/health   - service health check
+  POST/users         - creating new user
+  GET/users          - get all users
+  GET/users/{id}     - get one user by id
+  PATCH/users/{id}   - update user by id
+  DELETE/users/{id}  - delete user by id
+  ```
+- To test the `users` endpoints you can use the followind inputs:
+
+  - test `POST/users`
+
+  ```bash
+  POST /users        - create new user
+  {
+    "email": "test1@example.com",
+    "passwordHash": "hashed_password_example_12345",
+    "username": "testuser1",
+    "displayName": "Test User",
+    "birthday": "2000-01-01"
+  }
+  ```
+
+  - to test `GET/user` endpoint you have to click _Execute_ button - Swagger returns all lists of users or an empty array.
+
+  - To test `GET/user/{id}` you need to copy the id field e.g. from the `GET/user` endpoint and click _Excecute_.
+
+  - To test `PATCH/user/{id}` you need to copy the user id field, e.g. from the `GET/user` (endpoint), and enter the modifying data in the Edit Value field and click _Excecute_, e.g.:
+
+  ```bash
+  {
+    "role": "Admin"
+  }
+  ```
+
+  - To test `DELETE/user/{id}` you need to copy the id field e.g. from the `GET/user ()` endpoint and click _Excecute_.
+
+  **Comments Module**
+
+  `Comments` Module Endpoints test:
+
+  ```bash
+    1. GET /comments/health -> press Execute Button
+
+    2. POST /comments
+    Required parameters: userId and profileId - you can get it from GET /users Endpoint.
+    Sample Body:
+    POST_UUID - you can get it from
+    {
+      "postId": "POST_UUID", -> you can get it from POST /posts (Create post endpoint)
+     "content": "First Comment"
+    }
+
+    3. GET /comments
+    Required parameters:
+    postId - you can get it from POST /posts (Create post endpoint), parentCommentId (you can set 'null' value), x-profile-id - you can get it from GET /users Endpoint
+
+    4. GET /comments/{id}
+    Required parameter: id - youcan get it from GET /comments
+
+    5. PATCH /comments/{id}
+    Required parameters:
+    userId and profileId - you can get it from GET /users Endpoint
+    id - id comment, you can retrieve it from GET /comments Endpoint
+    Request body:
+    {
+      "content": "Chagned Comment 123"
+    }
+
+    6. DELETE /comments/{id}
+    Required parameters:
+    userId and profileId - you can get it from GET /users Endpoint
+    id - id comment, you can retrieve it from GET /comments Endpoint
+  ```
+
+  **Notifications Module**
+
+  ```bash
+    1. GET /notifications/health - just press Execute button
+
+    2. POST /notifications
+    Required parameters:
+    userId - you can retrieve it from GET /users
+    Request Body:
+    {
+      "type": "INFO",
+      "title": "Test",
+      "message": "Hello"
+    }
+
+    3. GET /notifications
+    Required parameters:
+    userId - you can retrieve it from GET /users
+
+    4. GET/notifications/{id}
+    required parameters:
+    userId - you can retrieve it from GET /users
+    id - notifications id; you can get it from GET  /notifications
+
+    5. PATCH /notifications/{id}
+    required parameters:
+    userId - you can retrieve it from GET /users
+    id - notifications id; you can get it from GET  /notifications
+
+    Request Body:
+    {
+       "isRead": true,
+       "title": "Patched notifications",
+       "message": "Patched Hello"
+    }
+
+    6. DELETE /notifications/{id}
+    required parameters:
+    userId - you can retrieve it from GET /users
+    id - notifications id; you can get it from GET  /notifications
+  ```
+
+  **Chats Module**
+
+  ```bash
+  1. GET /chats/health
+  Required parameters:
+  There are no parameters you have to pass; just press Execute button.
+
+  2. POST /chats
+  Required parameters:
+  userId and profileId - you can get it from GET /users Endpoint
+  Request Body:
+  {
+    "name": "Test chat",
+    "description": "Chat created from Swagger",
+    "type": "private",
+    "participantProfileIds": [
+      "profileId_OF_ANOTHER_USER"
+    ]
+  }
+
+  3. GET /chats
+  Required parameters:
+  userId - you can get it from GET /users Endpoint
+
+  4. GET /chats/{id}
+  Reqired parameters:
+  chatId, profileId - you can get it from GET /chats Endpoint
+
+  5. PATCH /chats/{id}
+  Required parameters:
+  chatId, profileId, userId - you can retrieve it from GET /chats/{id} Endpoint
+  WARNING: To modify chats, one of Users must have an 'Admin' role (ERROR: 403 - Admin role reqired)
+  Request Body (przykład):
+  {
+    "name": "Patched chat name",
+    "description": "Updated via Swagger",
+    "type": "group"
+  }
+
+  6. DELETE /chats/{id}
+  Reqired parameters:
+  chatId, profileId - you can get it from GET /chats Endpoint
+  ```
+
+  **Messages Module**
+
+  ```bash
+  1. GET /messages/health
+  Required parameters:
+  There are no parameters you have to pass; just press Execute button.
+
+  2. POST /messages
+  Required parameters:
+  userId and profileId - you can get it from GET /users Endpoint
+  chatId - you tak take it from GET /chats
+  Request Body:
+  {
+    "chatId": "CHAT_ID",
+    "content": "Hello from Swagger!",
+    "replyToMessageId": null
+  }
+
+  3. GET /messages
+  Required parameters:
+  chatId, profileId - you can get it from POST /messages Endpoint
+
+  4. GET /messages/{id}
+  Reqired parameters:
+  id, profileId - you can get it from GET /messages Endpoint
+
+  5. PATCH /messages/{id}
+  Required parameters:
+  id, profileId, userId - you can retrieve it from GET /messages and POST /messages Endpoints
+  WARNING: Only the author of the message can edit it (existing.profileId == x-profile-id); otherwise: 403 Access denied. Cannot edit deleted message (deleted=true) -> 400 Cannot edit deleted message.
+  Reques tBody:
+  {
+    "content": "Edited in Swagger"
+  }
+
+  6. DELETE /messages/{id}
+  Reqired parameters:
+  id, profileId, userId - you can retrieve it from GET /messages and POST /messages Endpoints
+
+  ```
+
+**Auth Microservice**
+
+- Added swagger - available at `http://localhost:3002/swagger`
+
+- To test `auth microservice` you can use the following inputs:
+
+  ```bash
+  1. GET /internal/auth/health -> just press Execute
+
+  2. POST /internal/auth/register
+
+  {
+    "email": "test@example.com",
+    "password": "StrongPass123!",
+    "username": "testuser",
+    "birthday": "2000-01-15"
+  }
+
+  3. POST /internal/auth/login
+
+  {
+    "email": "test@example.com",
+    "password": "StrongPass123!"
+  }
+
+  4. POST /internal/auth/refresh
+
+  {
+    "refreshTokenId": "PASTE_REFRESH_TOKEN" - you can take it from /login or /register answer
+  }
+
+  5. POST /internal/auth/validate
+
+  {
+    "accessToken": "PASTE_ACCESS_TOKEN" - - you can take it from /login answer
+  }
+
+  6. POST /internal/auth/logout
+
+  {
+    "refreshTokenId": "PASTE_REFRESH_TOKEN_ID"
+  }
+  ```

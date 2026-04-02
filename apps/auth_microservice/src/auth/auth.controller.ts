@@ -1,0 +1,48 @@
+import { Body, Controller, Post, Get } from '@nestjs/common';
+import { AuthService } from './auth.service';
+import { LoginDto } from './dto/login.dto';
+import { ValidateDto } from './dto/validate.dto';
+import { RefreshDto } from './dto/refresh.dto';
+import { RegisterDto } from './dto/register.dto';
+import { LogoutDto } from '@org/shared-dto';
+
+@Controller('internal/auth')
+export class AuthController {
+  constructor(private readonly authService: AuthService) {}
+
+  @Get('health')
+  health() {
+    return {
+      ok: true,
+      port: process.env.PORT ?? null,
+      accessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN ?? null,
+      refreshTtlDays: process.env.REFRESH_TOKEN_TTL_DAYS ?? null,
+      hasAccessSecret: Boolean(process.env.JWT_ACCESS_SECRET),
+    };
+  }
+
+  @Post('login')
+  login(@Body() dto: LoginDto) {
+    return this.authService.login(dto);
+  }
+
+  @Post('validate')
+  validate(@Body() dto: ValidateDto) {
+    return this.authService.validate(dto.accessToken);
+  }
+
+  @Post('refresh')
+  refresh(@Body() dto: RefreshDto) {
+    return this.authService.refresh(dto.refreshTokenId);
+  }
+
+  @Post('logout')
+  logout(@Body() dto: LogoutDto) {
+    return this.authService.logout(dto.refreshTokenId);
+  }
+
+  @Post('register')
+  register(@Body() dto: RegisterDto) {
+    return this.authService.register(dto);
+  }
+}

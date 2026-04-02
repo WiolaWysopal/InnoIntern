@@ -23,6 +23,12 @@
     },
     {
       "path": "./apps/client_app"
+    },
+    {
+      "path": "./packages/db"
+    },
+    {
+      "path": "./libs/shared/dto"
     }
   ]
 }

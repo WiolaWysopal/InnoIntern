@@ -1,0 +1,601 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+
+  // Postgres multi-schema
+  schemas = ["auth", "main", "notification"]
+}
+
+//////////////////////
+// ENUM
+//////////////////////
+
+enum UserRole {
+  User
+  Admin
+
+  @@schema("auth")
+}
+
+enum AuthProvider {
+  local
+  google
+  github
+
+  @@schema("auth")
+}
+
+//////////////////////
+// AUTH SCHEMA
+//////////////////////
+
+model User {
+  id       String  @id @db.VarChar(36)
+  role     UserRole @default(User)
+  disabled Boolean @default(false)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String? @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  // self-relations
+  createdBy User? @relation("UserCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("UserUpdatedBy", fields: [updatedById], references: [id])
+
+  createdUsers User[] @relation("UserCreatedBy")
+  updatedUsers User[] @relation("UserUpdatedBy")
+
+  accounts Account[]
+  profiles Profile[]
+  sessions Session[]
+
+  createdAccounts Account[] @relation("AccountCreatedBy")
+  updatedAccounts Account[] @relation("AccountUpdatedBy")
+
+  createdProfiles Profile[] @relation("ProfileCreatedBy")
+  updatedProfiles Profile[] @relation("ProfileUpdatedBy")
+
+  createdProfileFollows ProfileFollow[] @relation("ProfileFollowCreatedBy")
+  updatedProfileFollows ProfileFollow[] @relation("ProfileFollowUpdatedBy")
+
+  createdPostLikes PostLike[] @relation("PostLikeCreatedBy")
+  updatedPostLikes PostLike[] @relation("PostLikeUpdatedBy")
+
+  createdProfileToProfileConfigurations ProfileToProfileConfiguration[] @relation("ProfileToProfileConfigCreatedBy")
+  updatedProfileToProfileConfigurations ProfileToProfileConfiguration[] @relation("ProfileToProfileConfigUpdatedBy")
+
+  createdPosts Post[] @relation("PostCreatedBy")
+  updatedPosts Post[] @relation("PostUpdatedBy")
+
+  createdComments Comment[] @relation("CommentCreatedBy")
+  updatedComments Comment[] @relation("CommentUpdatedBy")
+
+  createdAssets Asset[] @relation("AssetCreatedBy")
+  updatedAssets Asset[] @relation("AssetUpdatedBy")
+
+  createdChats Chat[] @relation("ChatCreatedBy")
+  updatedChats Chat[] @relation("ChatUpdatedBy")
+
+  createdMessages Message[] @relation("MessageCreatedBy")
+  updatedMessages Message[] @relation("MessageUpdatedBy")
+
+  createdProfileConfigs ProfileConfiguration[] @relation("ProfileConfigCreatedBy")
+  updatedProfileConfigs ProfileConfiguration[] @relation("ProfileConfigUpdatedBy")
+
+  createdNotifications Notification[] @relation("NotificationCreatedBy")
+  updatedNotifications Notification[] @relation("NotificationUpdatedBy")
+
+  auditLogs        AuditLog[] @relation("AuditLogUser")
+  createdAuditLogs AuditLog[] @relation("AuditLogCreatedBy")
+  updatedAuditLogs AuditLog[] @relation("AuditLogUpdatedBy")
+
+  createdPostAssets PostAsset[] @relation("PostAssetCreatedBy")
+  updatedPostAssets PostAsset[] @relation("PostAssetUpdatedBy")
+
+  createdChatParticipants ChatParticipant[] @relation("ChatParticipantCreatedBy")
+  updatedChatParticipants ChatParticipant[] @relation("ChatParticipantUpdatedBy")
+
+  createdMessageAssets MessageAsset[] @relation("MessageAssetCreatedBy")
+  updatedMessageAssets MessageAsset[] @relation("MessageAssetUpdatedBy")
+
+  createdCommentLikes CommentLike[] @relation("CommentLikeCreatedBy")
+  updatedCommentLikes CommentLike[] @relation("CommentLikeUpdatedBy")
+
+  @@map("users")
+  @@schema("auth")
+}
+
+model Account {
+  id String @id @db.VarChar(36)
+
+  userId String @map("user_id") @db.VarChar(36)
+  email  String @unique @db.VarChar(255)
+
+  passwordHash String @map("password_hash") @db.VarChar(255)
+
+  provider   AuthProvider @default(local)
+  providerId String? @map("provider_id") @db.VarChar(255)
+
+  lastLoginAt DateTime? @map("last_login_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  // Relations
+  user      User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdBy User  @relation("AccountCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("AccountUpdatedBy", fields: [updatedById], references: [id])
+
+  @@map("accounts")
+  @@schema("auth")
+}
+
+//////////////////////
+// MAIN SCHEMA
+//////////////////////
+
+model Profile {
+  id String @id @db.VarChar(36)
+
+  userId String @map("user_id") @db.VarChar(36)
+
+  username    String @unique @db.VarChar(50)
+  displayName String @map("display_name") @db.VarChar(100)
+
+  birthday DateTime @db.Date
+
+  bio       String? @db.Text
+  avatarUrl String? @map("avatar_url") @db.VarChar(500)
+
+  isPublic Boolean @default(true) @map("is_public")
+  deleted  Boolean @default(false)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  postLikes          PostLike[]
+  profileConfigLinks ProfileToProfileConfiguration[]
+
+  // Relations
+  user      User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdBy User  @relation("ProfileCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("ProfileUpdatedBy", fields: [updatedById], references: [id])
+
+  posts    Post[]
+  comments Comment[]
+  messages Message[]
+
+  chatParticipations ChatParticipant[]
+  commentLikes       CommentLike[]
+
+  following ProfileFollow[] @relation("ProfileFollowsFollower")
+  followers ProfileFollow[] @relation("ProfileFollowsFollowed")
+
+  @@map("profiles")
+  @@schema("main")
+}
+
+model Post {
+  id String @id @db.VarChar(36)
+
+  profileId String @map("profile_id") @db.VarChar(36)
+  content   String @db.Text
+
+  isArchived Boolean @default(false) @map("is_archived")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  likes PostLike[]
+
+  // Relations
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  createdBy User    @relation("PostCreatedBy", fields: [createdById], references: [id])
+  updatedBy User?   @relation("PostUpdatedBy", fields: [updatedById], references: [id])
+
+  comments Comment[]
+  assets   PostAsset[]
+
+  @@map("posts")
+  @@schema("main")
+}
+
+model Comment {
+  id String @id @db.VarChar(36)
+
+  postId    String @map("post_id") @db.VarChar(36)
+  profileId String @map("profile_id") @db.VarChar(36)
+
+  parentCommentId String? @map("parent_comment_id") @db.VarChar(36)
+
+  content String @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  // relations
+  post    Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  createdBy User  @relation("CommentCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("CommentUpdatedBy", fields: [updatedById], references: [id])
+
+  parent  Comment?  @relation("CommentTree", fields: [parentCommentId], references: [id], onDelete: Cascade)
+  replies Comment[] @relation("CommentTree")
+
+  likes CommentLike[]
+
+  @@map("comments")
+  @@schema("main")
+}
+
+model Asset {
+  id String @id @db.VarChar(36)
+
+  fileName String @map("file_name") @db.VarChar(255)
+  filePath String @map("file_path") @db.VarChar(500)
+  fileType String @map("file_type") @db.VarChar(100)
+  fileSize Int    @map("file_size")
+
+  orderIndex Int @default(0) @map("order_index")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  createdBy User  @relation("AssetCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("AssetUpdatedBy", fields: [updatedById], references: [id])
+
+  posts    PostAsset[]
+  messages MessageAsset[]
+
+  @@map("assets")
+  @@schema("main")
+}
+
+model Chat {
+  id String @id @db.VarChar(36)
+
+  name        String  @db.VarChar(100)
+  description String? @db.Text
+  type        String  @default("private") @db.VarChar(20)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  createdBy User  @relation("ChatCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("ChatUpdatedBy", fields: [updatedById], references: [id])
+
+  participants ChatParticipant[]
+  messages     Message[]
+
+  @@map("chats")
+  @@schema("main")
+}
+
+model Message {
+  id String @id @db.VarChar(36)
+
+  chatId    String @map("chat_id") @db.VarChar(36)
+  profileId String @map("profile_id") @db.VarChar(36)
+
+  content String @db.Text
+
+  replyToMessageId String? @map("reply_to_message_id") @db.VarChar(36)
+
+  isEdited Boolean @default(false) @map("is_edited")
+  deleted  Boolean @default(false)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  // Relations
+  chat    Chat    @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  createdBy User  @relation("MessageCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("MessageUpdatedBy", fields: [updatedById], references: [id])
+
+  replyTo Message?  @relation("MsgReply", fields: [replyToMessageId], references: [id], onDelete: SetNull)
+  replies Message[] @relation("MsgReply")
+
+  assets MessageAsset[]
+
+  @@map("messages")
+  @@schema("main")
+}
+
+model ProfileConfiguration {
+  id String @id @db.VarChar(36)
+
+  configKey             String  @map("config_key") @db.VarChar(100)
+  isAdminAccessibleOnly Boolean @default(false) @map("is_admin_accessible_only")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  createdBy User  @relation("ProfileConfigCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("ProfileConfigUpdatedBy", fields: [updatedById], references: [id])
+
+  // relacja M:N będzie przez tabelę profiles_to_profiles_configurations
+  profileLinks ProfileToProfileConfiguration[]
+
+  @@map("profile_configurations")
+  @@schema("main")
+}
+
+model Notification {
+  id String @id @db.VarChar(36)
+
+  type    String @db.VarChar(20)
+  title   String @db.VarChar(255)
+  message String @db.Text
+
+  data   Json?     @db.JsonB
+  isRead Boolean   @default(false) @map("is_read")
+  readAt DateTime? @map("read_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  createdBy User  @relation("NotificationCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("NotificationUpdatedBy", fields: [updatedById], references: [id])
+
+  @@map("notifications")
+  @@schema("notification")
+}
+
+model AuditLog {
+  id String @id @db.VarChar(36)
+
+  userId String @map("user_id") @db.VarChar(36)
+
+  action       String @db.VarChar(100)
+  resourceType String @map("resource_type") @db.VarChar(50)
+  resourceId   String @map("resource_id") @db.VarChar(36)
+
+  oldValues Json? @map("old_values") @db.JsonB
+  newValues Json? @map("new_values") @db.JsonB
+
+  ipAddress String? @map("ip_address") @db.Inet
+  userAgent String? @map("user_agent") @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  // relations
+  user      User  @relation("AuditLogUser", fields: [userId], references: [id], onDelete: Cascade)
+  createdBy User  @relation("AuditLogCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("AuditLogUpdatedBy", fields: [updatedById], references: [id])
+
+  @@map("audit_logs")
+  @@schema("main")
+}
+
+model Session {
+  id     String @id @db.VarChar(36)
+  userId String @map("user_id") @db.VarChar(36)
+
+  createdAt DateTime  @default(now()) @map("created_at")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+  @@schema("auth")
+}
+
+//////////////////////
+// MANY-TO-MANY (MAIN)
+//////////////////////
+
+model PostAsset {
+  id String @id @db.VarChar(36)
+
+  postId  String @map("post_id") @db.VarChar(36)
+  assetId String @map("asset_id") @db.VarChar(36)
+
+  orderIndex Int @default(0) @map("order_index")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  post  Post  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  createdBy User  @relation("PostAssetCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("PostAssetUpdatedBy", fields: [updatedById], references: [id])
+
+  @@unique([postId, assetId])
+  @@map("posts_assets")
+  @@schema("main")
+}
+
+model ProfileFollow {
+  id String @id @db.VarChar(36)
+
+  followerProfileId String @map("follower_profile_id") @db.VarChar(36)
+  followedProfileId String @map("followed_profile_id") @db.VarChar(36)
+
+  accepted Boolean?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  followerProfile Profile @relation("ProfileFollowsFollower", fields: [followerProfileId], references: [id], onDelete: Cascade)
+  followedProfile Profile @relation("ProfileFollowsFollowed", fields: [followedProfileId], references: [id], onDelete: Cascade)
+
+  createdBy User  @relation("ProfileFollowCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("ProfileFollowUpdatedBy", fields: [updatedById], references: [id])
+
+  @@unique([followerProfileId, followedProfileId])
+  @@map("profiles_follows")
+  @@schema("main")
+}
+
+model ChatParticipant {
+  id String @id @db.VarChar(36)
+
+  profileId String @map("profile_id") @db.VarChar(36)
+  chatId    String @map("chat_id") @db.VarChar(36)
+
+  role String @default("member") @db.VarChar(20)
+
+  joinedAt DateTime  @default(now()) @map("joined_at")
+  leftAt   DateTime? @map("left_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  // relations
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  chat    Chat    @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  createdBy User  @relation("ChatParticipantCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("ChatParticipantUpdatedBy", fields: [updatedById], references: [id])
+
+  @@unique([profileId, chatId])
+  @@map("chats_participants")
+  @@schema("main")
+}
+
+model MessageAsset {
+  id String @id @db.VarChar(36)
+
+  messageId String @map("message_id") @db.VarChar(36)
+  assetId   String @map("asset_id") @db.VarChar(36)
+
+  orderIndex Int @default(0) @map("order_index")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  asset   Asset   @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  createdBy User  @relation("MessageAssetCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("MessageAssetUpdatedBy", fields: [updatedById], references: [id])
+
+  @@unique([messageId, assetId])
+  @@map("messages_assets")
+  @@schema("main")
+}
+
+model PostLike {
+  id String @id @db.VarChar(36)
+
+  postId    String @map("post_id") @db.VarChar(36)
+  profileId String @map("profile_id") @db.VarChar(36)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  post    Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  createdBy User  @relation("PostLikeCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("PostLikeUpdatedBy", fields: [updatedById], references: [id])
+
+  @@unique([postId, profileId])
+  @@map("posts_likes")
+  @@schema("main")
+}
+
+model CommentLike {
+  id String @id @db.VarChar(36)
+
+  commentId String @map("comment_id") @db.VarChar(36)
+  profileId String @map("profile_id") @db.VarChar(36)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  // relations
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  createdBy User  @relation("CommentLikeCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("CommentLikeUpdatedBy", fields: [updatedById], references: [id])
+
+  @@unique([commentId, profileId])
+  @@map("comments_likes")
+  @@schema("main")
+}
+
+model ProfileToProfileConfiguration {
+  id String @id @db.VarChar(36)
+
+  profileId              String @map("profile_id") @db.VarChar(36)
+  profileConfigurationId String @map("profile_configuration_id") @db.VarChar(36)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @map("updated_at")
+
+  createdById String  @map("created_by") @db.VarChar(36)
+  updatedById String? @map("updated_by") @db.VarChar(36)
+
+  profile              Profile              @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profileConfiguration ProfileConfiguration @relation(fields: [profileConfigurationId], references: [id], onDelete: Cascade)
+
+  createdBy User  @relation("ProfileToProfileConfigCreatedBy", fields: [createdById], references: [id])
+  updatedBy User? @relation("ProfileToProfileConfigUpdatedBy", fields: [updatedById], references: [id])
+
+  @@unique([profileId, profileConfigurationId])
+  @@map("profiles_to_profiles_configurations")
+  @@schema("main")
+}
