@@ -13,6 +13,8 @@ import {
 import CreatePostForm from '../../components/posts/CreatePostForm';
 import PostList from '../../components/posts/PostList';
 import { getUserById } from '../../lib/profile-api';
+import { searchPosts } from '../../lib/posts-api';
+import PostSearch from '../../components/posts/PostSearch';
 
 export default function FeedPage() {
   const { token, isLoading: authLoading, isAuthenticated, user } = useAuth();
@@ -23,6 +25,7 @@ export default function FeedPage() {
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string | null>(null);
 
   const handleEdit = async (postId: string, content: string) => {
     if (!token) return;
@@ -154,6 +157,35 @@ export default function FeedPage() {
     }
   };
 
+  const handleSearch = async (query: string) => {
+    if (!token) return;
+
+    try {
+      setLoading(true);
+      setError(null);
+      setSearchQuery(query);
+
+      const response = await searchPosts({
+        q: query,
+        page: 1,
+        limit: 10,
+        token,
+      });
+
+      setPosts(response.items);
+    } catch (err) {
+      console.error(err);
+      setError('Failed to search posts.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClearSearch = () => {
+    setSearchQuery(null);
+    if (token) fetchFeed(token);
+  };
+
   if (authLoading) {
     return (
       <main className="mx-auto max-w-3xl p-6">
@@ -178,11 +210,17 @@ export default function FeedPage() {
     <main className="mx-auto max-w-3xl p-6">
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900">Feed</h1>
+        {searchQuery && (
+          <p className="mb-4 text-sm text-gray-500">
+            Showing results for: "{searchQuery}"
+          </p>
+        )}
         <p className="mt-2 text-gray-600">
           Latest posts from you and followed profiles.
         </p>
       </div>
 
+      <PostSearch onSearch={handleSearch} onClear={handleClearSearch} />
       <CreatePostForm onSubmit={handleCreatePost} />
 
       {loading && (
