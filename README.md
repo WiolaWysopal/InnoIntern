@@ -842,3 +842,295 @@ http://localhost:3000/notifications/health
     "refreshTokenId": "PASTE_REFRESH_TOKEN_ID"
   }
   ```
+
+### CORS
+
+**CORS** defines which external domains (origins) are allowed to access API, and under what rules (methods, headers, credentials). It is essential for browser security, preventing unauthorized websites from making requests to backend while still allowing trusted frontends to communicate with it.
+
+### Security Middleware
+
+**Security Middleware** adds automatic protection to application by setting safe HTTP headers, blocking common attack vectors (like XSS or clickjacking), and enforcing best security practices without requiring manual handling in each controller.
+
+### Request Logging
+
+**Request Logging** records incoming requests and their responses (method, URL, status code, duration), which helps with debugging, monitoring performance, and tracing issues in production when something is going wrong wrong.
+
+### Global Error Handling
+
+**Global Error Handling** centralizes how errors are caught and returned to the client, ensuring consistent error responses, proper HTTP status codes, and preventing internal implementation details or sensitive information from being exposed.
+
+## PR#3: Authentication Microservice
+
+### Redis
+
+- Added only for docker, because REDIS is not part of Node infrastructure
+- App connects with REDIS via `redis://localhost:6379`
+
+**Redis** (**_REmote DIctionary Server_**) is a very fast in-memory key–value data store.
+It is commonly used as a cache, session store, or message broker in backend applications.
+
+#### Why is Redis so fast?
+
+- Data is stored in RAM, not on disk
+- Simple `{key : value}` access
+- No SQL queries, no joins
+- Most operations are `O(1)` complexity
+
+#### Supported Data Types
+
+Redis supports multiple data types:
+
+- **String** – tokens, flags
+- **Hash** – user data
+- **List** – queues
+- **Set** – unique values
+- **Sorted Set** – rankings, scores
+- **Pub/Sub** – messages and events
+
+#### Common use cases
+
+- Cache:
+  - store frequently used data to reduce database calls
+- Sessions & Authentication:
+  - user sessions
+  - refresh tokens
+  - JWT blacklists
+- Rate limiting:
+  - limit number of requests per user/IP
+- Queues & Background jobs:
+  - email sending
+  - async processing
+
+### JWT
+
+`JWT` (JSON Web Token) is used to authenticate users in a stateless way.
+
+After a successful login, the backend issues a signed access token that:
+
+- identifies the user,
+- can be sent with each HTTP request,
+- does not require server-side session storage.
+
+JWT allows the system to:
+
+- scale easily (no session state on the server),
+- securely verify the identity of the caller,
+- share authentication between multiple microservices.
+
+### NestJS Passport
+
+Passport is used as a standardized authentication layer in the NestJS application.
+
+It provides:
+
+- a unified mechanism for handling authentication strategies,
+- reusable guards that protect HTTP routes,
+- clean separation between authentication logic and business logic.
+
+Using **Passport** allows the application to:
+
+- easily plug in different authentication methods (`JWT`, `OAuth`, etc.),
+- enforce authentication consistently across routes.
+
+**Passport JWT Strategy**
+
+The JWT strategy defines how access tokens are validated.
+
+It is responsible for:
+
+- extracting the JWT from the Authorization: Bearer header,
+- verifying the token signature and expiration,
+- mapping the token payload to an authenticated user object (req.user).
+
+This ensures that:
+
+- only valid and non-expired tokens can access protected endpoints,
+- authentication logic is centralized and reusable.
+
+Endpoint `GET /internal/auth/me` validates the token and returns user data based on the JWT payload.
+
+### AuthBearer
+
+Bearer Authentication is used to document and test secured endpoints via Swagger.
+
+It allows:
+
+- sending JWT access tokens using the standard HTTP Authorization header,
+- testing protected endpoints directly from Swagger UI,
+- clearly marking which routes require authentication.
+
+This improves:
+
+- developer experience,
+- API clarity,
+- correctness when integrating frontend or other services.
+
+### JWT Authentication – Integration Test (Auth ↔ Core)
+
+Test verifies end-to-end JWT authentication between the Auth microservice and the Core microservice.
+
+**Purpose**
+
+The goal of this test is to confirm that:
+
+- the `Auth` microservice correctly issues and validates JWT access tokens,
+- the `Core` microservice protects routes using a guard,
+- token validation is delegated to the `Auth` microservice (`Core` does not know the JWT secret),
+- only authenticated requests can access protected endpoints.
+
+**Test Scenario**
+
+1. A user authenticates via the `Auth` microservice and receives a valid JWT access token.
+2. The access token is sent to the `Core` microservice using the standard `Authorization: Bearer <token>` HTTP header.
+3. The `Core` microservice forwards the token to the `Auth` microservice for validation.
+4. If the token is valid, the request is authorized and user context is attached to the request.
+
+**Example Request**
+
+- `<ACCESS_TOKEN>` can be taken from `Auth` microservice `POST
+/internal/auth/register` endpoint.
+- `3001` - `Core` microservice port
+
+```bash
+   curl -i http://localhost:3001/protected \
+     -H "Authorization: Bearer <ACCESS_TOKEN>"
+```
+
+**Expected Result**
+
+Successful response (200 OK):
+
+```bash
+{
+  "ok": true,
+  "user": {
+    "userId": "...",
+    "profileId": "..."
+  }
+}
+```
+
+**Failure cases:**
+
+- Missing token - 401 Unauthorized
+- Invalid or expired token - 401 Unauthorized
+
+**Outcome**
+
+A successful response confirms that:
+
+- JWT authentication is correctly implemented,
+- protected routes in the Core microservice are secured,
+- inter-service authentication works as intended.
+
+### Google OAuth
+
+The Auth Microservice supports authentication via Google OAuth 2.0 using **Passport** strategy `passport-google-oauth20`.
+
+After successful authentication, the service issues:
+
+- `accessToken` (JWT)
+- `refreshTokenId` (stored in Redis session)
+
+The accessToken can be used to access protected endpoints in both:
+
+- `Auth Microservice`
+- `Core Microservice`
+
+#### Environment Variables
+
+Add the following variables to `.env.docker` (used by the **auth** service):
+
+```bash
+GOOGLE_CLIENT_ID=google_client_id_set_in_google_console
+GOOGLE_CLIENT_SECRET=google_client_secret_set_in_google_console
+GOOGLE_CALLBACK_URL=google_callback_url_set_in_google_console
+```
+
+**The callback URL must exactly match the one configured in Google Cloud Console → OAuth 2.0 Client → Authorized redirect URIs.**
+
+#### OAuth Flow
+
+1. Start Google Login
+
+   Open in browser: http://localhost:3002/internal/auth/google.
+   The user will be redirected to Google authentication screen.
+
+2. Google Redirect Callback
+
+   After successful login and consent, Google redirects to `/internal/auth/google/callback`.
+
+   The Auth Microservice:
+
+   - validates Google profile
+
+   - creates a new user (if not exists)
+
+   - creates an account with provider = 'google'
+
+   issues:
+
+   - accessToken
+
+   - refreshTokenId
+
+   Example response:
+
+   ```bash
+   {
+     "accessToken": "<JWT_ACCESS_TOKEN>",
+     "refreshTokenId": "<REFRESH_TOKEN_ID>"
+   }
+   ```
+
+#### Testing the Issued Token
+
+1. Test Auth Protected Endpoint
+
+   ```bash
+   curl -i http://localhost:3002/internal/auth/me \
+     -H "Authorization: Bearer <JWT_ACCESS_TOKEN>"
+   ```
+
+   Expected result:
+
+   ```bash
+   {
+     "id": "user-id"
+   }
+   ```
+
+2. Test Core Protected Endpoint
+
+   ```bash
+   curl -i http://localhost:3001/protected \
+     -H "Authorization: Bearer <JWT_ACCESS_TOKEN>"
+   ```
+
+   Expected result:
+
+   ```bash
+   {
+     "ok": true,
+     "user": {
+       "userId": "...",
+       "profileId": "..."
+     }
+   }
+   ```
+
+#### Architecture Notes
+
+- JWT signing and validation are handled by the Auth Microservice.
+- The Core Microservice does not know the JWT secret.
+- Core delegates token validation to Auth via HTTP (`/internal/auth/validate`).
+- Refresh tokens are stored in Redis with TTL-based session management.
+
+#### Error Scenarios
+
+| Scenario              | Expected Result    |
+| --------------------- | ------------------ |
+| Missing token         | `401 Unauthorized` |
+| Invalid token         | `401 Unauthorized` |
+| Expired token         | `401 Unauthorized` |
+| Redirect URI mismatch | Google OAuth error |

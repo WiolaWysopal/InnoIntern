@@ -3,6 +3,7 @@ import {
   UnauthorizedException,
   ConflictException,
   BadRequestException,
+  Logger,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '@org/db';
@@ -13,15 +14,22 @@ import { RegisterDto } from './dto/register.dto';
 
 import type { StringValue } from 'ms';
 import { Prisma } from '@prisma/client';
+import { RedisAuthRepository } from './redis/redis-auth.repository';
+import type { GoogleUser } from './google.strategy';
 import { ConfigService } from '@nestjs/config';
 import { UserRole, AuthProvider } from '@prisma/client';
 import { TAccessPayload } from './types/access-payload.type';
+import { AuthTokensResponse } from './types/auth-tokens-response.type';
+import { ValidateTokenResponse } from './types/validate-token-response.type';
+import { LogoutResponse } from './types/logout-response.type';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
+    private readonly redisAuthRepo: RedisAuthRepository,
     private readonly configService: ConfigService
   ) {}
 
@@ -60,7 +68,7 @@ export class AuthService {
     });
   }
 
-  private async getSomeProfileId(userId: string) {
+  private async getProfileIdByUserId(userId: string) {
     const profile = await this.prisma.profile.findFirst({
       where: { userId },
       select: { id: true },
@@ -71,32 +79,25 @@ export class AuthService {
 
   private async issueSession(userId: string) {
     const refreshTokenId = randomUUID();
-    const now = new Date();
-    const expiresAt = new Date(
-      now.getTime() + this.refreshTtlDays() * 24 * 60 * 60 * 1000
-    );
+    const ttlSeconds = this.refreshTtlDays() * 24 * 60 * 60;
 
-    await this.prisma.session.create({
-      data: {
-        id: refreshTokenId,
-        userId,
-        createdAt: now,
-        expiresAt,
-        revokedAt: null,
-      },
-    });
+    await this.redisAuthRepo.storeRefreshTokenId(
+      userId,
+      refreshTokenId,
+      ttlSeconds
+    );
 
     return { refreshTokenId };
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto): Promise<AuthTokensResponse> {
     const account = await this.getAccountByEmail(dto.email);
     if (!account) throw new UnauthorizedException('Invalid credentials');
 
     const ok = await bcrypt.compare(dto.password, account.passwordHash);
     if (!ok) throw new UnauthorizedException('Invalid credentials');
 
-    const profileId = await this.getSomeProfileId(account.userId);
+    const profileId = await this.getProfileIdByUserId(account.userId);
 
     const accessToken = this.signAccessToken({
       sub: account.userId,
@@ -107,61 +108,51 @@ export class AuthService {
     return { accessToken, refreshTokenId };
   }
 
-  async validate(accessToken: string) {
+  async validate(accessToken: string): Promise<ValidateTokenResponse> {
     try {
       const payload = this.jwt.verify<TAccessPayload>(accessToken, {
         secret: this.accessSecret(),
       });
 
       return { valid: true, userId: payload.sub, profileId: payload.profileId };
-    } catch {
+    } catch (error: unknown) {
+      this.logger.warn(
+        `Access token validation failed: ${
+          error instanceof Error ? error.message : 'Unknown error'
+        }`
+      );
+
       throw new UnauthorizedException('Invalid access token');
     }
   }
 
-  async refresh(refreshTokenId: string) {
-    const session = await this.prisma.session.findUnique({
-      where: { id: refreshTokenId },
-    });
+  async refresh(refreshTokenId: string): Promise<AuthTokensResponse> {
+    const session = await this.redisAuthRepo.findSessionByTokenId(
+      refreshTokenId
+    );
     if (!session) throw new UnauthorizedException('Invalid refresh token');
-    if (session.revokedAt)
-      throw new UnauthorizedException('Refresh token revoked');
-    if (session.expiresAt.getTime() < Date.now())
-      throw new UnauthorizedException('Refresh token expired');
 
-    const profileId = await this.getSomeProfileId(session.userId);
+    const profileId = await this.getProfileIdByUserId(session.userId);
     const accessToken = this.signAccessToken({
       sub: session.userId,
       profileId,
     });
 
-    // rotation: revoke old
-    await this.prisma.session.update({
-      where: { id: refreshTokenId },
-      data: { revokedAt: new Date() },
-    });
+    // rotation: usuwanie starego refresh token
+    await this.redisAuthRepo.deleteSessionByTokenId(refreshTokenId);
 
-    // create new
+    // nowa sesja w Redis
     const { refreshTokenId: newId } = await this.issueSession(session.userId);
 
     return { accessToken, refreshTokenId: newId };
   }
 
-  async logout(refreshTokenId: string) {
-    const session = await this.prisma.session.findUnique({
-      where: { id: refreshTokenId },
-    });
-    if (!session) return { ok: true };
-
-    await this.prisma.session.update({
-      where: { id: refreshTokenId },
-      data: { revokedAt: new Date() },
-    });
-
+  async logout(refreshTokenId: string): Promise<LogoutResponse> {
+    await this.redisAuthRepo.deleteSessionByTokenId(refreshTokenId);
     return { ok: true };
   }
 
-  async register(dto: RegisterDto) {
+  async register(dto: RegisterDto): Promise<AuthTokensResponse> {
     const [emailTaken, usernameTaken] = await Promise.all([
       this.prisma.account.findUnique({
         where: { email: dto.email },
@@ -244,15 +235,109 @@ export class AuthService {
       const { refreshTokenId } = await this.issueSession(userId);
 
       return { accessToken, refreshTokenId };
-    } catch (e: unknown) {
+    } catch (error: unknown) {
+      this.logger.error(
+        `Register failed for email=${dto.email}`,
+        error instanceof Error ? error.stack : undefined
+      );
+
       if (
-        e instanceof Prisma.PrismaClientKnownRequestError &&
-        e.code === 'P2002'
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
       ) {
         throw new ConflictException('Provided data is already in use');
       }
 
-      throw e;
+      throw error;
     }
+  }
+  private async findOrCreateGoogleAccount(google: GoogleUser) {
+    // 1) If google account already exists -> we take userId
+    const existing = await this.prisma.account.findFirst({
+      where: { provider: 'google', providerId: google.providerId },
+      select: { userId: true },
+    });
+
+    if (existing) return { userId: existing.userId };
+
+    // 2) If account doesn't exist, create new user + account + profile (minimum)
+    const userId = randomUUID();
+    const now = new Date();
+
+    const profileId = await this.prisma.$transaction(async (tx) => {
+      await tx.user.create({
+        data: {
+          id: userId,
+          role: 'User',
+          disabled: false,
+          createdAt: now,
+          updatedAt: now,
+          createdById: null,
+          updatedById: null,
+        },
+        select: { id: true },
+      });
+
+      await tx.account.create({
+        data: {
+          id: randomUUID(),
+          userId,
+          email: google.email,
+          passwordHash: '', // unused for google
+          provider: 'google',
+          providerId: google.providerId,
+          lastLoginAt: now,
+          createdAt: now,
+          updatedAt: now,
+          createdById: userId,
+          updatedById: null,
+        },
+        select: { id: true },
+      });
+
+      // username has to be unique – add secure fallback
+      const usernameBase =
+        google.email
+          .split('@')[0]
+          ?.replace(/[^a-zA-Z0-9_]/g, '')
+          .slice(0, 20) || 'user';
+
+      const profile = await tx.profile.create({
+        data: {
+          id: randomUUID(),
+          userId,
+          username: `${usernameBase}_${userId.slice(0, 6)}`,
+          displayName: google.displayName,
+          birthday: new Date('2000-01-01'), // if birthday is required in schema
+          bio: null,
+          avatarUrl: null,
+          isPublic: true,
+          deleted: false,
+          createdAt: now,
+          updatedAt: now,
+          createdById: userId,
+          updatedById: null,
+        },
+        select: { id: true },
+      });
+
+      return profile.id;
+    });
+
+    return { userId, profileId };
+  }
+  async googleLogin(google: GoogleUser): Promise<AuthTokensResponse> {
+    const { userId, profileId } = await this.findOrCreateGoogleAccount(google);
+
+    const finalProfileId =
+      profileId ?? (await this.getProfileIdByUserId(userId));
+
+    const accessToken = this.signAccessToken({
+      sub: userId,
+      profileId: finalProfileId,
+    });
+    const { refreshTokenId } = await this.issueSession(userId);
+
+    return { accessToken, refreshTokenId };
   }
 }

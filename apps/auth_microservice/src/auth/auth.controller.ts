@@ -4,11 +4,25 @@ import { LoginDto } from './dto/login.dto';
 import { ValidateDto } from './dto/validate.dto';
 import { RefreshDto } from './dto/refresh.dto';
 import { RegisterDto } from './dto/register.dto';
+import { UseGuards, Req } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import * as authRequestType from '../common/types/auth-request.type';
+import { GoogleAuthGuard } from './guards/google-auth.guard';
+import type { GoogleUser } from './google.strategy';
 import { LogoutDto } from '@org/shared-dto';
 
+@ApiTags('auth')
 @Controller('internal/auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+  @ApiBearerAuth('access-token')
+  @UseGuards(AuthGuard('jwt'))
+  @Get('me')
+  me(@Req() req: authRequestType.AuthRequest) {
+    return req.user;
+  }
 
   @Get('health')
   health() {
@@ -44,5 +58,18 @@ export class AuthController {
   @Post('register')
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
+  }
+
+  // Google OAuth Endpoints
+  @Get('google')
+  @UseGuards(GoogleAuthGuard)
+  googleLogin() {
+    // This handler is empty, because guard is doing redirect to Google
+  }
+
+  @Get('google/callback')
+  @UseGuards(GoogleAuthGuard)
+  googleCallback(@Req() req: { user: GoogleUser }) {
+    return this.authService.googleLogin(req.user);
   }
 }

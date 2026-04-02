@@ -11,6 +11,7 @@ import { ParticipantRole } from './enums/participant-role.enum';
 import { ChatType } from './enums/chat-type.enum';
 import { TCtx } from './types/context.type';
 import { ChatsRepository } from './repository/chats.repository';
+import { mapUpdateChatDtoToRecordInput } from './mappers/update-chat.mapper';
 
 @Injectable()
 export class ChatsService {
@@ -44,10 +45,8 @@ export class ChatsService {
   }
 
   async create(dto: CreateChatDto, ctx: TCtx) {
-    const now = new Date();
     const type = dto.type ?? ChatType.PRIVATE;
-
-    const participantIds = new Set<string>(dto.participantProfileIds ?? []);
+    const participantIds = new Set(dto.participantProfileIds ?? []);
     participantIds.add(ctx.profileId);
 
     return this.chatsRepository.create({
@@ -55,24 +54,10 @@ export class ChatsService {
       name: dto.name,
       description: dto.description ?? null,
       type,
-      createdAt: now,
-      updatedAt: now,
       createdById: ctx.userId,
       updatedById: null,
-      participants: Array.from(participantIds).map((profileId) => ({
-        id: randomUUID(),
-        profileId,
-        role:
-          profileId === ctx.profileId
-            ? ParticipantRole.ADMIN
-            : ParticipantRole.MEMBER,
-        joinedAt: now,
-        leftAt: null,
-        createdAt: now,
-        updatedAt: now,
-        createdById: ctx.userId,
-        updatedById: null,
-      })),
+      adminProfileId: ctx.profileId,
+      participantProfileIds: Array.from(participantIds),
     });
   }
 
@@ -101,15 +86,10 @@ export class ChatsService {
       throw new NotFoundException('Chat not found');
     }
 
-    return this.chatsRepository.update(id, {
-      ...(dto.name !== undefined ? { name: dto.name } : {}),
-      ...(dto.description !== undefined
-        ? { description: dto.description }
-        : {}),
-      ...(dto.type !== undefined ? { type: dto.type } : {}),
-      updatedAt: new Date(),
-      updatedById: ctx.userId,
-    });
+    return this.chatsRepository.update(
+      id,
+      mapUpdateChatDtoToRecordInput(dto, ctx.userId)
+    );
   }
 
   async remove(id: string, ctx: Pick<TCtx, 'profileId'>) {

@@ -10,6 +10,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_started
     environment:
       - PUBLIC_PORT=3001
     command: sh -c "npx prisma migrate deploy --schema=./packages/db/prisma/schema.prisma && npx nx serve core_microservice --host 0.0.0.0"
@@ -25,6 +27,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_started
     environment:
       - PUBLIC_PORT=3002
       - PORT=3002
@@ -68,5 +72,16 @@ services:
       retries: 20
       start_period: 5s
 
+  redis:
+    image: redis:7-alpine
+    container_name: intern_project-redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+
 volumes:
   db_data:
+  redis_data:
