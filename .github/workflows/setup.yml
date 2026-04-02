@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  nx-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0 # <- fetch full history dla nx affected
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run Nx lint on all projects
+        run: npx nx run-many --target=lint --all
+
+      - name: Run Nx tests on all projects
+        run: npx nx run-many --target=test --all
+
+      - name: Build all projects
+        run: npx nx run-many --target=build --all

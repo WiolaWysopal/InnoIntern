@@ -2,5 +2,27 @@
   "extends": "./tsconfig.base.json",
   "compileOnSave": false,
   "files": [],
-  "references": []
+  "references": [
+    {
+      "path": "./apps/core_microservice-e2e"
+    },
+    {
+      "path": "./apps/core_microservice"
+    },
+    {
+      "path": "./apps/auth_microservice-e2e"
+    },
+    {
+      "path": "./apps/auth_microservice"
+    },
+    {
+      "path": "./apps/notifications_consumer_microservice-e2e"
+    },
+    {
+      "path": "./apps/notifications_consumer_microservice"
+    },
+    {
+      "path": "./apps/client_app"
+    }
+  ]
 }

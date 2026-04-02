@@ -1,0 +1,34 @@
+services:
+  core:
+    build:
+      context: .
+      dockerfile: apps/core_microservice/Dockerfile
+    ports:
+      - '3001:3000'
+    environment:
+      - PUBLIC_PORT=3001
+
+  auth:
+    build:
+      context: .
+      dockerfile: apps/auth_microservice/Dockerfile
+    ports:
+      - '3002:3000'
+    environment:
+      - PUBLIC_PORT=3002
+
+  notifications:
+    build:
+      context: .
+      dockerfile: apps/notifications_consumer_microservice/Dockerfile
+    ports:
+      - '3003:3000'
+    environment:
+      - PUBLIC_PORT=3003
+
+  client:
+    build:
+      context: .
+      dockerfile: apps/client_app/Dockerfile
+    ports:
+      - '3004:3000'
