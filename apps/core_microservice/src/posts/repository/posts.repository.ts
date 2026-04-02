@@ -5,16 +5,41 @@ import {
   TFindPostsOptions,
   TUpdatePostRecordInput,
 } from '../types/posts.repository.types';
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class PostsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(data: TCreatePostRecordInput) {
+    const { assetIds = [], ...postData } = data;
+
     return this.prisma.post.create({
-      data,
+      data: {
+        ...postData,
+        assets: assetIds.length
+          ? {
+              create: assetIds.map((assetId, index) => ({
+                id: randomUUID(),
+                assetId,
+                orderIndex: index,
+                createdAt: postData.createdAt,
+                updatedAt: postData.updatedAt,
+                createdById: postData.createdById,
+                updatedById: postData.updatedById,
+              })),
+            }
+          : undefined,
+      },
       include: {
-        assets: true,
+        assets: {
+          include: {
+            asset: true,
+          },
+          orderBy: {
+            orderIndex: 'asc',
+          },
+        },
         _count: { select: { likes: true, comments: true } },
       },
     });
@@ -28,7 +53,14 @@ export class PostsRepository {
       },
       orderBy: { createdAt: 'desc' },
       include: {
-        assets: true,
+        assets: {
+          include: {
+            asset: true,
+          },
+          orderBy: {
+            orderIndex: 'asc',
+          },
+        },
         _count: { select: { likes: true, comments: true } },
       },
     });
@@ -38,7 +70,14 @@ export class PostsRepository {
     return this.prisma.post.findUnique({
       where: { id },
       include: {
-        assets: true,
+        assets: {
+          include: {
+            asset: true,
+          },
+          orderBy: {
+            orderIndex: 'asc',
+          },
+        },
         _count: { select: { likes: true, comments: true } },
       },
     });
@@ -59,7 +98,14 @@ export class PostsRepository {
       where: { id },
       data,
       include: {
-        assets: true,
+        assets: {
+          include: {
+            asset: true,
+          },
+          orderBy: {
+            orderIndex: 'asc',
+          },
+        },
         _count: { select: { likes: true, comments: true } },
       },
     });
@@ -69,5 +115,93 @@ export class PostsRepository {
     return this.prisma.post.delete({
       where: { id },
     });
+  }
+
+  async findFollowedProfileIds(profileId: string) {
+    const follows = await this.prisma.profileFollow.findMany({
+      where: {
+        followerProfileId: profileId,
+        accepted: true,
+      },
+      select: {
+        followedProfileId: true,
+      },
+    });
+
+    return follows.map((f) => f.followedProfileId);
+  }
+  async findFeedPosts(
+    where: Record<string, unknown>,
+    paging: { skip: number; take: number }
+  ) {
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.post.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: paging.skip,
+        take: paging.take,
+        include: {
+          assets: {
+            include: {
+              asset: true,
+            },
+            orderBy: {
+              orderIndex: 'asc',
+            },
+          },
+          _count: { select: { likes: true, comments: true } },
+        },
+      }),
+      this.prisma.post.count({ where }),
+    ]);
+
+    return { items, total };
+  }
+  async findAssetsOwnedByUser(assetIds: string[], userId: string) {
+    if (!assetIds.length) {
+      return [];
+    }
+
+    return this.prisma.asset.findMany({
+      where: {
+        id: { in: assetIds },
+        createdById: userId,
+      },
+      select: {
+        id: true,
+      },
+    });
+  }
+
+  async replacePostAssets(
+    postId: string,
+    assetIds: string[],
+    ctx: { userId: string }
+  ) {
+    const now = new Date();
+
+    await this.prisma.$transaction([
+      this.prisma.postAsset.deleteMany({
+        where: { postId },
+      }),
+      ...(assetIds.length
+        ? [
+            this.prisma.postAsset.createMany({
+              data: assetIds.map((assetId, index) => ({
+                id: randomUUID(),
+                postId,
+                assetId,
+                orderIndex: index,
+                createdAt: now,
+                updatedAt: now,
+                createdById: ctx.userId,
+                updatedById: null,
+              })),
+            }),
+          ]
+        : []),
+    ]);
+
+    return this.findById(postId);
   }
 }

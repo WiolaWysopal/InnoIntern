@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DbModule } from '@org/db';
@@ -13,11 +15,17 @@ import { NotificationsModule } from '../notifications/notifications.module';
 import { ChatsModule } from '../chats/chats.module';
 import { PostsModule } from '../posts/posts.module';
 import { MessagesModule } from '../messages/messages.module';
+import { AssetsController } from '../assets/assets.controller';
+import { AssetsService } from '../assets/assets.service';
 
 @Module({
   imports: [
     DbModule,
     PrismaModule,
+    ServeStaticModule.forRoot({
+      rootPath: join(process.cwd(), 'uploads'),
+      serveRoot: '/uploads',
+    }),
     UsersModule,
     CommentsModule,
     NotificationsModule,
@@ -25,7 +33,12 @@ import { MessagesModule } from '../messages/messages.module';
     PostsModule,
     MessagesModule,
   ],
-  controllers: [AppController, HealthController, AuthController],
-  providers: [AppService, HealthService, AuthService],
+  controllers: [
+    AppController,
+    HealthController,
+    AuthController,
+    AssetsController,
+  ],
+  providers: [AppService, HealthService, AuthService, AssetsService],
 })
 export class AppModule {}
