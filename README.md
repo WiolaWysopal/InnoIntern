@@ -2197,3 +2197,14 @@ types/
 ├── post.ts
 └── asset.ts
 ```
+
+### ✨ Features
+
+- Feed page displaying posts from user and followed profiles
+- Post creation with support for image/video uploads
+- Post editing and deletion
+- Post interactions (like)
+- Media rendering (images and videos)
+- Search functionality (by post content)
+- Sorting (newest / oldest)
+- Filtering (all posts / only my posts)
