@@ -15,6 +15,7 @@ import PostList from '../../components/posts/PostList';
 import { getUserById } from '../../lib/profile-api';
 import { searchPosts } from '../../lib/posts-api';
 import PostSearch from '../../components/posts/PostSearch';
+import PostFilters from '../../components/posts/PostFilters';
 
 export default function FeedPage() {
   const { token, isLoading: authLoading, isAuthenticated, user } = useAuth();
@@ -26,6 +27,23 @@ export default function FeedPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
+  const [filterBy, setFilterBy] = useState<'all' | 'mine'>('all');
+
+  const visiblePosts = [...posts]
+    .filter((post) => {
+      if (filterBy === 'mine') {
+        return post.profileId === currentProfileId;
+      }
+
+      return true;
+    })
+    .sort((a, b) => {
+      const first = new Date(a.createdAt).getTime();
+      const second = new Date(b.createdAt).getTime();
+
+      return sortBy === 'newest' ? second - first : first - second;
+    });
 
   const handleEdit = async (postId: string, content: string) => {
     if (!token) return;
@@ -221,6 +239,12 @@ export default function FeedPage() {
       </div>
 
       <PostSearch onSearch={handleSearch} onClear={handleClearSearch} />
+      <PostFilters
+        sortBy={sortBy}
+        filterBy={filterBy}
+        onSortChange={setSortBy}
+        onFilterChange={setFilterBy}
+      />
       <CreatePostForm onSubmit={handleCreatePost} />
 
       {loading && (
@@ -237,7 +261,7 @@ export default function FeedPage() {
 
       {!loading && !error && (
         <PostList
-          posts={posts}
+          posts={visiblePosts}
           currentProfileId={currentProfileId}
           onLike={handleLike}
           onDelete={handleDelete}
