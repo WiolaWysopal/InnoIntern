@@ -36,8 +36,20 @@ export default function ProfilePage() {
         const allPosts = await getPosts(token, false);
         const currentProfileId = data.profiles?.[0]?.id;
 
+        const rawProfile = data.profiles?.[0];
+
         const myPosts = currentProfileId
-          ? allPosts.filter((post) => post.profileId === currentProfileId)
+          ? allPosts
+              .filter((post) => post.profileId === currentProfileId)
+              .map((post) => ({
+                ...post,
+                profile: post.profile ?? {
+                  id: rawProfile?.id ?? post.profileId,
+                  username: rawProfile?.username,
+                  displayName: rawProfile?.displayName,
+                  avatarUrl: rawProfile?.avatarUrl ?? null,
+                },
+              }))
           : [];
 
         setPosts(myPosts);
