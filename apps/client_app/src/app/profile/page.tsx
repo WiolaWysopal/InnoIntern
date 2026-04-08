@@ -6,6 +6,9 @@ import { useAuth } from '../../hooks/use-auth';
 import { getUserById, UserDetailsResponse } from '../../lib/profile-api';
 import { ProfileItem } from '../../types/profile';
 import ProfileHeader from '../../components/profile/ProfileHeader';
+import { getPosts } from '../../lib/posts-api';
+import PostList from '../../components/posts/PostList';
+import { PostItem } from '../../types/post';
 
 export default function ProfilePage() {
   const { user, token } = useAuth();
@@ -15,6 +18,7 @@ export default function ProfilePage() {
   );
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [posts, setPosts] = useState<PostItem[]>([]);
 
   useEffect(() => {
     async function fetchProfile() {
@@ -25,8 +29,18 @@ export default function ProfilePage() {
 
       try {
         setError('');
+
         const data = await getUserById(user.id, token);
         setProfileData(data);
+
+        const allPosts = await getPosts(token, false);
+        const currentProfileId = data.profiles?.[0]?.id;
+
+        const myPosts = currentProfileId
+          ? allPosts.filter((post) => post.profileId === currentProfileId)
+          : [];
+
+        setPosts(myPosts);
       } catch {
         setError('Failed to load profile data.');
       } finally {
@@ -66,7 +80,7 @@ export default function ProfilePage() {
               <ProfileHeader
                 profile={profile}
                 stats={{
-                  postsCount: 0,
+                  postsCount: posts.length,
                   followersCount: 0,
                   followingCount: 0,
                 }}
@@ -75,6 +89,11 @@ export default function ProfilePage() {
               <p>No profile found.</p>
             )
           ) : null}
+          <div className="mt-6">
+            <h2 className="mb-4 text-xl font-bold">My posts</h2>
+
+            <PostList posts={posts} currentProfileId={profile?.id} />
+          </div>
         </div>
       </main>
     </ProtectedRoute>
