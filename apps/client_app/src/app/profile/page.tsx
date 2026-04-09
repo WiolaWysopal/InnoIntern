@@ -6,7 +6,12 @@ import { useAuth } from '../../hooks/use-auth';
 import { getUserById, UserDetailsResponse } from '../../lib/profile-api';
 import { ProfileItem } from '../../types/profile';
 import ProfileHeader from '../../components/profile/ProfileHeader';
-import { getPosts } from '../../lib/posts-api';
+import {
+  deletePost,
+  getPosts,
+  likePost,
+  updatePost,
+} from '../../lib/posts-api';
 import PostList from '../../components/posts/PostList';
 import { PostItem } from '../../types/post';
 import { getFollowers, getFollowing } from '../../lib/follows-api';
@@ -91,6 +96,66 @@ export default function ProfilePage() {
       }
     : null;
 
+  const handleEdit = async (postId: string, content: string) => {
+    if (!token) return;
+
+    try {
+      setError('');
+      const updatedPost = await updatePost(
+        postId,
+        {
+          content,
+        },
+        token
+      );
+
+      setPosts((prev) =>
+        prev.map((post) => (post.id === postId ? updatedPost : post))
+      );
+    } catch (err) {
+      console.error(err);
+      setError('Failed to update post.');
+      throw err;
+    }
+  };
+
+  const handleDelete = async (postId: string) => {
+    if (!token) return;
+
+    try {
+      await deletePost(postId, token);
+      setPosts((prev) => prev.filter((post) => post.id !== postId));
+    } catch (err) {
+      console.error(err);
+      setError('Failed to delete post.');
+    }
+  };
+
+  const handleLike = async (postId: string) => {
+    if (!token) return;
+
+    try {
+      await likePost(postId, token);
+
+      setPosts((prev) =>
+        prev.map((post) =>
+          post.id === postId
+            ? {
+                ...post,
+                _count: {
+                  ...post._count,
+                  likes: (post._count?.likes ?? post.likes?.length ?? 0) + 1,
+                },
+              }
+            : post
+        )
+      );
+    } catch (err) {
+      console.error(err);
+      setError('Failed to like post.');
+    }
+  };
+
   return (
     <ProtectedRoute>
       <main className="page-center">
@@ -117,7 +182,13 @@ export default function ProfilePage() {
           <div className="mt-6">
             <h2 className="mb-4 text-xl font-bold">My posts</h2>
 
-            <PostList posts={posts} currentProfileId={profile?.id} />
+            <PostList
+              posts={posts}
+              currentProfileId={profile?.id}
+              onLike={handleLike}
+              onDelete={handleDelete}
+              onEdit={handleEdit}
+            />
           </div>
         </div>
       </main>
