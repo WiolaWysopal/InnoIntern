@@ -9,6 +9,7 @@ import ProfileHeader from '../../components/profile/ProfileHeader';
 import { getPosts } from '../../lib/posts-api';
 import PostList from '../../components/posts/PostList';
 import { PostItem } from '../../types/post';
+import { getFollowers, getFollowing } from '../../lib/follows-api';
 
 export default function ProfilePage() {
   const { user, token } = useAuth();
@@ -19,6 +20,8 @@ export default function ProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [posts, setPosts] = useState<PostItem[]>([]);
+  const [followersCount, setFollowersCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
 
   useEffect(() => {
     async function fetchProfile() {
@@ -35,6 +38,16 @@ export default function ProfilePage() {
 
         const allPosts = await getPosts(token, false);
         const currentProfileId = data.profiles?.[0]?.id;
+
+        if (currentProfileId) {
+          const [followers, following] = await Promise.all([
+            getFollowers(currentProfileId, token),
+            getFollowing(currentProfileId, token),
+          ]);
+
+          setFollowersCount(followers.length);
+          setFollowingCount(following.length);
+        }
 
         const rawProfile = data.profiles?.[0];
 
@@ -93,8 +106,8 @@ export default function ProfilePage() {
                 profile={profile}
                 stats={{
                   postsCount: posts.length,
-                  followersCount: 0,
-                  followingCount: 0,
+                  followersCount,
+                  followingCount,
                 }}
               />
             ) : (
