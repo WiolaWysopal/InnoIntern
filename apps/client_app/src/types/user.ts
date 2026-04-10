@@ -10,4 +10,4 @@ export interface UserProfile {
   avatarUrl?: string;
 }
 
-export interface UpdateProfileDto extends IUpdateProfileDto {}
+export type UpdateProfileDto = IUpdateProfileDto;

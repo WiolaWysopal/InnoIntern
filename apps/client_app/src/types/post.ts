@@ -39,6 +39,6 @@ export interface PaginatedPostsResponse {
   q?: string;
 }
 
-export interface CreatePostDto extends ICreatePostDto {}
+export type CreatePostDto = ICreatePostDto;
 
-export interface UpdatePostDto extends IUpdatePostDto {}
+export type UpdatePostDto = IUpdatePostDto;
