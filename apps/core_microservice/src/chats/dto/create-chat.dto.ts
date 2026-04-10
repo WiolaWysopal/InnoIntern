@@ -7,7 +7,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
-import { ChatType } from '../enums/chat-type.enum';
+import { ChatType } from '@org/shared-dto';
 
 export class CreateChatDto {
   @ApiProperty()

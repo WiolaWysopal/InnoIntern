@@ -1,21 +1,16 @@
-export interface LoginDto {
-  email: string;
-  password: string;
-}
+import type {
+  ILoginDto,
+  IRegisterDto,
+  IAuthTokensResponse,
+} from '@org/shared-dto';
 
-export interface SignupDto {
-  email: string;
-  password: string;
+export interface LoginDto extends ILoginDto {}
+
+export interface SignupDto extends IRegisterDto {
   confirmPassword: string;
-  username: string;
-  birthday: string;
-  displayName?: string;
 }
 
-export interface AuthResponse {
-  accessToken: string;
-  refreshTokenId: string;
-}
+export interface AuthResponse extends IAuthTokensResponse {}
 
 export interface AuthUser {
   id: string;

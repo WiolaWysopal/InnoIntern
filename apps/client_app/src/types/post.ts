@@ -1,4 +1,5 @@
 import type { PostAsset } from './asset';
+import type { ICreatePostDto, IUpdatePostDto } from '@org/shared-dto';
 
 export interface PostAuthorProfile {
   id: string;
@@ -38,14 +39,6 @@ export interface PaginatedPostsResponse {
   q?: string;
 }
 
-export interface CreatePostDto {
-  content: string;
-  assetIds?: string[];
-  isArchived?: boolean;
-}
+export interface CreatePostDto extends ICreatePostDto {}
 
-export interface UpdatePostDto {
-  content?: string;
-  assetIds?: string[];
-  isArchived?: boolean;
-}
+export interface UpdatePostDto extends IUpdatePostDto {}

@@ -7,8 +7,9 @@ import {
   IsOptional,
   IsDateString,
 } from 'class-validator';
+import { IRegisterDto } from '@org/shared-dto';
 
-export class RegisterDto {
+export class RegisterDto implements IRegisterDto {
   @IsEmail()
   @IsNotEmpty()
   email!: string;

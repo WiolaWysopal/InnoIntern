@@ -7,8 +7,9 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { ICreatePostDto } from '@org/shared-dto';
 
-export class CreatePostDto {
+export class CreatePostDto implements ICreatePostDto {
   @ApiProperty({ example: 'Treść posta' })
   @IsString()
   @MinLength(1)

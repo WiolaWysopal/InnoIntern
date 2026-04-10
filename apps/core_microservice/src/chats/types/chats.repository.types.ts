@@ -1,4 +1,4 @@
-import { ChatType } from '../enums/chat-type.enum';
+import { ChatType } from '@org/shared-dto';
 
 export type TCreateChatRecordInput = {
   id: string;
