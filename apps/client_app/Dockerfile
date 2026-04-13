@@ -1,16 +1,20 @@
-FROM node:20-alpine AS builder
+FROM node:20-alpine
+
 WORKDIR /app
 
-# Kopiujemy wszystkie pliki potrzebne do builda
-COPY package*.json ./
+ENV CI=true
+ENV NX_DAEMON=false
+
+COPY . .
 
 RUN npm install
 
-COPY nx.json tsconfig.base.json ./ 
-COPY apps/client_app ./apps/client_app
+RUN npx nx reset
+RUN npx nx sync
+RUN npx nx build @org/shared-dto --skip-nx-cache --verbose
 
-# Eksponujemy port
+ENV NODE_ENV=production
+
 EXPOSE 3000
 
-# Uruchamiamy SSR
-CMD ["npx", "nx", "start", "client_app"]
+CMD ["sh", "-c", "npx nx start client_app"]

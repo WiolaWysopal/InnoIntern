@@ -48,6 +48,8 @@ services:
       dockerfile: apps/client_app/Dockerfile
     ports:
       - '3000:3000'
+    environment:
+      NODE_ENV: production
 
   db:
     image: postgres:15
