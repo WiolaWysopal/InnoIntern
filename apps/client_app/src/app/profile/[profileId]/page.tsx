@@ -13,7 +13,7 @@ import {
 import PostList from '../../../components/posts/PostList';
 import FollowButton from '../../../components/profile/FollowButton';
 import { PostItem } from '../../../types/post';
-import { UserResponse } from 'apps/client_app/src/interfaces/user-response';
+import { UserResponse } from '../../../interfaces/user-response';
 
 export default function PublicProfilePage() {
   const { token, user } = useAuth();

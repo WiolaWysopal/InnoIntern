@@ -6,9 +6,9 @@ import type {
 
 export type LoginDto = ILoginDto;
 
-export interface SignupDto extends IRegisterDto {
+export type SignupDto = IRegisterDto & {
   confirmPassword: string;
-}
+};
 
 export type AuthResponse = IAuthTokensResponse;
 

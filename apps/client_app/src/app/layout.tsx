@@ -1,8 +1,9 @@
 import './global.css';
 import { AuthProvider } from '../context/auth-context';
 import Navbar from '../components/layout/navbar';
+import { Metadata } from 'next';
 
-export const metadata = {
+export const metadata: Metadata = {
   title: 'Client App',
   description: 'Social App',
 };
