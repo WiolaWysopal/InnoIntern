@@ -1,14 +1,17 @@
 FROM node:20-alpine
+
 WORKDIR /app
 
-# Kopiujemy niezbędne pliki z root repo
-COPY package*.json ./
-COPY nx.json ./
-COPY tsconfig.base.json ./
+ENV CI=true
+ENV NX_DAEMON=false
+
+COPY package.json package-lock.json nx.json tsconfig.base.json tsconfig.json ./
 COPY apps/notifications_consumer_microservice ./apps/notifications_consumer_microservice
+COPY packages ./packages
+COPY libs ./libs
 
-# Instalujemy zależności
-RUN npm install
+RUN npm ci
 
-# Uruchamiamy mikroserwis bezpośrednio przez nx serve
+RUN npx nx build notifications_consumer_microservice --skip-nx-cache --verbose
+
 CMD ["npx", "nx", "serve", "notifications_consumer_microservice", "--host", "0.0.0.0"]
