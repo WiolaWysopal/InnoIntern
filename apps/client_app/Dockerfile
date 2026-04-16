@@ -7,7 +7,7 @@ ENV NX_DAEMON=false
 
 COPY . .
 
-RUN npm ci
+RUN npm install
 
 RUN npx nx reset
 RUN npx nx sync
