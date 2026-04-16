@@ -3,13 +3,22 @@
 import { useState } from 'react';
 import { followProfile, unfollowProfile } from '../../lib/follows-api';
 import { FollowButtonProps } from '../../interfaces/follow-button-props';
+import { FollowState } from '../../enums/follow-state';
 
 export default function FollowButton({
   profileId,
   token,
   isFollowingInitial,
-}: FollowButtonProps) {
-  const [isFollowing, setIsFollowing] = useState(isFollowingInitial);
+  isRequestedInitial = false,
+}: FollowButtonProps & { isRequestedInitial?: boolean }) {
+  const [followState, setFollowState] = useState<FollowState>(
+    isFollowingInitial
+      ? FollowState.FOLLOWING
+      : isRequestedInitial
+      ? FollowState.REQUESTED
+      : FollowState.NOT_FOLLOWING
+  );
+
   const [loading, setLoading] = useState(false);
 
   const handleClick = async () => {
@@ -18,12 +27,25 @@ export default function FollowButton({
     try {
       setLoading(true);
 
-      if (isFollowing) {
+      // unfollow
+      if (followState === FollowState.FOLLOWING) {
         await unfollowProfile(profileId, token);
-        setIsFollowing(false);
+        setFollowState(FollowState.NOT_FOLLOWING);
+        return;
+      }
+
+      // jeśli już request wysłany → nic nie rób
+      if (followState === FollowState.REQUESTED) {
+        return;
+      }
+
+      // follow
+      const response = await followProfile(profileId, token);
+
+      if (response?.accepted === true) {
+        setFollowState(FollowState.FOLLOWING);
       } else {
-        await followProfile(profileId, token);
-        setIsFollowing(true);
+        setFollowState(FollowState.REQUESTED);
       }
     } catch (err) {
       console.error(err);
@@ -32,13 +54,20 @@ export default function FollowButton({
     }
   };
 
+  const buttonLabel =
+    followState === FollowState.FOLLOWING
+      ? 'Unfollow'
+      : followState === FollowState.REQUESTED
+      ? 'Requested'
+      : 'Follow';
+
   return (
     <button
       onClick={handleClick}
-      disabled={loading}
+      disabled={loading || followState === FollowState.REQUESTED}
       className="rounded-md bg-blue-600 px-4 py-2 text-white"
     >
-      {loading ? 'Loading...' : isFollowing ? 'Unfollow' : 'Follow'}
+      {loading ? 'Loading...' : buttonLabel}
     </button>
   );
 }

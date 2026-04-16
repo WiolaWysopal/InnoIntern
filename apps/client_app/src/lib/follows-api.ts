@@ -6,7 +6,7 @@ export interface FollowItem {
   id: string;
   followerProfileId: string;
   followedProfileId: string;
-  accepted?: boolean;
+  accepted?: boolean | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -29,8 +29,11 @@ export async function getFollowing(profileId: string, token: string) {
   );
 }
 
-export async function followProfile(profileId: string, token: string) {
-  return apiRequest(`${CORE_API}/follows/${profileId}`, {
+export async function followProfile(
+  profileId: string,
+  token: string
+): Promise<FollowItem> {
+  return apiRequest<FollowItem>(`${CORE_API}/follows/${profileId}`, {
     method: 'POST',
     token,
   });
