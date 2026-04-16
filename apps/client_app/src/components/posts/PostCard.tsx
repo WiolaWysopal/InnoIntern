@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { PostItem } from '../../types/post';
 import { ResolvedPostAsset } from '../../types/resolved-post-asset';
+import CommentsSection from '../comments/CommentsSection';
 
 interface PostCardProps {
   post: PostItem;
@@ -26,6 +27,7 @@ export default function PostCard({
   const [editedContent, setEditedContent] = useState(post.content);
   const [isSaving, setIsSaving] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [showComments, setShowComments] = useState(false);
 
   const handleSave = async () => {
     const trimmedContent = editedContent.trim();
@@ -176,6 +178,7 @@ export default function PostCard({
 
         <button
           type="button"
+          onClick={() => setShowComments((prev) => !prev)}
           className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
         >
           Comment ({commentCount})
@@ -208,6 +211,7 @@ export default function PostCard({
           </>
         )}
       </div>
+      {showComments ? <CommentsSection postId={post.id} /> : null}
     </article>
   );
 }
