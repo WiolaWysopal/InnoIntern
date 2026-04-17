@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/use-auth';
 import { createComment, getCommentsByPost } from '../../lib/comments-api';
-import { CommentItem } from '../../types/comment';
+import { ICommentItem } from '../../types/comment';
+import CommentItem from './CommentItem';
 
 interface CommentsSectionProps {
   postId: string;
@@ -12,7 +13,7 @@ interface CommentsSectionProps {
 export default function CommentsSection({ postId }: CommentsSectionProps) {
   const { token } = useAuth();
 
-  const [comments, setComments] = useState<CommentItem[]>([]);
+  const [comments, setComments] = useState<ICommentItem[]>([]);
   const [content, setContent] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -103,24 +104,7 @@ export default function CommentsSection({ postId }: CommentsSectionProps) {
 
       <div className="space-y-3">
         {comments.map((comment) => (
-          <div
-            key={comment.id}
-            className="rounded-lg border border-gray-200 bg-white p-3"
-          >
-            <p className="font-medium text-gray-900">
-              {comment.profile?.displayName ||
-                comment.profile?.username ||
-                'Unknown user'}
-            </p>
-
-            <p className="text-xs text-gray-500">
-              {new Date(comment.createdAt).toLocaleString()}
-            </p>
-
-            <p className="mt-2 whitespace-pre-wrap text-sm text-gray-800">
-              {comment.content}
-            </p>
-          </div>
+          <CommentItem key={comment.id} comment={comment} postId={postId} />
         ))}
       </div>
     </div>

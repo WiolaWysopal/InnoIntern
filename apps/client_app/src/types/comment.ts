@@ -11,7 +11,7 @@ export interface CommentLike {
   profileId?: string;
 }
 
-export interface CommentItem {
+export interface ICommentItem {
   id: string;
   content: string;
   postId: string;
