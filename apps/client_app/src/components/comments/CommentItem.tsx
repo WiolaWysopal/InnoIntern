@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/use-auth';
-import { createComment, getRepliesByComment } from '../../lib/comments-api';
+import {
+  createComment,
+  deleteComment,
+  getRepliesByComment,
+  updateComment,
+} from '../../lib/comments-api';
 import { ICommentItem as TCommentItem } from '../../types/comment';
 
 interface CommentItemProps {
@@ -18,6 +23,13 @@ export default function CommentItem({ comment, postId }: CommentItemProps) {
   const [replyContent, setReplyContent] = useState('');
   const [isLoadingReplies, setIsLoadingReplies] = useState(false);
   const [isSubmittingReply, setIsSubmittingReply] = useState(false);
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedContent, setEditedContent] = useState(comment.content);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+
+  const [isDeleted, setIsDeleted] = useState(false);
+  const [currentContent, setCurrentContent] = useState(comment.content);
 
   useEffect(() => {
     async function fetchReplies() {
@@ -65,6 +77,46 @@ export default function CommentItem({ comment, postId }: CommentItemProps) {
     }
   };
 
+  const handleEditSubmit = async () => {
+    if (!token) return;
+
+    const trimmedContent = editedContent.trim();
+    if (!trimmedContent) return;
+
+    try {
+      setIsSavingEdit(true);
+
+      const updatedComment = await updateComment(
+        comment.id,
+        { content: trimmedContent },
+        token
+      );
+
+      setCurrentContent(updatedComment.content);
+      setEditedContent(updatedComment.content);
+      setIsEditing(false);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!token) return;
+
+    try {
+      await deleteComment(comment.id, token);
+      setIsDeleted(true);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  if (isDeleted) {
+    return null;
+  }
+
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-3">
       <p className="font-medium text-gray-900">
@@ -77,17 +129,68 @@ export default function CommentItem({ comment, postId }: CommentItemProps) {
         {new Date(comment.createdAt).toLocaleString()}
       </p>
 
-      <p className="mt-2 whitespace-pre-wrap text-sm text-gray-800">
-        {comment.content}
-      </p>
+      {isEditing ? (
+        <div className="mt-2">
+          <textarea
+            value={editedContent}
+            onChange={(e) => setEditedContent(e.target.value)}
+            rows={2}
+            className="w-full rounded-lg border border-gray-300 p-3 text-sm outline-none focus:border-gray-500"
+          />
 
-      <button
-        type="button"
-        onClick={() => setShowReplyForm((prev) => !prev)}
-        className="mt-3 rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
-      >
-        Reply
-      </button>
+          <div className="mt-2 flex gap-2">
+            <button
+              type="button"
+              onClick={handleEditSubmit}
+              disabled={isSavingEdit}
+              className="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-60"
+            >
+              {isSavingEdit ? 'Saving...' : 'Save'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setEditedContent(currentContent);
+                setIsEditing(false);
+              }}
+              className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <p className="mt-2 whitespace-pre-wrap text-sm text-gray-800">
+          {currentContent}
+        </p>
+      )}
+
+      <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          onClick={() => setShowReplyForm((prev) => !prev)}
+          className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
+        >
+          Reply
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setIsEditing(true)}
+          className="rounded-md bg-blue-100 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-200"
+        >
+          Edit
+        </button>
+
+        <button
+          type="button"
+          onClick={handleDelete}
+          className="rounded-md bg-red-100 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-200"
+        >
+          Delete
+        </button>
+      </div>
 
       {showReplyForm ? (
         <div className="mt-3">
