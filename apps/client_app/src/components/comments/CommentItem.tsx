@@ -6,6 +6,8 @@ import {
   createComment,
   deleteComment,
   getRepliesByComment,
+  likeComment,
+  unlikeComment,
   updateComment,
 } from '../../lib/comments-api';
 import { ICommentItem as TCommentItem } from '../../types/comment';
@@ -30,6 +32,11 @@ export default function CommentItem({ comment, postId }: CommentItemProps) {
 
   const [isDeleted, setIsDeleted] = useState(false);
   const [currentContent, setCurrentContent] = useState(comment.content);
+
+  const [likesCount, setLikesCount] = useState(
+    comment._count?.likes ?? comment.likes?.length ?? 0
+  );
+  const [isLiked, setIsLiked] = useState(false);
 
   useEffect(() => {
     async function fetchReplies() {
@@ -113,6 +120,24 @@ export default function CommentItem({ comment, postId }: CommentItemProps) {
     }
   };
 
+  const handleLikeToggle = async () => {
+    if (!token) return;
+
+    try {
+      if (isLiked) {
+        await unlikeComment(comment.id, token);
+        setIsLiked(false);
+        setLikesCount((prev) => Math.max(prev - 1, 0));
+      } else {
+        await likeComment(comment.id, token);
+        setIsLiked(true);
+        setLikesCount((prev) => prev + 1);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   if (isDeleted) {
     return null;
   }
@@ -167,6 +192,13 @@ export default function CommentItem({ comment, postId }: CommentItemProps) {
       )}
 
       <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          onClick={handleLikeToggle}
+          className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
+        >
+          {isLiked ? 'Unlike' : 'Like'} ({likesCount})
+        </button>
         <button
           type="button"
           onClick={() => setShowReplyForm((prev) => !prev)}

@@ -64,15 +64,21 @@ export async function deleteComment(
   });
 }
 
-export async function likeComment(commentId: string, token: string) {
-  return apiRequest(`${CORE_API}/comments/${commentId}/like`, {
+export async function likeComment(
+  commentId: string,
+  token: string
+): Promise<ICommentItem> {
+  return apiRequest<ICommentItem>(`${CORE_API}/comments/${commentId}/like`, {
     method: 'POST',
     token,
   });
 }
 
-export async function unlikeComment(commentId: string, token: string) {
-  return apiRequest(`${CORE_API}/comments/${commentId}/like`, {
+export async function unlikeComment(
+  commentId: string,
+  token: string
+): Promise<ICommentItem> {
+  return apiRequest<ICommentItem>(`${CORE_API}/comments/${commentId}/like`, {
     method: 'DELETE',
     token,
   });
