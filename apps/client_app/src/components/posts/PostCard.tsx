@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { PostItem } from '../../types/post';
 import { ResolvedPostAsset } from '../../types/resolved-post-asset';
 import CommentsSection from '../comments/CommentsSection';
+import { renderMentions } from '../../utils/render-mentions';
 
 interface PostCardProps {
   post: PostItem;
@@ -115,7 +116,9 @@ export default function PostCard({
           </div>
         </div>
       ) : (
-        <p className="mb-4 whitespace-pre-wrap text-gray-800">{post.content}</p>
+        <p className="mb-4 whitespace-pre-wrap text-gray-800">
+          {renderMentions(post.content)}
+        </p>
       )}
 
       {post.assets && post.assets.length > 0 && (

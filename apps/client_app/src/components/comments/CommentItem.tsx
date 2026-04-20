@@ -11,6 +11,7 @@ import {
   updateComment,
 } from '../../lib/comments-api';
 import { ICommentItem as TCommentItem } from '../../types/comment';
+import { renderMentions } from '../../utils/render-mentions';
 
 interface CommentItemProps {
   comment: TCommentItem;
@@ -187,7 +188,7 @@ export default function CommentItem({ comment, postId }: CommentItemProps) {
         </div>
       ) : (
         <p className="mt-2 whitespace-pre-wrap text-sm text-gray-800">
-          {currentContent}
+          {renderMentions(currentContent)}
         </p>
       )}
 
@@ -266,7 +267,7 @@ export default function CommentItem({ comment, postId }: CommentItemProps) {
             </p>
 
             <p className="mt-2 whitespace-pre-wrap text-sm text-gray-800">
-              {reply.content}
+              {renderMentions(reply.content)}
             </p>
           </div>
         ))}
