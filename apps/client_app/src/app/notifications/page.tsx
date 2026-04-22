@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/layout/protected-route';
 import { useAuth } from '../../hooks/use-auth';
 import NotificationList from '../../components/notifications/NotificationList';
@@ -13,6 +14,7 @@ import { INotificationItem } from '../../types/notification';
 
 export default function NotificationsPage() {
   const { token } = useAuth();
+  const router = useRouter();
 
   const [notifications, setNotifications] = useState<INotificationItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -82,6 +84,46 @@ export default function NotificationsPage() {
     }
   };
 
+  const getNotificationHref = (notification: INotificationItem) => {
+    const data = notification.data as
+      | { postId?: string; commentId?: string }
+      | null
+      | undefined;
+
+    if (data?.postId && data?.commentId) {
+      return `/feed?postId=${data.postId}&commentId=${data.commentId}`;
+    }
+
+    if (data?.postId) {
+      return `/feed?postId=${data.postId}`;
+    }
+
+    return null;
+  };
+
+  const handleOpenNotification = async (notification: INotificationItem) => {
+    const href = getNotificationHref(notification);
+    if (!href) return;
+
+    try {
+      if (token && !notification.isRead) {
+        const updated = await updateNotification(
+          notification.id,
+          { isRead: true },
+          token
+        );
+
+        setNotifications((prev) =>
+          prev.map((item) => (item.id === notification.id ? updated : item))
+        );
+      }
+    } catch (err) {
+      console.error(err);
+    }
+
+    router.push(href);
+  };
+
   return (
     <ProtectedRoute>
       <main className="page-center">
@@ -122,6 +164,8 @@ export default function NotificationsPage() {
               notifications={notifications}
               onMarkAsRead={handleMarkAsRead}
               onDelete={handleDelete}
+              onOpen={handleOpenNotification}
+              getHref={getNotificationHref}
             />
           ) : null}
         </div>
