@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useAuth } from '../../context/auth-context';
 import { PostItem } from '../../types/post';
 import {
   createPost,
   deletePost,
   getFeed,
+  getPostById,
   likePost,
   updatePost,
 } from '../../lib/posts-api';
@@ -19,7 +21,11 @@ import PostFilters from '../../components/posts/PostFilters';
 import { FeedFilterBy } from '../../enums/filter-by';
 import { FeedSortBy } from '../../enums/sort-by';
 
-export default function FeedPage() {
+function FeedPageContent() {
+  const searchParams = useSearchParams();
+  const targetPostId = searchParams.get('postId');
+  const targetCommentId = searchParams.get('commentId');
+
   const { token, isLoading: authLoading, isAuthenticated, user } = useAuth();
   const [currentProfileId, setCurrentProfileId] = useState<string | undefined>(
     undefined
@@ -82,7 +88,25 @@ export default function FeedPage() {
         token: accessToken,
       });
 
-      setPosts(response.items);
+      let nextPosts = response.items;
+
+      if (targetPostId) {
+        try {
+          const targetPost = await getPostById(targetPostId, accessToken);
+
+          const alreadyExists = nextPosts.some(
+            (post) => post.id === targetPost.id
+          );
+
+          if (!alreadyExists) {
+            nextPosts = [targetPost, ...nextPosts];
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      setPosts(nextPosts);
     } catch (err) {
       console.error(err);
       setError('Failed to load feed.');
@@ -100,7 +124,7 @@ export default function FeedPage() {
     }
 
     fetchFeed(token);
-  }, [token, authLoading]);
+  }, [token, authLoading, targetPostId]);
 
   useEffect(() => {
     const fetchCurrentProfile = async () => {
@@ -117,6 +141,16 @@ export default function FeedPage() {
 
     fetchCurrentProfile();
   }, [user, token]);
+
+  useEffect(() => {
+    if (!targetPostId || loading) return;
+
+    const element = document.getElementById(`post-${targetPostId}`);
+
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [targetPostId, loading, posts]);
 
   const handleCreatePost = async (content: string, assetIds?: string[]) => {
     if (!token) return;
@@ -268,8 +302,26 @@ export default function FeedPage() {
           onLike={handleLike}
           onDelete={handleDelete}
           onEdit={handleEdit}
+          highlightedPostId={targetPostId ?? undefined}
+          highlightedCommentId={targetCommentId ?? undefined}
         />
       )}
     </main>
+  );
+}
+
+export default function FeedPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto max-w-3xl p-6">
+          <div className="rounded-xl border border-gray-200 bg-white p-6 text-gray-500">
+            Loading feed...
+          </div>
+        </main>
+      }
+    >
+      <FeedPageContent />
+    </Suspense>
   );
 }

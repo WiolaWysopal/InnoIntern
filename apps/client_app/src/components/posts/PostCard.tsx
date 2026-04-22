@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PostItem } from '../../types/post';
 import { ResolvedPostAsset } from '../../types/resolved-post-asset';
 import CommentsSection from '../comments/CommentsSection';
@@ -12,6 +12,8 @@ interface PostCardProps {
   onDelete?: (postId: string) => void;
   onEdit?: (postId: string, content: string) => Promise<void>;
   isOwnPost?: boolean;
+  isHighlighted?: boolean;
+  initialShowComments?: boolean;
 }
 
 export default function PostCard({
@@ -20,6 +22,8 @@ export default function PostCard({
   onDelete,
   onEdit,
   isOwnPost = false,
+  isHighlighted = false,
+  initialShowComments = false,
 }: PostCardProps) {
   const likeCount = post._count?.likes ?? post.likes?.length ?? 0;
   const commentCount = post._count?.comments ?? 0;
@@ -28,7 +32,13 @@ export default function PostCard({
   const [editedContent, setEditedContent] = useState(post.content);
   const [isSaving, setIsSaving] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
-  const [showComments, setShowComments] = useState(false);
+  const [showComments, setShowComments] = useState(initialShowComments);
+
+  useEffect(() => {
+    if (initialShowComments) {
+      setShowComments(true);
+    }
+  }, [initialShowComments]);
 
   const handleSave = async () => {
     const trimmedContent = editedContent.trim();
@@ -60,7 +70,14 @@ export default function PostCard({
   };
 
   return (
-    <article className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+    <article
+      id={`post-${post.id}`}
+      className={`rounded-xl border bg-white p-4 shadow-sm ${
+        isHighlighted
+          ? 'border-blue-400 ring-2 ring-blue-100'
+          : 'border-gray-200'
+      }`}
+    >
       <div className="mb-3 flex items-center justify-between">
         <div>
           <p className="font-semibold text-gray-900">
@@ -214,6 +231,7 @@ export default function PostCard({
           </>
         )}
       </div>
+
       {showComments ? <CommentsSection postId={post.id} /> : null}
     </article>
   );
