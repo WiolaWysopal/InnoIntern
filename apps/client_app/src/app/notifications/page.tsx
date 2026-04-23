@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import ProtectedRoute from '../../components/layout/protected-route';
 import { useAuth } from '../../hooks/use-auth';
@@ -11,6 +11,13 @@ import {
   updateNotification,
 } from '../../lib/notifications-api';
 import { INotificationItem } from '../../types/notification';
+import { NotificationFilter } from '../../enums/notification-filter';
+import { INotificationPreferences } from '../../interfaces/notification-preference';
+
+const DEFAULT_PREFERENCES: INotificationPreferences = {
+  mentions: true,
+  other: true,
+};
 
 export default function NotificationsPage() {
   const { token } = useAuth();
@@ -19,7 +26,37 @@ export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<INotificationItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-  const [filter, setFilter] = useState<'all' | 'read' | 'unread'>('all');
+  const [filter, setFilter] = useState<NotificationFilter>(
+    NotificationFilter.ALL
+  );
+  const [preferences, setPreferences] =
+    useState<INotificationPreferences>(DEFAULT_PREFERENCES);
+
+  useEffect(() => {
+    const savedPreferences = localStorage.getItem('notification-preferences');
+
+    if (!savedPreferences) return;
+
+    try {
+      const parsed = JSON.parse(
+        savedPreferences
+      ) as Partial<INotificationPreferences>;
+
+      setPreferences({
+        mentions: parsed.mentions ?? true,
+        other: parsed.other ?? true,
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(
+      'notification-preferences',
+      JSON.stringify(preferences)
+    );
+  }, [preferences]);
 
   useEffect(() => {
     async function fetchNotifications() {
@@ -33,7 +70,9 @@ export default function NotificationsPage() {
         setIsLoading(true);
 
         const isRead =
-          filter === 'all' ? undefined : filter === 'read' ? true : false;
+          filter === NotificationFilter.ALL
+            ? undefined
+            : filter === NotificationFilter.READ;
 
         const data = await getNotifications(token, isRead);
         setNotifications(data);
@@ -124,16 +163,66 @@ export default function NotificationsPage() {
     router.push(href);
   };
 
+  const visibleNotifications = useMemo(() => {
+    return notifications.filter((notification) => {
+      if (notification.type === 'mention' && !preferences.mentions) {
+        return false;
+      }
+
+      if (notification.type !== 'mention' && !preferences.other) {
+        return false;
+      }
+
+      return true;
+    });
+  }, [notifications, preferences]);
+
   return (
     <ProtectedRoute>
       <main className="page-center">
         <div className="form-card">
           <h1 className="page-title">Notifications</h1>
 
+          <div className="mb-6 rounded-xl border border-gray-200 bg-white p-4">
+            <h2 className="text-sm font-semibold text-gray-900">Preferences</h2>
+
+            <div className="mt-3 space-y-3">
+              <label className="flex items-center justify-between gap-3 text-sm text-gray-700">
+                <span>Mentions</span>
+                <input
+                  type="checkbox"
+                  checked={preferences.mentions}
+                  onChange={(e) =>
+                    setPreferences((prev) => ({
+                      ...prev,
+                      mentions: e.target.checked,
+                    }))
+                  }
+                  className="h-4 w-4"
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-3 text-sm text-gray-700">
+                <span>Other notifications</span>
+                <input
+                  type="checkbox"
+                  checked={preferences.other}
+                  onChange={(e) =>
+                    setPreferences((prev) => ({
+                      ...prev,
+                      other: e.target.checked,
+                    }))
+                  }
+                  className="h-4 w-4"
+                />
+              </label>
+            </div>
+          </div>
+
           <div className="mb-4 flex gap-2">
             <button
               type="button"
-              onClick={() => setFilter('all')}
+              onClick={() => setFilter(NotificationFilter.ALL)}
               className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
             >
               All
@@ -141,7 +230,7 @@ export default function NotificationsPage() {
 
             <button
               type="button"
-              onClick={() => setFilter('unread')}
+              onClick={() => setFilter(NotificationFilter.UNREAD)}
               className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
             >
               Unread
@@ -149,7 +238,7 @@ export default function NotificationsPage() {
 
             <button
               type="button"
-              onClick={() => setFilter('read')}
+              onClick={() => setFilter(NotificationFilter.READ)}
               className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
             >
               Read
@@ -161,7 +250,7 @@ export default function NotificationsPage() {
 
           {!isLoading && !error ? (
             <NotificationList
-              notifications={notifications}
+              notifications={visibleNotifications}
               onMarkAsRead={handleMarkAsRead}
               onDelete={handleDelete}
               onOpen={handleOpenNotification}
