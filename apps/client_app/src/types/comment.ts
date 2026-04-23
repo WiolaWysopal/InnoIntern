@@ -26,3 +26,8 @@ export interface ICommentItem {
     replies?: number;
   };
 }
+
+export interface CommentsSectionProps {
+  postId: string;
+  highlightedCommentId?: string;
+}

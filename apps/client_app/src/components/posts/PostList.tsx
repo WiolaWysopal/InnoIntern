@@ -42,6 +42,7 @@ export default function PostList({
           initialShowComments={
             post.id === highlightedPostId && Boolean(highlightedCommentId)
           }
+          highlightedCommentId={highlightedCommentId} // 🔥 TO DODAJ
         />
       ))}
     </div>

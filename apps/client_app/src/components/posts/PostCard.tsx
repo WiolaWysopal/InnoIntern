@@ -14,6 +14,7 @@ interface PostCardProps {
   isOwnPost?: boolean;
   isHighlighted?: boolean;
   initialShowComments?: boolean;
+  highlightedCommentId?: string;
 }
 
 export default function PostCard({
@@ -24,6 +25,7 @@ export default function PostCard({
   isOwnPost = false,
   isHighlighted = false,
   initialShowComments = false,
+  highlightedCommentId,
 }: PostCardProps) {
   const likeCount = post._count?.likes ?? post.likes?.length ?? 0;
   const commentCount = post._count?.comments ?? 0;
@@ -81,9 +83,10 @@ export default function PostCard({
       <div className="mb-3 flex items-center justify-between">
         <div>
           <p className="font-semibold text-gray-900">
-            {post.profile?.displayName ||
-              post.profile?.username ||
-              'Unknown user'}
+            {post.profile?.displayName ??
+              post.profile?.username ??
+              post.profileId?.slice(0, 6) ??
+              'User'}
           </p>
           <p className="text-sm text-gray-500">
             {new Date(post.createdAt).toLocaleString()}
@@ -232,7 +235,14 @@ export default function PostCard({
         )}
       </div>
 
-      {showComments ? <CommentsSection postId={post.id} /> : null}
+      {showComments ? (
+        <CommentsSection
+          postId={post.id}
+          highlightedCommentId={
+            initialShowComments ? highlightedCommentId : undefined
+          }
+        />
+      ) : null}
     </article>
   );
 }

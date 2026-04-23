@@ -3,14 +3,13 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../hooks/use-auth';
 import { createComment, getCommentsByPost } from '../../lib/comments-api';
-import { ICommentItem } from '../../types/comment';
+import { CommentsSectionProps, ICommentItem } from '../../types/comment';
 import CommentItem from './CommentItem';
 
-interface CommentsSectionProps {
-  postId: string;
-}
-
-export default function CommentsSection({ postId }: CommentsSectionProps) {
+export default function CommentsSection({
+  postId,
+  highlightedCommentId,
+}: CommentsSectionProps) {
   const { token } = useAuth();
 
   const [comments, setComments] = useState<ICommentItem[]>([]);
@@ -39,6 +38,16 @@ export default function CommentsSection({ postId }: CommentsSectionProps) {
 
     fetchComments();
   }, [postId, token]);
+
+  useEffect(() => {
+    if (!highlightedCommentId) return;
+
+    const element = document.getElementById(`comment-${highlightedCommentId}`);
+
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [highlightedCommentId, comments]);
 
   const handleSubmit = async () => {
     if (!token) return;

@@ -144,7 +144,10 @@ export default function CommentItem({ comment, postId }: CommentItemProps) {
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-3">
+    <div
+      id={`comment-${comment.id}`}
+      className="rounded-lg border border-gray-200 bg-white p-3"
+    >
       <p className="font-medium text-gray-900">
         {comment.profile?.displayName ||
           comment.profile?.username ||
