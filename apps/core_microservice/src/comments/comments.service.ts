@@ -182,16 +182,30 @@ export class CommentsService {
   }
 
   async remove(id: string, ctx: TCtx) {
-    const existing = await this.prisma.comment.findUnique({
+    const comment = await this.prisma.comment.findUnique({
       where: { id },
-      select: { id: true, profileId: true },
+      select: { id: true, profileId: true, postId: true },
     });
-    if (!existing) throw new NotFoundException('Comment not found');
-    if (existing.profileId !== ctx.profileId)
+
+    if (!comment) throw new NotFoundException('Comment not found');
+
+    const post = await this.prisma.post.findUnique({
+      where: { id: comment.postId },
+      select: { profileId: true },
+    });
+
+    if (!post) throw new NotFoundException('Post not found');
+
+    const isCommentAuthor = comment.profileId === ctx.profileId;
+    const isPostOwner = post.profileId === ctx.profileId;
+
+    if (!isCommentAuthor && !isPostOwner) {
       throw new ForbiddenException('Access denied');
+    }
 
     return this.prisma.comment.delete({ where: { id } });
   }
+
   async likeComment(id: string, ctx: TCtx) {
     const comment = await this.prisma.comment.findUnique({
       where: { id },
