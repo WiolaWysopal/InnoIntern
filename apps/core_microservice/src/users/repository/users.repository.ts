@@ -161,8 +161,8 @@ export class UsersRepository {
 
     return this.prisma.profile.findMany({
       where: {
-        username: { in: usernames },
         deleted: false,
+        username: { in: usernames },
       },
       select: {
         id: true,
