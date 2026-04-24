@@ -64,6 +64,14 @@ export class CommentsService {
         updatedById: null,
       },
       include: {
+        profile: {
+          select: {
+            id: true,
+            username: true,
+            displayName: true,
+            avatarUrl: true,
+          },
+        },
         _count: { select: { likes: true, replies: true } },
       },
     });
@@ -101,6 +109,14 @@ export class CommentsService {
       where,
       orderBy: { createdAt: 'asc' },
       include: {
+        profile: {
+          select: {
+            id: true,
+            username: true,
+            displayName: true,
+            avatarUrl: true,
+          },
+        },
         _count: { select: { likes: true, replies: true } },
       },
     });
@@ -140,6 +156,14 @@ export class CommentsService {
         updatedById: ctx.userId,
       },
       include: {
+        profile: {
+          select: {
+            id: true,
+            username: true,
+            displayName: true,
+            avatarUrl: true,
+          },
+        },
         _count: { select: { likes: true, replies: true } },
       },
     });
@@ -271,7 +295,7 @@ export class CommentsService {
     );
 
     for (const profile of recipients) {
-      await this.notificationsService.create(
+      await this.notificationsService.createAndEmit(
         {
           type: 'mention',
           title: 'You were mentioned',
