@@ -325,7 +325,7 @@ export class PostsService {
     );
 
     for (const profile of recipients) {
-      await this.notificationsService.create(
+      await this.notificationsService.createAndEmit(
         {
           type: 'mention',
           title: 'You were mentioned',
