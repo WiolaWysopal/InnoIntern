@@ -35,6 +35,7 @@ export default function PostCard({
   const [isSaving, setIsSaving] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [showComments, setShowComments] = useState(initialShowComments);
+  const [shareStatus, setShareStatus] = useState('');
 
   useEffect(() => {
     if (initialShowComments) {
@@ -69,6 +70,21 @@ export default function PostCard({
     setEditedContent(post.content);
     setLocalError(null);
     setIsEditing(false);
+  };
+
+  const handleShare = async () => {
+    try {
+      const postUrl = `${window.location.origin}/feed?postId=${post.id}`;
+
+      await navigator.clipboard.writeText(postUrl);
+
+      setShareStatus('Copied!');
+      setTimeout(() => setShareStatus(''), 2000);
+    } catch (err) {
+      console.error(err);
+      setShareStatus('Failed to copy');
+      setTimeout(() => setShareStatus(''), 2000);
+    }
   };
 
   return (
@@ -209,9 +225,10 @@ export default function PostCard({
 
         <button
           type="button"
+          onClick={() => void handleShare()}
           className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
         >
-          Share
+          {shareStatus || 'Share'}
         </button>
 
         {isOwnPost && !isEditing && (
