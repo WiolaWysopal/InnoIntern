@@ -30,4 +30,6 @@ export interface ICommentItem {
 export interface CommentsSectionProps {
   postId: string;
   highlightedCommentId?: string;
+  currentProfileId?: string;
+  postOwnerProfileId?: string;
 }
