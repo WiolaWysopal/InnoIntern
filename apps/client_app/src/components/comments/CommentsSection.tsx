@@ -9,6 +9,8 @@ import CommentItem from './CommentItem';
 export default function CommentsSection({
   postId,
   highlightedCommentId,
+  currentProfileId,
+  postOwnerProfileId,
 }: CommentsSectionProps) {
   const { token } = useAuth();
 
@@ -113,7 +115,13 @@ export default function CommentsSection({
 
       <div className="space-y-3">
         {comments.map((comment) => (
-          <CommentItem key={comment.id} comment={comment} postId={postId} />
+          <CommentItem
+            key={comment.id}
+            comment={comment}
+            postId={postId}
+            currentProfileId={currentProfileId}
+            postOwnerProfileId={postOwnerProfileId}
+          />
         ))}
       </div>
     </div>

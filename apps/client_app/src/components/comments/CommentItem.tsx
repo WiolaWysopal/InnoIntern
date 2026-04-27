@@ -12,13 +12,15 @@ import {
 } from '../../lib/comments-api';
 import { ICommentItem as TCommentItem } from '../../types/comment';
 import { renderMentions } from '../../utils/render-mentions';
+import { CommentItemProps } from '../../interfaces/comment-item-props';
 
-interface CommentItemProps {
-  comment: TCommentItem;
-  postId: string;
-}
-
-export default function CommentItem({ comment, postId }: CommentItemProps) {
+export default function CommentItem({
+  comment,
+  postId,
+  isReply = false,
+  currentProfileId,
+  postOwnerProfileId,
+}: CommentItemProps) {
   const { token } = useAuth();
 
   const [replies, setReplies] = useState<TCommentItem[]>([]);
@@ -39,9 +41,15 @@ export default function CommentItem({ comment, postId }: CommentItemProps) {
   );
   const [isLiked, setIsLiked] = useState(false);
 
+  const canEditComment = comment.profileId === currentProfileId;
+
+  const canDeleteComment =
+    comment.profileId === currentProfileId ||
+    postOwnerProfileId === currentProfileId;
+
   useEffect(() => {
     async function fetchReplies() {
-      if (!token) return;
+      if (!token || isReply) return;
 
       try {
         setIsLoadingReplies(true);
@@ -55,7 +63,7 @@ export default function CommentItem({ comment, postId }: CommentItemProps) {
     }
 
     fetchReplies();
-  }, [comment.id, postId, token]);
+  }, [comment.id, postId, token, isReply]);
 
   const handleReplySubmit = async () => {
     if (!token) return;
@@ -203,29 +211,35 @@ export default function CommentItem({ comment, postId }: CommentItemProps) {
         >
           {isLiked ? 'Unlike' : 'Like'} ({likesCount})
         </button>
-        <button
-          type="button"
-          onClick={() => setShowReplyForm((prev) => !prev)}
-          className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
-        >
-          Reply
-        </button>
+        {!isReply ? (
+          <button
+            type="button"
+            onClick={() => setShowReplyForm((prev) => !prev)}
+            className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
+          >
+            Reply
+          </button>
+        ) : null}
 
-        <button
-          type="button"
-          onClick={() => setIsEditing(true)}
-          className="rounded-md bg-blue-100 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-200"
-        >
-          Edit
-        </button>
+        {canEditComment ? (
+          <button
+            type="button"
+            onClick={() => setIsEditing(true)}
+            className="rounded-md bg-blue-100 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-200"
+          >
+            Edit
+          </button>
+        ) : null}
 
-        <button
-          type="button"
-          onClick={handleDelete}
-          className="rounded-md bg-red-100 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-200"
-        >
-          Delete
-        </button>
+        {canDeleteComment ? (
+          <button
+            type="button"
+            onClick={handleDelete}
+            className="rounded-md bg-red-100 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-200"
+          >
+            Delete
+          </button>
+        ) : null}
       </div>
 
       {showReplyForm ? (
@@ -255,24 +269,14 @@ export default function CommentItem({ comment, postId }: CommentItemProps) {
         ) : null}
 
         {replies.map((reply) => (
-          <div
+          <CommentItem
             key={reply.id}
-            className="rounded-lg border border-gray-100 bg-gray-50 p-3"
-          >
-            <p className="font-medium text-gray-900">
-              {reply.profile?.displayName ||
-                reply.profile?.username ||
-                'Unknown user'}
-            </p>
-
-            <p className="text-xs text-gray-500">
-              {new Date(reply.createdAt).toLocaleString()}
-            </p>
-
-            <p className="mt-2 whitespace-pre-wrap text-sm text-gray-800">
-              {renderMentions(reply.content)}
-            </p>
-          </div>
+            comment={reply}
+            postId={postId}
+            isReply
+            currentProfileId={currentProfileId}
+            postOwnerProfileId={postOwnerProfileId}
+          />
         ))}
       </div>
     </div>

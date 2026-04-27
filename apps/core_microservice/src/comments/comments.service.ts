@@ -142,11 +142,23 @@ export class CommentsService {
   async update(id: string, dto: UpdateCommentDto, ctx: TCtx) {
     const existing = await this.prisma.comment.findUnique({
       where: { id },
-      select: { id: true, profileId: true },
+      select: { id: true, profileId: true, postId: true },
     });
+
     if (!existing) throw new NotFoundException('Comment not found');
-    if (existing.profileId !== ctx.profileId)
+
+    const post = await this.prisma.post.findUnique({
+      where: { id: existing.postId },
+      select: { profileId: true },
+    });
+
+    if (!post) throw new NotFoundException('Post not found');
+
+    const isCommentAuthor = existing.profileId === ctx.profileId;
+
+    if (!isCommentAuthor) {
       throw new ForbiddenException('Access denied');
+    }
 
     const updatedComment = await this.prisma.comment.update({
       where: { id },
@@ -182,21 +194,21 @@ export class CommentsService {
   }
 
   async remove(id: string, ctx: TCtx) {
-    const comment = await this.prisma.comment.findUnique({
+    const existing = await this.prisma.comment.findUnique({
       where: { id },
       select: { id: true, profileId: true, postId: true },
     });
 
-    if (!comment) throw new NotFoundException('Comment not found');
+    if (!existing) throw new NotFoundException('Comment not found');
 
     const post = await this.prisma.post.findUnique({
-      where: { id: comment.postId },
+      where: { id: existing.postId },
       select: { profileId: true },
     });
 
     if (!post) throw new NotFoundException('Post not found');
 
-    const isCommentAuthor = comment.profileId === ctx.profileId;
+    const isCommentAuthor = existing.profileId === ctx.profileId;
     const isPostOwner = post.profileId === ctx.profileId;
 
     if (!isCommentAuthor && !isPostOwner) {

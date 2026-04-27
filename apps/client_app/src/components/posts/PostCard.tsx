@@ -15,6 +15,7 @@ interface PostCardProps {
   isHighlighted?: boolean;
   initialShowComments?: boolean;
   highlightedCommentId?: string;
+  currentProfileId?: string;
 }
 
 export default function PostCard({
@@ -26,6 +27,7 @@ export default function PostCard({
   isHighlighted = false,
   initialShowComments = false,
   highlightedCommentId,
+  currentProfileId,
 }: PostCardProps) {
   const likeCount = post._count?.likes ?? post.likes?.length ?? 0;
   const commentCount = post._count?.comments ?? 0;
@@ -255,6 +257,8 @@ export default function PostCard({
       {showComments ? (
         <CommentsSection
           postId={post.id}
+          currentProfileId={currentProfileId}
+          postOwnerProfileId={post.profileId}
           highlightedCommentId={
             initialShowComments ? highlightedCommentId : undefined
           }
