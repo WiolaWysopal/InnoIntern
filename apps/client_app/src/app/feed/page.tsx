@@ -259,53 +259,60 @@ function FeedPageContent() {
       </main>
     );
   }
-
   return (
-    <main className="mx-auto max-w-3xl p-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Feed</h1>
-        {searchQuery && (
-          <p className="mb-4 text-sm text-gray-500">
-            Showing results for: "{searchQuery}"
+    <main className="min-h-screen bg-gray-50">
+      <div className="mx-auto max-w-3xl px-4 py-6">
+        <div className="mb-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
+          <h1 className="text-3xl font-bold text-gray-900">Feed</h1>
+
+          {searchQuery && (
+            <p className="mt-2 text-sm text-gray-500">
+              Showing results for: "{searchQuery}"
+            </p>
+          )}
+
+          <p className="mt-2 text-sm text-gray-600">
+            Latest posts from you and followed profiles.
           </p>
-        )}
-        <p className="mt-2 text-gray-600">
-          Latest posts from you and followed profiles.
-        </p>
+        </div>
+
+        <div className="space-y-4">
+          <PostSearch onSearch={handleSearch} onClear={handleClearSearch} />
+
+          <PostFilters
+            sortBy={sortBy}
+            filterBy={filterBy}
+            onSortChange={setSortBy}
+            onFilterChange={setFilterBy}
+          />
+
+          <CreatePostForm onSubmit={handleCreatePost} />
+
+          {loading && (
+            <div className="rounded-2xl border border-gray-200 bg-white p-6 text-gray-500 shadow-sm">
+              Loading feed...
+            </div>
+          )}
+
+          {error && (
+            <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              {error}
+            </div>
+          )}
+
+          {!loading && !error && (
+            <PostList
+              posts={visiblePosts}
+              currentProfileId={currentProfileId}
+              onLike={handleLike}
+              onDelete={handleDelete}
+              onEdit={handleEdit}
+              highlightedPostId={targetPostId ?? undefined}
+              highlightedCommentId={targetCommentId ?? undefined}
+            />
+          )}
+        </div>
       </div>
-
-      <PostSearch onSearch={handleSearch} onClear={handleClearSearch} />
-      <PostFilters
-        sortBy={sortBy}
-        filterBy={filterBy}
-        onSortChange={setSortBy}
-        onFilterChange={setFilterBy}
-      />
-      <CreatePostForm onSubmit={handleCreatePost} />
-
-      {loading && (
-        <div className="rounded-xl border border-gray-200 bg-white p-6 text-gray-500">
-          Loading feed...
-        </div>
-      )}
-
-      {error && (
-        <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
-          {error}
-        </div>
-      )}
-
-      {!loading && !error && (
-        <PostList
-          posts={visiblePosts}
-          currentProfileId={currentProfileId}
-          onLike={handleLike}
-          onDelete={handleDelete}
-          onEdit={handleEdit}
-          highlightedPostId={targetPostId ?? undefined}
-          highlightedCommentId={targetCommentId ?? undefined}
-        />
-      )}
     </main>
   );
 }

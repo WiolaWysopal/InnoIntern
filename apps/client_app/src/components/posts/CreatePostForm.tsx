@@ -73,28 +73,29 @@ export default function CreatePostForm({ onSubmit }: CreatePostFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mb-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+      className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
     >
-      <h2 className="mb-3 text-lg font-semibold text-gray-900">Create post</h2>
+      <h2 className="mb-4 text-lg font-bold text-gray-900">Create post</h2>
 
       <textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
         placeholder="What’s on your mind?"
         rows={4}
-        className="w-full rounded-lg border border-gray-300 p-3 text-sm outline-none focus:border-gray-500"
+        className="w-full resize-none rounded-2xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-gray-400 focus:bg-white"
       />
 
-      <div className="mt-4">
-        <label className="mb-2 block text-sm font-medium text-gray-700">
+      <div className="mt-4 rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-4">
+        <label className="mb-2 block text-sm font-semibold text-gray-700">
           Upload images or videos
         </label>
+
         <input
           type="file"
           multiple
           accept="image/*,video/*"
           onChange={handleFileChange}
-          className="block w-full text-sm text-gray-700"
+          className="block w-full text-sm text-gray-600 file:mr-4 file:rounded-full file:border-0 file:bg-gray-900 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-gray-800"
         />
       </div>
 
@@ -125,7 +126,7 @@ export default function CreatePostForm({ onSubmit }: CreatePostFormProps) {
         <button
           type="submit"
           disabled={isSubmitting || isUploading}
-          className="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-full bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? 'Publishing...' : 'Publish'}
         </button>

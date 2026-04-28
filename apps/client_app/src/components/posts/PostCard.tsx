@@ -92,32 +92,31 @@ export default function PostCard({
   return (
     <article
       id={`post-${post.id}`}
-      className={`rounded-xl border bg-white p-4 shadow-sm ${
+      className={`rounded-2xl border bg-white p-5 shadow-sm transition hover:shadow-md ${
         isHighlighted
-          ? 'border-blue-400 ring-2 ring-blue-100'
+          ? 'border-blue-400 ring-4 ring-blue-100'
           : 'border-gray-200'
       }`}
     >
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-4 flex items-start justify-between gap-4">
         <div>
-          <p className="font-semibold text-gray-900">
+          <p className="text-sm font-bold text-gray-900">
             {post.profile?.displayName ??
               post.profile?.username ??
               post.profileId?.slice(0, 6) ??
               'User'}
           </p>
-          <p className="text-sm text-gray-500">
+          <p className="mt-0.5 text-xs text-gray-500">
             {new Date(post.createdAt).toLocaleString()}
           </p>
         </div>
 
         {post.isArchived && (
-          <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-medium text-yellow-800">
+          <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800">
             Archived
           </span>
         )}
       </div>
-
       {isEditing ? (
         <div className="mb-4">
           <textarea
@@ -154,7 +153,7 @@ export default function PostCard({
           </div>
         </div>
       ) : (
-        <p className="mb-4 whitespace-pre-wrap text-gray-800">
+        <p className="mb-4 whitespace-pre-wrap text-sm leading-relaxed text-gray-800">
           {renderMentions(post.content)}
         </p>
       )}
@@ -208,11 +207,11 @@ export default function PostCard({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3">
+      <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">
         <button
           type="button"
           onClick={() => onLike?.(post.id)}
-          className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
+          className="rounded-full bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-200"
         >
           Like ({likeCount})
         </button>
@@ -220,7 +219,7 @@ export default function PostCard({
         <button
           type="button"
           onClick={() => setShowComments((prev) => !prev)}
-          className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
+          className="rounded-full bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-200"
         >
           Comment ({commentCount})
         </button>
@@ -228,7 +227,7 @@ export default function PostCard({
         <button
           type="button"
           onClick={() => void handleShare()}
-          className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
+          className="rounded-full bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-200"
         >
           {shareStatus || 'Share'}
         </button>
@@ -238,7 +237,7 @@ export default function PostCard({
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="rounded-md bg-blue-100 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-200"
+              className="rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 transition hover:bg-blue-100"
             >
               Edit
             </button>
@@ -246,7 +245,7 @@ export default function PostCard({
             <button
               type="button"
               onClick={() => onDelete?.(post.id)}
-              className="rounded-md bg-red-100 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-200"
+              className="rounded-full bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100"
             >
               Delete
             </button>
