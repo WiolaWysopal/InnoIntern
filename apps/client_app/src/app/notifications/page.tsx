@@ -13,6 +13,7 @@ import {
 import { INotificationItem } from '../../types/notification';
 import { NotificationFilter } from '../../enums/notification-filter';
 import { INotificationPreferences } from '../../interfaces/notification-preference';
+import { APP_ROUTES } from '../../constants/routes';
 
 const DEFAULT_PREFERENCES: INotificationPreferences = {
   mentions: true,
@@ -153,6 +154,10 @@ export default function NotificationsPage() {
       | { postId?: string; commentId?: string }
       | null
       | undefined;
+
+    if (notification.type === 'follow_request') {
+      return APP_ROUTES.profileRequests;
+    }
 
     if (data?.postId && data?.commentId) {
       return `/feed?postId=${data.postId}&commentId=${data.commentId}`;
