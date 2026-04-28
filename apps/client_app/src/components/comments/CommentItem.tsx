@@ -154,15 +154,29 @@ export default function CommentItem({
   return (
     <div
       id={`comment-${comment.id}`}
-      className="rounded-lg border border-gray-200 bg-white p-3"
+      className={
+        isReply
+          ? 'ml-6 rounded-2xl border border-gray-100 bg-gray-50 px-3 py-2 text-sm shadow-sm'
+          : 'rounded-2xl border border-gray-200 bg-white px-4 py-3 shadow-sm'
+      }
     >
-      <p className="font-medium text-gray-900">
+      <p
+        className={
+          isReply
+            ? 'text-xs font-semibold text-gray-700'
+            : 'text-sm font-semibold text-gray-900'
+        }
+      >
         {comment.profile?.displayName ||
           comment.profile?.username ||
           'Unknown user'}
       </p>
 
-      <p className="text-xs text-gray-500">
+      <p
+        className={
+          isReply ? 'text-[11px] text-gray-400' : 'text-xs text-gray-500'
+        }
+      >
         {new Date(comment.createdAt).toLocaleString()}
       </p>
 
@@ -198,19 +212,30 @@ export default function CommentItem({
           </div>
         </div>
       ) : (
-        <p className="mt-2 whitespace-pre-wrap text-sm text-gray-800">
+        <p
+          className={
+            isReply
+              ? 'mt-1 whitespace-pre-wrap text-xs leading-relaxed text-gray-700'
+              : 'mt-2 whitespace-pre-wrap text-sm leading-relaxed text-gray-800'
+          }
+        >
           {renderMentions(currentContent)}
         </p>
       )}
 
-      <div className="mt-3 flex gap-2">
+      <div className={isReply ? 'mt-2 flex gap-2' : 'mt-3 flex gap-2'}>
         <button
           type="button"
           onClick={handleLikeToggle}
-          className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200"
+          className={
+            isReply
+              ? 'rounded-md bg-gray-100 px-2 py-1 text-xs font-medium hover:bg-gray-200'
+              : 'rounded-md bg-gray-100 px-3 py-2 text-sm font-medium hover:bg-gray-200'
+          }
         >
           {isLiked ? 'Unlike' : 'Like'} ({likesCount})
         </button>
+
         {!isReply ? (
           <button
             type="button"
@@ -225,7 +250,11 @@ export default function CommentItem({
           <button
             type="button"
             onClick={() => setIsEditing(true)}
-            className="rounded-md bg-blue-100 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-200"
+            className={
+              isReply
+                ? 'rounded-md bg-blue-100 px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-200'
+                : 'rounded-md bg-blue-100 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-200'
+            }
           >
             Edit
           </button>
@@ -235,7 +264,11 @@ export default function CommentItem({
           <button
             type="button"
             onClick={handleDelete}
-            className="rounded-md bg-red-100 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-200"
+            className={
+              isReply
+                ? 'rounded-md bg-red-100 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-200'
+                : 'rounded-md bg-red-100 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-200'
+            }
           >
             Delete
           </button>
@@ -263,22 +296,24 @@ export default function CommentItem({
         </div>
       ) : null}
 
-      <div className="mt-4 space-y-3 border-l-2 border-gray-200 pl-4">
-        {isLoadingReplies ? (
-          <p className="text-sm text-gray-500">Loading replies...</p>
-        ) : null}
+      {!isReply ? (
+        <div className="mt-4 space-y-2 border-l-2 border-gray-200 pl-3">
+          {isLoadingReplies ? (
+            <p className="text-sm text-gray-500">Loading replies...</p>
+          ) : null}
 
-        {replies.map((reply) => (
-          <CommentItem
-            key={reply.id}
-            comment={reply}
-            postId={postId}
-            isReply
-            currentProfileId={currentProfileId}
-            postOwnerProfileId={postOwnerProfileId}
-          />
-        ))}
-      </div>
+          {replies.map((reply) => (
+            <CommentItem
+              key={reply.id}
+              comment={reply}
+              postId={postId}
+              isReply
+              currentProfileId={currentProfileId}
+              postOwnerProfileId={postOwnerProfileId}
+            />
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
