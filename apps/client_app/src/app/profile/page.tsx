@@ -15,6 +15,8 @@ import {
 import PostList from '../../components/posts/PostList';
 import { PostItem } from '../../types/post';
 import { getFollowers, getFollowing } from '../../lib/follows-api';
+import Link from 'next/link';
+import { APP_ROUTES } from '../../constants/routes';
 
 export default function ProfilePage() {
   const { user, token } = useAuth();
@@ -179,6 +181,37 @@ export default function ProfilePage() {
               <p>No profile found.</p>
             )
           ) : null}
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <Link
+              href={APP_ROUTES.profileEdit}
+              className="rounded-full bg-gray-900 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-gray-800"
+            >
+              Edit profile
+            </Link>
+
+            <Link
+              href={APP_ROUTES.profileFollowers}
+              className="rounded-full bg-gray-100 px-4 py-2 text-center text-sm font-semibold text-gray-700 hover:bg-gray-200"
+            >
+              Followers
+            </Link>
+
+            <Link
+              href={APP_ROUTES.profileFollowing}
+              className="rounded-full bg-gray-100 px-4 py-2 text-center text-sm font-semibold text-gray-700 hover:bg-gray-200"
+            >
+              Following
+            </Link>
+
+            <Link
+              href={APP_ROUTES.profileRequests}
+              className="rounded-full bg-blue-50 px-4 py-2 text-center text-sm font-semibold text-blue-700 hover:bg-blue-100"
+            >
+              Follow requests
+            </Link>
+          </div>
+
           <div className="mt-6">
             <h2 className="mb-4 text-xl font-bold">My posts</h2>
 
