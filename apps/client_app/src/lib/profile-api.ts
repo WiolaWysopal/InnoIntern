@@ -45,3 +45,9 @@ export async function updateUserProfile(
     token,
   });
 }
+
+export async function getUsers(token: string): Promise<UserDetailsResponse[]> {
+  return apiRequest<UserDetailsResponse[]>(`${CORE_API}/users`, {
+    token,
+  });
+}

@@ -104,6 +104,13 @@ export default function Navbar() {
                 ) : null}
               </Link>
 
+              <Link
+                href={APP_ROUTES.findPeople}
+                className="text-sm font-semibold text-gray-600 hover:text-gray-900"
+              >
+                Find people
+              </Link>
+
               <Button type="button" variant="secondary" onClick={logout}>
                 Logout
               </Button>

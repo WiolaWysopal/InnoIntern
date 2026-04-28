@@ -11,5 +11,6 @@ export const APP_ROUTES = {
   profileFollowing: '/profile/following',
   profileRequests: '/profile/requests',
   notifications: '/notifications',
+  findPeople: '/find-people',
   profileById: (profileId: string) => `/profile/${profileId}`,
 };
