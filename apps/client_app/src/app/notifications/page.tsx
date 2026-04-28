@@ -32,6 +32,10 @@ export default function NotificationsPage() {
   const [preferences, setPreferences] =
     useState<INotificationPreferences>(DEFAULT_PREFERENCES);
 
+  const refreshNotificationsBadge = () => {
+    window.dispatchEvent(new Event('notifications-updated'));
+  };
+
   useEffect(() => {
     const savedPreferences = localStorage.getItem('notification-preferences');
 
@@ -76,6 +80,26 @@ export default function NotificationsPage() {
 
         const data = await getNotifications(token, isRead);
         setNotifications(data);
+        const unreadNotifications = data.filter(
+          (notification) => !notification.isRead
+        );
+
+        if (unreadNotifications.length > 0) {
+          await Promise.all(
+            unreadNotifications.map((notification) =>
+              updateNotification(notification.id, { isRead: true }, token)
+            )
+          );
+
+          setNotifications((prev) =>
+            prev.map((notification) => ({
+              ...notification,
+              isRead: true,
+            }))
+          );
+
+          refreshNotificationsBadge();
+        }
       } catch (err) {
         console.error(err);
         setError('Failed to load notifications.');
@@ -102,6 +126,7 @@ export default function NotificationsPage() {
           notification.id === notificationId ? updated : notification
         )
       );
+      refreshNotificationsBadge();
     } catch (err) {
       console.error(err);
       setError('Failed to update notification.');
@@ -155,6 +180,7 @@ export default function NotificationsPage() {
         setNotifications((prev) =>
           prev.map((item) => (item.id === notification.id ? updated : item))
         );
+        refreshNotificationsBadge();
       }
     } catch (err) {
       console.error(err);
