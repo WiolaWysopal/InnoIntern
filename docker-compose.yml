@@ -14,6 +14,8 @@ services:
         condition: service_started
     environment:
       - PUBLIC_PORT=3001
+    volumes:
+      - ./uploads:/app/uploads
     command: sh -c "npx prisma migrate deploy --schema=./packages/db/prisma/schema.prisma && npx nx serve core_microservice --host 0.0.0.0"
 
   auth:

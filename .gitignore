@@ -54,3 +54,5 @@ out
 
 # Docker
 .dockerignore
+# uploads (user files)
+uploads
