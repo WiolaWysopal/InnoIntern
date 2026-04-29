@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { APP_ROUTES } from '../../constants/routes';
 import { ProfileConnectionsListProps } from '../../interfaces/profile-connections-list-props';
 
 export default function ProfileConnectionsList({
@@ -18,13 +20,16 @@ export default function ProfileConnectionsList({
       ) : (
         <div className="space-y-3">
           {items.map((item) => (
-            <div
+            <Link
               key={item.id}
-              className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+              href={APP_ROUTES.profileById(item.id)}
+              className="block rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition hover:bg-gray-50 hover:shadow-md"
             >
-              <p className="font-semibold text-gray-900">{item.displayName}</p>
+              <p className="font-semibold text-gray-900">
+                {item.displayName || item.username}
+              </p>
               <p className="text-sm text-gray-500">@{item.username}</p>
-            </div>
+            </Link>
           ))}
         </div>
       )}
