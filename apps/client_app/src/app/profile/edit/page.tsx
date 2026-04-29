@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import ProtectedRoute from '../../../components/layout/protected-route';
 import { useAuth } from '../../../hooks/use-auth';
 import { getUserById, updateUserProfile } from '../../../lib/profile-api';
+import { uploadAssets } from '../../../lib/assets-api';
 
 export default function EditProfilePage() {
   const { user, token } = useAuth();
@@ -16,6 +17,9 @@ export default function EditProfilePage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   useEffect(() => {
     async function fetchData() {
@@ -32,6 +36,7 @@ export default function EditProfilePage() {
           setDisplayName(profile.displayName ?? '');
           setBio(profile.bio ?? '');
           setIsPublic(profile.isPublic ?? true);
+          setAvatarUrl(profile.avatarUrl ?? null);
         }
       } catch {
         setError('Failed to load profile.');
@@ -42,6 +47,27 @@ export default function EditProfilePage() {
 
     fetchData();
   }, [user?.id, token]);
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+
+    if (!file || !token) return;
+
+    try {
+      setUploadingAvatar(true);
+      setError('');
+
+      const response = await uploadAssets([file], token);
+      const uploadedAvatar = response.items[0];
+
+      setAvatarUrl(uploadedAvatar.filePath);
+    } catch (err) {
+      console.error(err);
+      setError('Failed to upload avatar.');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +84,7 @@ export default function EditProfilePage() {
           displayName,
           bio,
           isPublic,
+          avatarUrl,
         },
         token
       );
@@ -82,6 +109,41 @@ export default function EditProfilePage() {
 
           {!loading && (
             <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-3">
+                <div className="flex items-center gap-4">
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt="Profile avatar"
+                      className="h-20 w-20 rounded-full object-cover ring-2 ring-gray-200"
+                    />
+                  ) : (
+                    <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-gray-500">
+                      No avatar
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700">
+                      Profile avatar
+                    </label>
+
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarChange}
+                      className="mt-2 block w-full text-sm text-gray-600 file:mr-4 file:rounded-full file:border-0 file:bg-gray-900 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-gray-800"
+                    />
+
+                    {uploadingAvatar ? (
+                      <p className="mt-2 text-sm text-gray-500">
+                        Uploading avatar...
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+
               <input
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
