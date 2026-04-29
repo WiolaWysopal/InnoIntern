@@ -5,6 +5,7 @@ import ProtectedRoute from '../../../components/layout/protected-route';
 import { useAuth } from '../../../hooks/use-auth';
 import { getUserById, updateUserProfile } from '../../../lib/profile-api';
 import { uploadAssets } from '../../../lib/assets-api';
+import { resolveAssetUrl } from '../../../utils/resolve-asset-url';
 
 export default function EditProfilePage() {
   const { user, token } = useAuth();
@@ -60,7 +61,7 @@ export default function EditProfilePage() {
       const response = await uploadAssets([file], token);
       const uploadedAvatar = response.items[0];
 
-      setAvatarUrl(uploadedAvatar.filePath);
+      setAvatarUrl(uploadedAvatar.url ?? uploadedAvatar.filePath);
     } catch (err) {
       console.error(err);
       setError('Failed to upload avatar.');
@@ -97,6 +98,8 @@ export default function EditProfilePage() {
     }
   };
 
+  const avatarSrc = resolveAssetUrl(avatarUrl);
+
   return (
     <ProtectedRoute>
       <main className="page-center">
@@ -111,9 +114,9 @@ export default function EditProfilePage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-3">
                 <div className="flex items-center gap-4">
-                  {avatarUrl ? (
+                  {avatarSrc ? (
                     <img
-                      src={avatarUrl}
+                      src={avatarSrc}
                       alt="Profile avatar"
                       className="h-20 w-20 rounded-full object-cover ring-2 ring-gray-200"
                     />

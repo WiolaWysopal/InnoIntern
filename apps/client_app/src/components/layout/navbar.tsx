@@ -6,10 +6,37 @@ import { useAuth } from '../../hooks/use-auth';
 import Button from '../ui/button';
 import { APP_ROUTES } from '../../constants/routes';
 import { getNotifications } from '../../lib/notifications-api';
+import { getUserById } from '../../lib/profile-api';
+import { resolveAssetUrl } from '../../utils/resolve-asset-url';
 
 export default function Navbar() {
-  const { isAuthenticated, logout, token } = useAuth();
+  const { isAuthenticated, logout, token, user } = useAuth();
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
+
+  const [displayName, setDisplayName] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchCurrentProfile() {
+      if (!isAuthenticated || !token || !user?.id) {
+        setDisplayName('');
+        setAvatarUrl(null);
+        return;
+      }
+
+      try {
+        const data = await getUserById(user.id, token);
+        const profile = data.profiles?.[0];
+
+        setDisplayName(profile?.displayName || profile?.username || '');
+        setAvatarUrl(profile?.avatarUrl ?? null);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    fetchCurrentProfile();
+  }, [isAuthenticated, token, user?.id]);
 
   useEffect(() => {
     async function fetchUnreadNotifications() {
@@ -37,6 +64,8 @@ export default function Navbar() {
       );
     };
   }, [isAuthenticated, token]);
+
+  const avatarSrc = resolveAssetUrl(avatarUrl);
 
   return (
     <nav className="sticky top-0 z-50 border-b border-gray-200 bg-white/90 px-6 py-4 shadow-sm backdrop-blur">
@@ -109,6 +138,27 @@ export default function Navbar() {
                 className="text-sm font-semibold text-gray-600 hover:text-gray-900"
               >
                 Find people
+              </Link>
+
+              <Link
+                href={APP_ROUTES.profile}
+                className="flex items-center gap-2 rounded-full bg-gray-50 px-2 py-1 hover:bg-gray-100"
+              >
+                {avatarSrc ? (
+                  <img
+                    src={avatarSrc}
+                    alt="Profile avatar"
+                    className="h-8 w-8 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 text-xs font-bold text-gray-600">
+                    {displayName ? displayName.charAt(0).toUpperCase() : 'U'}
+                  </div>
+                )}
+
+                <span className="text-sm font-semibold text-gray-700">
+                  {displayName || 'Profile'}
+                </span>
               </Link>
 
               <Button type="button" variant="secondary" onClick={logout}>
