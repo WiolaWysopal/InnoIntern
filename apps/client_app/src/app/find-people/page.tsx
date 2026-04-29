@@ -16,6 +16,7 @@ import {
   FollowItem,
 } from '../../lib/follows-api';
 import { APP_ROUTES } from '../../constants/routes';
+import { resolveAssetUrl } from '../../utils/resolve-asset-url';
 
 export default function FindPeoplePage() {
   const { user, token } = useAuth();
@@ -133,20 +134,46 @@ export default function FindPeoplePage() {
               const isPending = existingFollow?.accepted === false;
               const isFollowing = existingFollow?.accepted === true;
               const isActionLoading = actionLoadingId === profile.id;
+              const avatarSrc = resolveAssetUrl(profile.avatarUrl);
 
               return (
                 <div
                   key={profile.id}
                   className="flex items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
                 >
-                  <Link href={APP_ROUTES.profileById(profile.id)}>
-                    <p className="font-bold text-gray-900">
-                      {profile.displayName || profile.username}
-                    </p>
-                    <p className="text-sm text-gray-500">@{profile.username}</p>
-                    <p className="mt-1 text-xs text-gray-400">
-                      {profile.isPublic ? 'Public profile' : 'Private profile'}
-                    </p>
+                  <Link
+                    href={APP_ROUTES.profileById(profile.id)}
+                    className="flex min-w-0 items-center gap-3"
+                  >
+                    {avatarSrc ? (
+                      <img
+                        src={avatarSrc}
+                        alt={`${
+                          profile.displayName || profile.username
+                        } avatar`}
+                        className="h-12 w-12 rounded-full object-cover ring-2 ring-gray-200"
+                      />
+                    ) : (
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm font-bold text-gray-500 ring-2 ring-gray-200">
+                        {(profile.displayName || profile.username)
+                          .charAt(0)
+                          .toUpperCase()}
+                      </div>
+                    )}
+
+                    <div className="min-w-0">
+                      <p className="truncate font-bold text-gray-900">
+                        {profile.displayName || profile.username}
+                      </p>
+                      <p className="truncate text-sm text-gray-500">
+                        @{profile.username}
+                      </p>
+                      <p className="mt-1 text-xs text-gray-400">
+                        {profile.isPublic
+                          ? 'Public profile'
+                          : 'Private profile'}
+                      </p>
+                    </div>
                   </Link>
 
                   <button
