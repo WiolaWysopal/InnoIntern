@@ -5,6 +5,7 @@ import { PostItem } from '../../types/post';
 import { ResolvedPostAsset } from '../../types/resolved-post-asset';
 import CommentsSection from '../comments/CommentsSection';
 import { renderMentions } from '../../utils/render-mentions';
+import { resolveAssetUrl } from '../../utils/resolve-asset-url';
 
 interface PostCardProps {
   post: PostItem;
@@ -164,7 +165,7 @@ export default function PostCard({
             const typedAsset = asset as ResolvedPostAsset;
             const resolvedAsset = typedAsset.asset ?? typedAsset;
 
-            const filePath = resolvedAsset.filePath;
+            const filePath = resolveAssetUrl(resolvedAsset.filePath);
             const fileType = resolvedAsset.fileType;
             const fileName = resolvedAsset.fileName;
 
@@ -173,34 +174,85 @@ export default function PostCard({
 
             if (isImage && filePath) {
               return (
-                <img
+                <div
                   key={asset.id}
-                  src={filePath}
-                  alt={fileName || 'Post image'}
-                  className="max-h-80 w-full rounded-lg object-cover"
-                />
+                  className="overflow-hidden rounded-xl border border-gray-200 bg-gray-50"
+                >
+                  <img
+                    src={filePath}
+                    alt={fileName || 'Post image'}
+                    className="max-h-80 w-full object-cover"
+                  />
+
+                  <div className="flex items-center justify-between gap-3 p-3">
+                    <p className="truncate text-sm text-gray-600">
+                      {fileName || 'Image'}
+                    </p>
+
+                    <a
+                      href={filePath}
+                      download={fileName}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-gray-800"
+                    >
+                      Download
+                    </a>
+                  </div>
+                </div>
               );
             }
 
             if (isVideo && filePath) {
               return (
-                <video
+                <div
                   key={asset.id}
-                  controls
-                  className="max-h-80 w-full rounded-lg"
+                  className="overflow-hidden rounded-xl border border-gray-200 bg-gray-50"
                 >
-                  <source src={filePath} type={fileType} />
-                  Your browser does not support the video tag.
-                </video>
+                  <video controls className="max-h-80 w-full">
+                    <source src={filePath} type={fileType} />
+                    Your browser does not support the video tag.
+                  </video>
+
+                  <div className="flex items-center justify-between gap-3 p-3">
+                    <p className="truncate text-sm text-gray-600">
+                      {fileName || 'Video'}
+                    </p>
+
+                    <a
+                      href={filePath}
+                      download={fileName}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-gray-800"
+                    >
+                      Download
+                    </a>
+                  </div>
+                </div>
               );
             }
 
             return (
               <div
                 key={asset.id}
-                className="rounded-lg border border-gray-200 p-3 text-sm text-gray-600"
+                className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm"
               >
-                {fileName || 'Attachment'}
+                <span className="truncate text-gray-700">
+                  {fileName || 'Attachment'}
+                </span>
+
+                {filePath ? (
+                  <a
+                    href={filePath}
+                    download={fileName}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-full bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-gray-800"
+                  >
+                    Download
+                  </a>
+                ) : null}
               </div>
             );
           })}
