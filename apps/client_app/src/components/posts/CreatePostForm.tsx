@@ -87,13 +87,13 @@ export default function CreatePostForm({ onSubmit }: CreatePostFormProps) {
 
       <div className="mt-4 rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-4">
         <label className="mb-2 block text-sm font-semibold text-gray-700">
-          Upload images or videos
+          Upload files
         </label>
 
         <input
           type="file"
           multiple
-          accept="image/*,video/*"
+          accept="image/*,video/*,.pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip"
           onChange={handleFileChange}
           className="block w-full text-sm text-gray-600 file:mr-4 file:rounded-full file:border-0 file:bg-gray-900 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-gray-800"
         />
