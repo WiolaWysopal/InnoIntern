@@ -14,6 +14,9 @@ import PostList from '../../../components/posts/PostList';
 import FollowButton from '../../../components/profile/FollowButton';
 import { PostItem } from '../../../types/post';
 import { UserResponse } from '../../../interfaces/user-response';
+import { getUsers } from '../../../lib/profile-api';
+import { ProfileItem } from '../../../types/profile';
+import ProfileHeader from '../../../components/profile/ProfileHeader';
 
 export default function PublicProfilePage() {
   const { token, user } = useAuth();
@@ -27,6 +30,7 @@ export default function PublicProfilePage() {
   const [isFollowing, setIsFollowing] = useState(false);
   const [myProfileId, setMyProfileId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [profile, setProfile] = useState<ProfileItem | null>(null);
 
   useEffect(() => {
     async function fetchData() {
@@ -46,6 +50,13 @@ export default function PublicProfilePage() {
 
         const resolvedMyProfileId = me.profiles?.[0]?.id ?? null;
         setMyProfileId(resolvedMyProfileId);
+
+        const allUsers = await getUsers(token);
+        const foundProfile = allUsers
+          .flatMap((item) => item.profiles ?? [])
+          .find((item) => item.id === profileId);
+
+        setProfile(foundProfile ?? null);
 
         const [followersRes, followingRes] = await Promise.all([
           getFollowers(profileId, token),
@@ -86,23 +97,35 @@ export default function PublicProfilePage() {
 
           {!loading && (
             <>
-              {myProfileId !== profileId && token && (
-                <FollowButton
-                  profileId={profileId}
-                  token={token}
-                  isFollowingInitial={isFollowing}
+              {profile ? (
+                <ProfileHeader
+                  profile={profile}
+                  stats={{
+                    postsCount: posts.length,
+                    followersCount: followers.length,
+                    followingCount: following.length,
+                  }}
                 />
+              ) : (
+                <p className="text-gray-500">Profile not found.</p>
               )}
 
-              <div className="mt-4">
-                <p>Posts: {posts.length}</p>
-                <p>Followers: {followers.length}</p>
-                <p>Following: {following.length}</p>
-              </div>
+              {myProfileId !== profileId && token && (
+                <div className="mt-5">
+                  <FollowButton
+                    profileId={profileId}
+                    token={token}
+                    isFollowingInitial={isFollowing}
+                  />
+                </div>
+              )}
 
               <div className="mt-6">
                 <h2 className="mb-4 text-xl font-bold">Posts</h2>
-                <PostList posts={posts} currentProfileId={profileId} />
+                <PostList
+                  posts={posts}
+                  currentProfileId={myProfileId ?? undefined}
+                />
               </div>
             </>
           )}
