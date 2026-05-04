@@ -140,3 +140,12 @@ export async function getPosts(
     token,
   });
 }
+
+export async function getPostsByProfile(
+  profileId: string,
+  token: string
+): Promise<PostItem[]> {
+  return apiRequest<PostItem[]>(`${CORE_API}/posts/profile/${profileId}`, {
+    token,
+  });
+}

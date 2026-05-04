@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import ProtectedRoute from '../../../components/layout/protected-route';
 import { useAuth } from '../../../hooks/use-auth';
-import { getPosts } from '../../../lib/posts-api';
+import { getPostsByProfile } from '../../../lib/posts-api';
 import {
   getFollowers,
   getFollowing,
@@ -71,11 +71,7 @@ export default function PublicProfilePage() {
         );
         setIsFollowing(isFollowingNow);
 
-        const allPosts = await getPosts(token, false);
-        const userPosts = allPosts.filter(
-          (post) => post.profileId === profileId
-        );
-
+        const userPosts = await getPostsByProfile(profileId, token);
         setPosts(userPosts);
       } catch (err) {
         console.error(err);

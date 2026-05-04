@@ -111,6 +111,20 @@ export class PostsController {
     );
   }
 
+  @ApiOperation({ summary: 'Get posts by profile id' })
+  @ApiParam({ name: 'profileId', type: String })
+  @Get('profile/:profileId')
+  findByProfile(
+    @Param('profileId') profileId: string,
+    @Req() req: RequestWithUser
+  ) {
+    const { profileId: viewerProfileId } = this.getCtx(req);
+
+    return this.postsService.findByProfile(profileId, {
+      profileId: viewerProfileId,
+    });
+  }
+
   @ApiOperation({ summary: 'Get post by id' })
   @ApiParam({ name: 'id', type: String })
   @Get(':id')

@@ -113,6 +113,31 @@ export class PostsService {
     return this.postsRepository.findManyByProfileId(ctx.profileId, opts);
   }
 
+  async findByProfile(profileId: string, ctx: Pick<TCtx, 'profileId'>) {
+    const profile = await this.usersRepository.findProfileById(profileId);
+
+    if (!profile || profile.deleted) {
+      throw new NotFoundException('Profile not found');
+    }
+
+    const isOwnProfile = profile.id === ctx.profileId;
+
+    if (!isOwnProfile && !profile.isPublic) {
+      const isFollower = await this.postsRepository.isAcceptedFollower(
+        ctx.profileId,
+        profile.id
+      );
+
+      if (!isFollower) {
+        return [];
+      }
+    }
+
+    return this.postsRepository.findManyByProfileId(profileId, {
+      includeArchived: isOwnProfile,
+    });
+  }
+
   async findOne(id: string, ctx: Pick<TCtx, 'profileId'>) {
     await this.postAccess.ensureCanAccessPost(id, ctx.profileId);
 
