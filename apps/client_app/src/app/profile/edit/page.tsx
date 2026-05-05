@@ -6,9 +6,12 @@ import { useAuth } from '../../../hooks/use-auth';
 import { getUserById, updateUserProfile } from '../../../lib/profile-api';
 import { uploadAssets } from '../../../lib/assets-api';
 import { resolveAssetUrl } from '../../../utils/resolve-asset-url';
+import { useRouter } from 'next/navigation';
+import { deleteUserAccount } from '../../../lib/profile-api';
 
 export default function EditProfilePage() {
-  const { user, token } = useAuth();
+  const router = useRouter();
+  const { user, token, logout } = useAuth();
 
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
@@ -98,6 +101,31 @@ export default function EditProfilePage() {
     }
   };
 
+  const handleDeleteAccount = async () => {
+    if (!user?.id || !token) return;
+
+    const confirmed = window.confirm(
+      'Are you sure you want to delete your account? This action cannot be undone.'
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setSaving(true);
+      setError('');
+
+      await deleteUserAccount(user.id, token);
+
+      logout();
+      router.push('/signup');
+    } catch (err) {
+      console.error(err);
+      setError('Failed to delete account.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const avatarSrc = resolveAssetUrl(avatarUrl);
 
   return (
@@ -175,6 +203,21 @@ export default function EditProfilePage() {
               </button>
             </form>
           )}
+        </div>
+        <div className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4">
+          <h2 className="text-sm font-bold text-red-700">Danger zone</h2>
+          <p className="mt-1 text-sm text-red-600">
+            Delete your account and all related profile data.
+          </p>
+
+          <button
+            type="button"
+            onClick={handleDeleteAccount}
+            disabled={saving}
+            className="mt-3 rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+          >
+            Remove account
+          </button>
         </div>
       </main>
     </ProtectedRoute>

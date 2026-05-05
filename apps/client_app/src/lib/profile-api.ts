@@ -51,3 +51,13 @@ export async function getUsers(token: string): Promise<UserDetailsResponse[]> {
     token,
   });
 }
+
+export async function deleteUserAccount(
+  userId: string,
+  token: string
+): Promise<void> {
+  await apiRequest(`${CORE_API}/users/${userId}`, {
+    method: 'DELETE',
+    token,
+  });
+}
