@@ -87,8 +87,13 @@ export default function SignupForm() {
       );
 
       router.push('/dashboard');
-    } catch {
-      setFormError('Registration failed. Check your data and try again.');
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Registration failed. Check your data and try again.';
+
+      setFormError(message);
     } finally {
       setIsSubmitting(false);
     }
