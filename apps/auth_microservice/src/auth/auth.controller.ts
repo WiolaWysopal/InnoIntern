@@ -11,6 +11,8 @@ import * as authRequestType from '../common/types/auth-request.type';
 import { GoogleAuthGuard } from './guards/google-auth.guard';
 import type { GoogleUser } from './google.strategy';
 import { LogoutDto } from '@org/shared-dto';
+import { Res } from '@nestjs/common';
+import type { Response } from 'express';
 
 @ApiTags('auth')
 @Controller('internal/auth')
@@ -69,7 +71,13 @@ export class AuthController {
 
   @Get('google/callback')
   @UseGuards(GoogleAuthGuard)
-  googleCallback(@Req() req: { user: GoogleUser }) {
-    return this.authService.googleLogin(req.user);
+  async googleCallback(@Req() req: { user: GoogleUser }, @Res() res: Response) {
+    const tokens = await this.authService.googleLogin(req.user);
+
+    const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3000';
+
+    return res.redirect(
+      `${frontendUrl}/auth/google/callback?accessToken=${tokens.accessToken}&refreshTokenId=${tokens.refreshTokenId}`
+    );
   }
 }
