@@ -2208,3 +2208,109 @@ types/
 - Search functionality (by post content)
 - Sorting (newest / oldest)
 - Filtering (all posts / only my posts)
+
+## PR #9: User Profiles and Social Features
+
+### 🏷️ Client App Structure
+
+```bash
+app/
+├── dashboard/
+│   └── page.tsx
+├── profile/
+│   ├── page.tsx
+│   ├── edit/
+│   │   └── page.tsx
+│   ├── follow/
+│   │   └── page.tsx
+│   ├── followers/
+│   │   └── page.tsx
+│   ├── following/
+│   │   └── page.tsx
+│   ├── requests/
+│   │   └── page.tsx
+│   └── [profileId]/
+│       └── page.tsx
+├── notifications/
+│   └── page.tsx
+└── auth/
+    └── google/
+        └── callback/
+            └── page.tsx
+
+components/
+├── profile/
+│   ├── ProfileHeader.tsx
+│   ├── FollowButton.tsx
+├── comments/
+│   └── CommentsSection.tsx
+└── notifications/
+    └── NotificationList.tsx
+
+lib/
+├── profile-api.ts
+├── follows-api.ts
+└── notifications-api.ts
+```
+
+### 🌐 Available Routes
+
+```bash
+/dashboard
+/feed
+/profile
+
+/profile/edit
+/profile/{profileId}
+
+/profile/follow
+/profile/followers
+/profile/following
+/profile/requests
+
+/notifications
+```
+
+### ✨ Features
+
+- User profile pages with posts and profile information
+- `Follow` / `unfollow` system
+- `Followers` / `following` lists
+- `Follow requests` for `private` profiles
+- Profile editing (`bio`, `avatar`, `visibility`)
+- `Private profile` access control
+- Nested `comments` system (`replies`)
+- Mentions support (`@username`)
+- `Comment` editing, deletion and likes
+- `Notification center` (`mentions`, `follow requests`, `interactions`)
+- `Dashboard` with quick navigation to key features
+
+### 🔐 Google OAuth Flow
+
+```bash
+User clicks "Continue with Google"
+        ↓
+GET /auth/google
+        ↓
+Redirect to Google OAuth
+        ↓
+GET /auth/google/callback (backend)
+        ↓
+Backend generates tokens
+        ↓
+Redirect to frontend:
+/auth/google/callback?accessToken=...&refreshTokenId=...
+        ↓
+Frontend saves tokens (localStorage)
+        ↓
+User is authenticated → redirect to /dashboard
+```
+
+### 🧪 Key Behaviors
+
+- `Public profiles` → posts visible for everyone
+- `Private profiles` → posts visible only after follow request is accepted
+- Mentions trigger notifications
+- Notifications redirect to related `post/comment`
+- `Follow requests` can be `accepted`/`rejected`
+- `Uploaded assets` (`images`, `videos`, `files`) are rendered or downloadable
