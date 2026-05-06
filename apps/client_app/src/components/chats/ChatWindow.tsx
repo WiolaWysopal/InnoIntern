@@ -26,6 +26,7 @@ export default function ChatWindow({
 }: ChatWindowProps) {
   const [messages, setMessages] = useState<MessageItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [typingProfileIds, setTypingProfileIds] = useState<string[]>([]);
 
   useEffect(() => {
     async function loadMessages() {
@@ -49,6 +50,29 @@ export default function ChatWindow({
     const socket = connectChatSocket(token);
 
     socket.emit('chat:join', { chatId: chat.id });
+
+    socket.on(
+      'typing:started',
+      (payload: { chatId: string; profileId: string }) => {
+        if (payload.chatId !== chat.id || payload.profileId === profileId)
+          return;
+
+        setTypingProfileIds((prev) =>
+          prev.includes(payload.profileId) ? prev : [...prev, payload.profileId]
+        );
+      }
+    );
+
+    socket.on(
+      'typing:stopped',
+      (payload: { chatId: string; profileId: string }) => {
+        if (payload.chatId !== chat.id) return;
+
+        setTypingProfileIds((prev) =>
+          prev.filter((id) => id !== payload.profileId)
+        );
+      }
+    );
 
     socket.on('message:created', (message: MessageItem) => {
       if (message.chatId !== chat.id) return;
@@ -89,6 +113,8 @@ export default function ChatWindow({
       socket.off('message:created');
       socket.off('message:updated');
       socket.off('message:deleted');
+      socket.off('typing:started');
+      socket.off('typing:stopped');
       disconnectChatSocket();
     };
   }, [chat, token]);
@@ -125,6 +151,10 @@ export default function ChatWindow({
           profileId={profileId}
           isLoading={isLoading}
         />
+
+        {typingProfileIds.length > 0 && (
+          <p className="mt-2 text-sm text-gray-500">Someone is typing...</p>
+        )}
       </div>
 
       <footer className="border-t border-gray-300 p-4">

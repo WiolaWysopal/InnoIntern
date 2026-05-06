@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { createMessage } from '../../lib/messages-api';
 import { connectChatSocket } from '../../lib/lib/chat-socket';
 import { MessageItem } from '../../types/message';
@@ -22,6 +22,25 @@ export default function MessageComposer({
 }: MessageComposerProps) {
   const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  function handleTyping(value: string) {
+    setMessage(value);
+
+    if (!token) return;
+
+    const socket = connectChatSocket(token);
+
+    socket.emit('typing:start', { chatId });
+
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+    }
+
+    typingTimeoutRef.current = setTimeout(() => {
+      socket.emit('typing:stop', { chatId });
+    }, 1000);
+  }
 
   async function handleSend() {
     const trimmedMessage = message.trim();
@@ -58,7 +77,9 @@ export default function MessageComposer({
 
         onMessageCreated(createdMessage);
       }
-
+      if (token) {
+        connectChatSocket(token).emit('typing:stop', { chatId });
+      }
       setMessage('');
     } finally {
       setIsSending(false);
@@ -70,7 +91,7 @@ export default function MessageComposer({
       <input
         type="text"
         value={message}
-        onChange={(e) => setMessage(e.target.value)}
+        onChange={(e) => handleTyping(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
             handleSend();
