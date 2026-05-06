@@ -1,6 +1,13 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { ChatItem } from '../../types/chat';
+import { MessageItem } from '../../types/message';
+import { getMessages } from '../../lib/messages-api';
+import {
+  connectChatSocket,
+  disconnectChatSocket,
+} from '../../lib/lib/chat-socket';
 import MessageList from './MessageList';
 import MessageComposer from './MessageComposer';
 
@@ -8,13 +15,93 @@ interface ChatWindowProps {
   chat: ChatItem | null;
   userId: string;
   profileId: string | null;
+  token: string | null;
 }
 
 export default function ChatWindow({
   chat,
   userId,
   profileId,
+  token,
 }: ChatWindowProps) {
+  const [messages, setMessages] = useState<MessageItem[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    async function loadMessages() {
+      if (!chat || !profileId) return;
+
+      try {
+        setIsLoading(true);
+        const data = await getMessages(chat.id, profileId);
+        setMessages(data);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadMessages();
+  }, [chat, profileId]);
+
+  useEffect(() => {
+    if (!chat || !token) return;
+
+    const socket = connectChatSocket(token);
+
+    socket.emit('chat:join', { chatId: chat.id });
+
+    socket.on('message:created', (message: MessageItem) => {
+      if (message.chatId !== chat.id) return;
+
+      setMessages((prev) => {
+        const exists = prev.some((item) => item.id === message.id);
+        if (exists) return prev;
+
+        return [...prev, message];
+      });
+    });
+
+    socket.on('message:updated', (updatedMessage: MessageItem) => {
+      setMessages((prev) =>
+        prev.map((message) =>
+          message.id === updatedMessage.id ? updatedMessage : message
+        )
+      );
+    });
+
+    socket.on(
+      'message:deleted',
+      (payload: { messageId: string; chatId: string }) => {
+        if (payload.chatId !== chat.id) return;
+
+        setMessages((prev) =>
+          prev.map((message) =>
+            message.id === payload.messageId
+              ? { ...message, deleted: true, content: '' }
+              : message
+          )
+        );
+      }
+    );
+
+    return () => {
+      socket.emit('chat:leave', { chatId: chat.id });
+      socket.off('message:created');
+      socket.off('message:updated');
+      socket.off('message:deleted');
+      disconnectChatSocket();
+    };
+  }, [chat, token]);
+
+  function handleMessageCreated(message: MessageItem) {
+    setMessages((prev) => {
+      const exists = prev.some((item) => item.id === message.id);
+      if (exists) return prev;
+
+      return [...prev, message];
+    });
+  }
+
   if (!chat || !profileId) {
     return (
       <div className="flex h-full items-center justify-center text-gray-500">
@@ -33,7 +120,11 @@ export default function ChatWindow({
       </header>
 
       <div className="flex-1 overflow-y-auto p-4">
-        <MessageList chatId={chat.id} profileId={profileId} />
+        <MessageList
+          messages={messages}
+          profileId={profileId}
+          isLoading={isLoading}
+        />
       </div>
 
       <footer className="border-t border-gray-300 p-4">
@@ -41,6 +132,8 @@ export default function ChatWindow({
           chatId={chat.id}
           userId={userId}
           profileId={profileId}
+          token={token}
+          onMessageCreated={handleMessageCreated}
         />
       </footer>
     </div>

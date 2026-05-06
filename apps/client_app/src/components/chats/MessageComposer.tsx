@@ -2,17 +2,23 @@
 
 import { useState } from 'react';
 import { createMessage } from '../../lib/messages-api';
+import { connectChatSocket } from '../../lib/lib/chat-socket';
+import { MessageItem } from '../../types/message';
 
 interface MessageComposerProps {
   chatId: string;
   userId: string;
   profileId: string;
+  token: string | null;
+  onMessageCreated: (message: MessageItem) => void;
 }
 
 export default function MessageComposer({
   chatId,
   userId,
   profileId,
+  token,
+  onMessageCreated,
 }: MessageComposerProps) {
   const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -25,14 +31,33 @@ export default function MessageComposer({
     try {
       setIsSending(true);
 
-      await createMessage(
-        {
-          chatId,
-          content: trimmedMessage,
-        },
-        userId,
-        profileId
-      );
+      if (token) {
+        const socket = connectChatSocket(token);
+
+        socket.emit(
+          'message:send',
+          {
+            chatId,
+            content: trimmedMessage,
+          },
+          (response: { ok: boolean; message?: MessageItem }) => {
+            if (response.ok && response.message) {
+              onMessageCreated(response.message);
+            }
+          }
+        );
+      } else {
+        const createdMessage = await createMessage(
+          {
+            chatId,
+            content: trimmedMessage,
+          },
+          userId,
+          profileId
+        );
+
+        onMessageCreated(createdMessage);
+      }
 
       setMessage('');
     } finally {

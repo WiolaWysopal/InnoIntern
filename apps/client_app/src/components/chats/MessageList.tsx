@@ -1,33 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import MessageItem from './MessageItem';
-import { getMessages } from '../../lib/messages-api';
 import { MessageItem as MessageItemType } from '../../types/message';
 
 interface MessageListProps {
-  chatId: string;
+  messages: MessageItemType[];
   profileId: string;
+  isLoading: boolean;
 }
 
-export default function MessageList({ chatId, profileId }: MessageListProps) {
-  const [messages, setMessages] = useState<MessageItemType[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    async function loadMessages() {
-      try {
-        setIsLoading(true);
-        const data = await getMessages(chatId, profileId);
-        setMessages(data);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    loadMessages();
-  }, [chatId, profileId]);
-
+export default function MessageList({
+  messages,
+  profileId,
+  isLoading,
+}: MessageListProps) {
   if (isLoading) {
     return <p className="text-gray-500">Loading messages...</p>;
   }

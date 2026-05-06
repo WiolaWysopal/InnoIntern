@@ -73,7 +73,12 @@ export default function ChatLayout() {
       </aside>
 
       <section className="flex-1">
-        <ChatWindow chat={activeChat} userId={user.id} profileId={profileId} />
+        <ChatWindow
+          chat={activeChat}
+          userId={user.id}
+          profileId={profileId}
+          token={token}
+        />
       </section>
     </div>
   );
