@@ -7,6 +7,7 @@ import { useAuth } from '../../context/auth-context';
 import { getUserById } from '../../lib/profile-api';
 import { getChats } from '../../lib/chats-api';
 import { ChatItem } from '../../types/chat';
+import CreateChatForm from './CreateChatForm';
 
 export default function ChatLayout() {
   const { user, token, isLoading } = useAuth();
@@ -62,9 +63,22 @@ export default function ChatLayout() {
     return <div className="p-6 text-red-600">{error}</div>;
   }
 
+  function handleChatCreated(chat: ChatItem) {
+    setChats((prev) => [chat, ...prev]);
+    setActiveChat(chat);
+  }
+
   return (
     <div className="flex h-full">
       <aside className="w-80 border-r border-gray-300">
+        {profileId && (
+          <CreateChatForm
+            userId={user.id}
+            profileId={profileId}
+            onChatCreated={handleChatCreated}
+          />
+        )}
+
         <ChatList
           chats={chats}
           activeChatId={activeChat?.id ?? null}
