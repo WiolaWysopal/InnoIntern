@@ -1,16 +1,48 @@
 'use client';
 
-import { mockMessages } from '../../constants/mock-messages';
+import { useEffect, useState } from 'react';
 import MessageItem from './MessageItem';
+import { getMessages } from '../../lib/messages-api';
+import { MessageItem as MessageItemType } from '../../types/message';
 
-export default function MessageList() {
+interface MessageListProps {
+  chatId: string;
+  profileId: string;
+}
+
+export default function MessageList({ chatId, profileId }: MessageListProps) {
+  const [messages, setMessages] = useState<MessageItemType[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    async function loadMessages() {
+      try {
+        setIsLoading(true);
+        const data = await getMessages(chatId, profileId);
+        setMessages(data);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadMessages();
+  }, [chatId, profileId]);
+
+  if (isLoading) {
+    return <p className="text-gray-500">Loading messages...</p>;
+  }
+
+  if (messages.length === 0) {
+    return <p className="text-gray-500">No messages yet.</p>;
+  }
+
   return (
     <div className="flex flex-col gap-3">
-      {mockMessages.map((message) => (
+      {messages.map((message) => (
         <MessageItem
           key={message.id}
-          profileId={message.profileId}
-          content={message.content}
+          message={message}
+          isOwnMessage={message.profileId === profileId}
         />
       ))}
     </div>

@@ -39,6 +39,6 @@ export async function createChat(
       'x-user-id': userId,
       'x-profile-id': profileId,
     },
-    body: JSON.stringify(data),
+    body: data,
   });
 }

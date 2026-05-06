@@ -27,10 +27,9 @@ export async function createMessage(
   return apiRequest<MessageItem>(`${CORE_API}/messages`, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json',
       'x-user-id': userId,
       'x-profile-id': profileId,
     },
-    body: JSON.stringify(data),
+    body: data,
   });
 }

@@ -1,17 +1,79 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import ChatList from './ChatList';
 import ChatWindow from './ChatWindow';
+import { useAuth } from '../../context/auth-context';
+import { getUserById } from '../../lib/profile-api';
+import { getChats } from '../../lib/chats-api';
+import { ChatItem } from '../../types/chat';
 
 export default function ChatLayout() {
+  const { user, token, isLoading } = useAuth();
+
+  const [profileId, setProfileId] = useState<string | null>(null);
+  const [chats, setChats] = useState<ChatItem[]>([]);
+  const [activeChat, setActiveChat] = useState<ChatItem | null>(null);
+  const [isChatsLoading, setIsChatsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadChats() {
+      if (!user?.id || !token) return;
+
+      try {
+        setIsChatsLoading(true);
+        setError(null);
+
+        const userDetails = await getUserById(user.id, token);
+        const currentProfileId = userDetails.profiles?.[0]?.id;
+
+        if (!currentProfileId) {
+          setError('No profile found for current user.');
+          return;
+        }
+
+        setProfileId(currentProfileId);
+
+        const chatsData = await getChats(currentProfileId);
+        setChats(chatsData);
+        setActiveChat(chatsData[0] ?? null);
+      } catch {
+        setError('Failed to load chats.');
+      } finally {
+        setIsChatsLoading(false);
+      }
+    }
+
+    if (!isLoading) {
+      loadChats();
+    }
+  }, [isLoading, token, user?.id]);
+
+  if (isLoading || isChatsLoading) {
+    return <div className="p-6">Loading chats...</div>;
+  }
+
+  if (!token || !user) {
+    return <div className="p-6">You must be logged in to view chats.</div>;
+  }
+
+  if (error) {
+    return <div className="p-6 text-red-600">{error}</div>;
+  }
+
   return (
     <div className="flex h-full">
       <aside className="w-80 border-r border-gray-300">
-        <ChatList />
+        <ChatList
+          chats={chats}
+          activeChatId={activeChat?.id ?? null}
+          onSelectChat={setActiveChat}
+        />
       </aside>
 
       <section className="flex-1">
-        <ChatWindow />
+        <ChatWindow chat={activeChat} userId={user.id} profileId={profileId} />
       </section>
     </div>
   );
