@@ -1,5 +1,8 @@
 export interface MessageAsset {
   id: string;
+  fileName?: string;
+  filePath?: string;
+  fileType?: string;
   url?: string;
 }
 

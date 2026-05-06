@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { createMessage } from '../../lib/messages-api';
 import { connectChatSocket } from '../../lib/lib/chat-socket';
 import { MessageItem } from '../../types/message';
+import { uploadAssets } from '../../lib/assets-api';
 
 interface MessageComposerProps {
   chatId: string;
@@ -23,6 +24,7 @@ export default function MessageComposer({
   const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 
   function handleTyping(value: string) {
     setMessage(value);
@@ -53,11 +55,20 @@ export default function MessageComposer({
       if (token) {
         const socket = connectChatSocket(token);
 
+        let assetIds: string[] = [];
+
+        if (selectedFiles.length > 0 && token) {
+          const uploaded = await uploadAssets(selectedFiles, token);
+
+          assetIds = uploaded.items.map((item) => item.id);
+        }
+
         socket.emit(
           'message:send',
           {
             chatId,
             content: trimmedMessage,
+            assetIds,
           },
           (response: { ok: boolean; message?: MessageItem }) => {
             if (response.ok && response.message) {
@@ -81,6 +92,7 @@ export default function MessageComposer({
         connectChatSocket(token).emit('typing:stop', { chatId });
       }
       setMessage('');
+      setSelectedFiles([]);
     } finally {
       setIsSending(false);
     }
@@ -99,6 +111,15 @@ export default function MessageComposer({
         }}
         placeholder="Write a message..."
         className="flex-1 rounded border border-gray-300 px-3 py-2"
+      />
+
+      <input
+        type="file"
+        multiple
+        onChange={(e) => {
+          const files = Array.from(e.target.files ?? []);
+          setSelectedFiles(files);
+        }}
       />
 
       <button

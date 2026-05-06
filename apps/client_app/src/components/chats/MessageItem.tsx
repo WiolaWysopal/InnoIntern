@@ -26,6 +26,22 @@ export default function MessageItem({
       {message.isEdited && !message.deleted && (
         <p className="mt-1 text-xs text-gray-400">edited</p>
       )}
+
+      {message.assets && message.assets.length > 0 && (
+        <div className="mt-3 flex flex-col gap-2">
+          {message.assets.map((asset) => (
+            <a
+              key={asset.id}
+              href={asset.url ?? asset.filePath}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm text-blue-600 underline"
+            >
+              {asset.fileName ?? 'Attachment'}
+            </a>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
