@@ -7,12 +7,14 @@ interface MessageListProps {
   messages: MessageItemType[];
   profileId: string;
   isLoading: boolean;
+  token: string | null;
 }
 
 export default function MessageList({
   messages,
   profileId,
   isLoading,
+  token,
 }: MessageListProps) {
   if (isLoading) {
     return <p className="text-gray-500">Loading messages...</p>;
@@ -29,6 +31,7 @@ export default function MessageList({
           key={message.id}
           message={message}
           isOwnMessage={message.profileId === profileId}
+          token={token}
         />
       ))}
     </div>

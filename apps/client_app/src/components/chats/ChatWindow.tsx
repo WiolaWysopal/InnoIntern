@@ -147,6 +147,7 @@ export default function ChatWindow({
           messages={messages}
           profileId={profileId}
           isLoading={isLoading}
+          token={token}
         />
 
         {typingProfileIds.length > 0 && (
