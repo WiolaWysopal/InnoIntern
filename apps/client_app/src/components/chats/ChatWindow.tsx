@@ -4,10 +4,7 @@ import { useEffect, useState } from 'react';
 import { ChatItem } from '../../types/chat';
 import { MessageItem } from '../../types/message';
 import { getMessages } from '../../lib/messages-api';
-import {
-  connectChatSocket,
-  disconnectChatSocket,
-} from '../../lib/lib/chat-socket';
+import { connectChatSocket, disconnectChatSocket } from '../../lib/chat-socket';
 import MessageList from './MessageList';
 import MessageComposer from './MessageComposer';
 

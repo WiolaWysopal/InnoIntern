@@ -32,6 +32,9 @@ export default function ChatList({
               }`}
             >
               <p>{chat.name}</p>
+              <p className="mt-1 text-xs uppercase text-gray-400">
+                {chat.type}
+              </p>
               {chat.description && (
                 <p className="mt-1 text-sm text-gray-500">{chat.description}</p>
               )}

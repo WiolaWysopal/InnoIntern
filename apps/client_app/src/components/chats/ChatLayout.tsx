@@ -75,6 +75,7 @@ export default function ChatLayout() {
           <CreateChatForm
             userId={user.id}
             profileId={profileId}
+            token={token}
             onChatCreated={handleChatCreated}
           />
         )}

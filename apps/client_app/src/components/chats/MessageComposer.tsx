@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { createMessage } from '../../lib/messages-api';
-import { connectChatSocket } from '../../lib/lib/chat-socket';
+import { connectChatSocket } from '../../lib/chat-socket';
 import { MessageItem } from '../../types/message';
 import { uploadAssets } from '../../lib/assets-api';
 
