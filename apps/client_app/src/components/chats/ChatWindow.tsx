@@ -7,6 +7,7 @@ import { getMessages } from '../../lib/messages-api';
 import { connectChatSocket, disconnectChatSocket } from '../../lib/chat-socket';
 import MessageList from './MessageList';
 import MessageComposer from './MessageComposer';
+import { getUsers } from '../../lib/profile-api';
 
 interface ChatWindowProps {
   chat: ChatItem | null;
@@ -24,6 +25,31 @@ export default function ChatWindow({
   const [messages, setMessages] = useState<MessageItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [typingProfileIds, setTypingProfileIds] = useState<string[]>([]);
+  const [profileNames, setProfileNames] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    async function loadProfileNames() {
+      if (!token) return;
+
+      try {
+        const users = await getUsers(token);
+
+        const names = users.reduce<Record<string, string>>((acc, user) => {
+          user.profiles?.forEach((profile) => {
+            acc[profile.id] = profile.displayName || profile.username;
+          });
+
+          return acc;
+        }, {});
+
+        setProfileNames(names);
+      } catch {
+        setProfileNames({});
+      }
+    }
+
+    loadProfileNames();
+  }, [token]);
 
   useEffect(() => {
     async function loadMessages() {
@@ -148,10 +174,16 @@ export default function ChatWindow({
           profileId={profileId}
           isLoading={isLoading}
           token={token}
+          profileNames={profileNames}
         />
 
         {typingProfileIds.length > 0 && (
-          <p className="mt-2 text-sm text-gray-500">Someone is typing...</p>
+          <p className="mt-2 text-sm text-gray-500">
+            {typingProfileIds
+              .map((id) => profileNames[id] ?? 'Someone')
+              .join(', ')}{' '}
+            {typingProfileIds.length === 1 ? 'is' : 'are'} typing...
+          </p>
         )}
       </div>
 

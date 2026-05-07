@@ -8,12 +8,14 @@ interface MessageItemProps {
   message: MessageItemType;
   isOwnMessage: boolean;
   token: string | null;
+  authorName?: string;
 }
 
 export default function MessageItem({
   message,
   isOwnMessage,
   token,
+  authorName,
 }: MessageItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedContent, setEditedContent] = useState(message.content);
@@ -48,7 +50,7 @@ export default function MessageItem({
       }`}
     >
       <p className="mb-1 text-sm text-gray-500">
-        {isOwnMessage ? 'You' : message.profileId}
+        {isOwnMessage ? 'You' : authorName ?? message.profileId}
       </p>
 
       {isEditing ? (
