@@ -108,6 +108,9 @@ export default function Navbar() {
             <Link href={APP_ROUTES.findPeople} className="nav-link">
               Find people
             </Link>
+            <Link href={APP_ROUTES.chats} className="nav-link">
+              Chats
+            </Link>
           </div>
         )}
 
