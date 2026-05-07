@@ -18,34 +18,34 @@ export default function ChatLayout() {
   const [isChatsLoading, setIsChatsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    async function loadChats() {
-      if (!user?.id || !token) return;
+  async function loadChats() {
+    if (!user?.id || !token) return;
 
-      try {
-        setIsChatsLoading(true);
-        setError(null);
+    try {
+      setIsChatsLoading(true);
+      setError(null);
 
-        const userDetails = await getUserById(user.id, token);
-        const currentProfileId = userDetails.profiles?.[0]?.id;
+      const userDetails = await getUserById(user.id, token);
+      const currentProfileId = userDetails.profiles?.[0]?.id;
 
-        if (!currentProfileId) {
-          setError('No profile found for current user.');
-          return;
-        }
-
-        setProfileId(currentProfileId);
-
-        const chatsData = await getChats(currentProfileId);
-        setChats(chatsData);
-        setActiveChat(chatsData[0] ?? null);
-      } catch {
-        setError('Failed to load chats.');
-      } finally {
-        setIsChatsLoading(false);
+      if (!currentProfileId) {
+        setError('No profile found for current user.');
+        return;
       }
-    }
 
+      setProfileId(currentProfileId);
+
+      const chatsData = await getChats(currentProfileId);
+      setChats(chatsData);
+      setActiveChat(chatsData[0] ?? null);
+    } catch {
+      setError('Failed to load chats.');
+    } finally {
+      setIsChatsLoading(false);
+    }
+  }
+
+  useEffect(() => {
     if (!isLoading) {
       loadChats();
     }
@@ -71,6 +71,14 @@ export default function ChatLayout() {
   return (
     <div className="flex h-full">
       <aside className="w-80 border-r border-gray-300">
+        <button
+          type="button"
+          onClick={loadChats}
+          className="m-4 rounded border border-gray-300 px-3 py-2 text-sm hover:bg-gray-100"
+        >
+          Refresh chats
+        </button>
+
         {profileId && (
           <CreateChatForm
             userId={user.id}
