@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { connectChatSocket } from '../../lib/chat-socket';
 import { MessageItem as MessageItemType } from '../../types/message';
+import { resolveAssetUrl } from '../../utils/resolve-asset-url';
 
 interface MessageItemProps {
   message: MessageItemType;
@@ -90,17 +91,51 @@ export default function MessageItem({
 
       {message.assets && message.assets.length > 0 && !message.deleted && (
         <div className="mt-3 flex flex-col gap-2">
-          {message.assets.map((asset) => (
-            <a
-              key={asset.id}
-              href={asset.url ?? asset.filePath}
-              target="_blank"
-              rel="noreferrer"
-              className="text-sm text-blue-600 underline"
-            >
-              {asset.fileName ?? 'Attachment'}
-            </a>
-          ))}
+          {message.assets.map((asset) => {
+            const assetData = asset.asset ?? asset;
+
+            const assetUrl = resolveAssetUrl(
+              assetData.url ?? assetData.filePath
+            );
+
+            const isImage = assetData.fileType?.startsWith('image/');
+
+            if (!assetUrl) {
+              return (
+                <span
+                  key={asset.id}
+                  className="rounded border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600"
+                >
+                  {assetData.fileName ?? 'Attachment'}
+                </span>
+              );
+            }
+
+            return isImage ? (
+              <a
+                key={asset.id}
+                href={assetUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <img
+                  src={assetUrl}
+                  alt={assetData.fileName ?? 'Attachment'}
+                  className="max-h-64 rounded-lg border border-gray-200 object-cover"
+                />
+              </a>
+            ) : (
+              <a
+                key={asset.id}
+                href={assetUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded border border-gray-200 bg-white px-3 py-2 text-sm text-blue-600 underline"
+              >
+                {assetData.fileName ?? 'Open attachment'}
+              </a>
+            );
+          })}
         </div>
       )}
 
