@@ -8,6 +8,7 @@ import { getUserById } from '../../lib/profile-api';
 import { getChats } from '../../lib/chats-api';
 import { ChatItem } from '../../types/chat';
 import CreateChatForm from './CreateChatForm';
+import { connectChatSocket } from '../../lib/chat-socket';
 
 export default function ChatLayout() {
   const { user, token, isLoading } = useAuth();
@@ -50,6 +51,25 @@ export default function ChatLayout() {
       loadChats();
     }
   }, [isLoading, token, user?.id]);
+
+  useEffect(() => {
+    if (!token) return;
+
+    const socket = connectChatSocket(token);
+
+    socket.on('chat:created', (chat: ChatItem) => {
+      setChats((prev) => {
+        const exists = prev.some((item) => item.id === chat.id);
+        if (exists) return prev;
+
+        return [chat, ...prev];
+      });
+    });
+
+    return () => {
+      socket.off('chat:created');
+    };
+  }, [token]);
 
   if (isLoading || isChatsLoading) {
     return <div className="p-6">Loading chats...</div>;

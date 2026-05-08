@@ -20,6 +20,7 @@ import { DeleteMessageEventDto } from './dto/delete-message.event.dto';
 import { JoinChatEventDto } from './dto/join-chat.dto';
 import { LeaveChatEventDto } from './dto/leave-chat.dto';
 import { TypingEventDto } from './dto/typing.dto';
+import { CreateChatDto } from './dto/create-chat.dto';
 
 @WebSocketGateway({
   cors: {
@@ -47,6 +48,10 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     private readonly messagesService: MessagesService
   ) {}
 
+  private getProfileRoom(profileId: string) {
+    return `profile:${profileId}`;
+  }
+
   async handleConnection(client: AuthedSocket) {
     try {
       const token = this.extractToken(client);
@@ -58,6 +63,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
       }
 
       const data = await this.authService.validateAccessToken(token);
+      await client.join(this.getProfileRoom(data.profileId));
 
       client.user = {
         userId: data.userId,
@@ -77,6 +83,31 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   handleDisconnect(client: AuthedSocket) {
     this.logger.log(`Socket disconnected: ${client.id}`);
+  }
+
+  @SubscribeMessage('chat:create')
+  async handleCreateChat(
+    @ConnectedSocket() client: AuthedSocket,
+    @MessageBody() body: CreateChatDto
+  ) {
+    const user = this.requireUser(client);
+
+    const chat = await this.chatsService.create(body, {
+      userId: user.userId,
+      profileId: user.profileId,
+    });
+
+    chat.participants.forEach((participant) => {
+      this.server
+        .to(this.getProfileRoom(participant.profileId))
+        .emit('chat:created', chat);
+    });
+
+    return {
+      ok: true,
+      event: 'chat:create',
+      chat,
+    };
   }
 
   @SubscribeMessage('chat:join')

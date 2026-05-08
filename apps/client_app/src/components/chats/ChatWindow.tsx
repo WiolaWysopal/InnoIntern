@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ChatItem } from '../../types/chat';
 import { MessageItem } from '../../types/message';
 import { getMessages } from '../../lib/messages-api';
-import { connectChatSocket, disconnectChatSocket } from '../../lib/chat-socket';
+import { connectChatSocket } from '../../lib/chat-socket';
 import MessageList from './MessageList';
 import MessageComposer from './MessageComposer';
 import { getUsers } from '../../lib/profile-api';
@@ -138,7 +138,6 @@ export default function ChatWindow({
       socket.off('message:deleted');
       socket.off('typing:started');
       socket.off('typing:stopped');
-      disconnectChatSocket();
     };
   }, [chat, token]);
 

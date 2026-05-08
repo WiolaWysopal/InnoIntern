@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { createChat } from '../../lib/chats-api';
 import { getUsers, UserDetailsResponse } from '../../lib/profile-api';
 import { ChatItem } from '../../types/chat';
+import { connectChatSocket } from '../../lib/chat-socket';
 
 interface CreateChatFormProps {
   userId: string;
@@ -62,7 +62,10 @@ export default function CreateChatForm({
     try {
       setIsCreating(true);
 
-      const chat = await createChat(
+      const socket = connectChatSocket(token);
+
+      socket.emit(
+        'chat:create',
         {
           name: trimmedName,
           description: description.trim() || undefined,
@@ -70,16 +73,19 @@ export default function CreateChatForm({
           participantProfileIds:
             chatType === 'group' ? selectedProfileIds : undefined,
         },
-        userId,
-        profileId
-      );
+        (response: { ok: boolean; chat?: ChatItem }) => {
+          if (response.ok && response.chat) {
+            onChatCreated(response.chat);
+            setName('');
+            setDescription('');
+            setChatType('private');
+            setSelectedProfileIds([]);
+          }
 
-      onChatCreated(chat);
-      setName('');
-      setDescription('');
-      setChatType('private');
-      setSelectedProfileIds([]);
-    } finally {
+          setIsCreating(false);
+        }
+      );
+    } catch {
       setIsCreating(false);
     }
   }
