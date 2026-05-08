@@ -99,36 +99,48 @@ export default function MessageComposer({
   }
 
   return (
-    <div className="flex gap-2">
-      <input
-        type="text"
-        value={message}
-        onChange={(e) => handleTyping(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            handleSend();
-          }
-        }}
-        placeholder="Write a message..."
-        className="flex-1 rounded border border-gray-300 px-3 py-2"
-      />
+    <div className="flex flex-col gap-2">
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={message}
+          onChange={(e) => handleTyping(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              handleSend();
+            }
+          }}
+          placeholder="Write a message..."
+          className="flex-1 rounded border border-gray-300 px-3 py-2"
+        />
 
-      <input
-        type="file"
-        multiple
-        onChange={(e) => {
-          const files = Array.from(e.target.files ?? []);
-          setSelectedFiles(files);
-        }}
-      />
+        <label className="cursor-pointer rounded border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100">
+          Attach files
+          <input
+            type="file"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? []);
+              setSelectedFiles(files);
+            }}
+          />
+        </label>
 
-      <button
-        onClick={handleSend}
-        disabled={isSending || !message.trim()}
-        className="rounded bg-black px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {isSending ? 'Sending...' : 'Send'}
-      </button>
+        <button
+          onClick={handleSend}
+          disabled={isSending || !message.trim()}
+          className="rounded bg-black px-4 py-2 text-white disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isSending ? 'Sending...' : 'Send'}
+        </button>
+      </div>
+
+      {selectedFiles.length > 0 && (
+        <div className="text-xs text-gray-500">
+          {selectedFiles.map((file) => file.name).join(', ')}
+        </div>
+      )}
     </div>
   );
 }
