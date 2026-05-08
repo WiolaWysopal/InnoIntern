@@ -1,15 +1,7 @@
 'use client';
 
 import MessageItem from './MessageItem';
-import { MessageItem as MessageItemType } from '../../types/message';
-
-interface MessageListProps {
-  messages: MessageItemType[];
-  profileId: string;
-  isLoading: boolean;
-  token: string | null;
-  profileNames: Record<string, string>;
-}
+import { MessageListProps } from '../../interfaces/message-list-props';
 
 export default function MessageList({
   messages,

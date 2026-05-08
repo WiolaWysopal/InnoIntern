@@ -4,13 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { getUsers, UserDetailsResponse } from '../../lib/profile-api';
 import { ChatItem } from '../../types/chat';
 import { connectChatSocket } from '../../lib/chat-socket';
-
-interface CreateChatFormProps {
-  userId: string;
-  profileId: string;
-  token: string;
-  onChatCreated: (chat: ChatItem) => void;
-}
+import { CreateChatFormProps } from '../../interfaces/create-chat-form-props';
 
 export default function CreateChatForm({
   userId,

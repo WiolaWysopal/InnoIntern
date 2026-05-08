@@ -1,4 +1,8 @@
+import { MessageItem as MessageItemType } from '../types/message';
+
 export interface MessageItemProps {
-  profileId: string;
-  content: string;
+  message: MessageItemType;
+  isOwnMessage: boolean;
+  token: string | null;
+  authorName?: string;
 }

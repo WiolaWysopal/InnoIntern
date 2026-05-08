@@ -2,15 +2,8 @@
 
 import { useState } from 'react';
 import { connectChatSocket } from '../../lib/chat-socket';
-import { MessageItem as MessageItemType } from '../../types/message';
 import { resolveAssetUrl } from '../../utils/resolve-asset-url';
-
-interface MessageItemProps {
-  message: MessageItemType;
-  isOwnMessage: boolean;
-  token: string | null;
-  authorName?: string;
-}
+import { MessageItemProps } from '../../interfaces/message-item-props';
 
 export default function MessageItem({
   message,

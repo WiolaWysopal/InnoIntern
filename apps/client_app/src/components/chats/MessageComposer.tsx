@@ -5,14 +5,7 @@ import { createMessage } from '../../lib/messages-api';
 import { connectChatSocket } from '../../lib/chat-socket';
 import { MessageItem } from '../../types/message';
 import { uploadAssets } from '../../lib/assets-api';
-
-interface MessageComposerProps {
-  chatId: string;
-  userId: string;
-  profileId: string;
-  token: string | null;
-  onMessageCreated: (message: MessageItem) => void;
-}
+import { MessageComposerProps } from '../../interfaces/message-composer-props';
 
 export default function MessageComposer({
   chatId,

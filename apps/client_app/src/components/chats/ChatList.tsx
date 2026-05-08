@@ -1,12 +1,6 @@
 'use client';
 
-import { ChatItem } from '../../types/chat';
-
-interface ChatListProps {
-  chats: ChatItem[];
-  activeChatId: string | null;
-  onSelectChat: (chat: ChatItem) => void;
-}
+import { ChatListProps } from '../../interfaces/chat-list-props';
 
 export default function ChatList({
   chats,

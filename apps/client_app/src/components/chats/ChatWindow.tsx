@@ -1,20 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChatItem } from '../../types/chat';
 import { MessageItem } from '../../types/message';
 import { getMessages } from '../../lib/messages-api';
 import { connectChatSocket } from '../../lib/chat-socket';
 import MessageList from './MessageList';
 import MessageComposer from './MessageComposer';
 import { getUsers } from '../../lib/profile-api';
-
-interface ChatWindowProps {
-  chat: ChatItem | null;
-  userId: string;
-  profileId: string | null;
-  token: string | null;
-}
+import { ChatWindowProps } from '../../interfaces/chat-window-props';
 
 export default function ChatWindow({
   chat,
