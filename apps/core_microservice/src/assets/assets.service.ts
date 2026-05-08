@@ -24,7 +24,7 @@ export class AssetsService {
         this.prisma.asset.create({
           data: {
             id: randomUUID(),
-            fileName: file.filename,
+            fileName: file.originalname,
             filePath: file.path,
             fileType: file.mimetype,
             fileSize: file.size,
@@ -40,7 +40,7 @@ export class AssetsService {
 
     return created.map((asset) => ({
       ...asset,
-      url: `/uploads/posts/${asset.fileName}`,
+      url: `/uploads/posts/${asset.filePath.split('/').pop()}`,
     }));
   }
 
@@ -54,7 +54,7 @@ export class AssetsService {
 
     return assets.map((asset) => ({
       ...asset,
-      url: `/uploads/posts/${asset.fileName}`,
+      url: `/uploads/posts/${asset.filePath.split('/').pop()}`,
     }));
   }
 
@@ -73,7 +73,7 @@ export class AssetsService {
 
     return {
       ...asset,
-      url: `/uploads/posts/${asset.fileName}`,
+      url: `/uploads/posts/${asset.filePath.split('/').pop()}`,
     };
   }
 
