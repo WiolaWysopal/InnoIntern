@@ -1,18 +1,27 @@
 module.exports = {
-  preset: 'ts-jest',
-  testEnvironment: 'node',
+  testEnvironment: 'jsdom',
   roots: ['<rootDir>/apps'],
-  testMatch: ['**/*.spec.ts'],
+  testMatch: ['**/*.spec.ts', '**/*.spec.tsx'],
   moduleNameMapper: {
     '^@org/shared-dto$': '<rootDir>/libs/shared/dto/src/index.ts',
     '^@org/db$': '<rootDir>/packages/db/src/index.ts',
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
   transform: {
-    '^.+\\.ts$': 'ts-jest',
+    '^.+\\.(ts|tsx)$': [
+      'ts-jest',
+      {
+        tsconfig: {
+          jsx: 'react-jsx',
+          module: 'commonjs',
+          moduleResolution: 'node',
+        },
+      },
+    ],
   },
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   collectCoverageFrom: [
-    'apps/**/*.ts',
+    'apps/**/*.{ts,tsx}',
     '!apps/**/*.module.ts',
     '!apps/**/main.ts',
     '!apps/**/*.dto.ts',
