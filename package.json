@@ -12,7 +12,8 @@
     "db:migrate:deploy": "prisma migrate deploy --schema=packages/db/prisma/schema.prisma",
     "db:studio": "prisma studio --schema=packages/db/prisma/schema.prisma",
     "test": "jest",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "e2e": "playwright test"
   },
   "private": true,
   "dependencies": {
@@ -53,6 +54,7 @@
     "@nx/node": "22.4.2",
     "@nx/web": "22.4.2",
     "@nx/webpack": "22.4.2",
+    "@playwright/test": "^1.60.0",
     "@swc-node/register": "~1.9.1",
     "@swc/cli": "~0.6.0",
     "@swc/core": "~1.5.7",
