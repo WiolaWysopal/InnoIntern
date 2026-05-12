@@ -8,6 +8,7 @@ import type { PostsRepository } from './repository/posts.repository';
 import type { PostAccessHelper } from './helpers/post-access.helper';
 import type { UsersRepository } from '../users/repository/users.repository';
 import type { NotificationsService } from '../notifications/notifications.service';
+import type { PostsCacheRepository } from './repository/posts-cache.repository';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PostsService } from './posts.service';
 
@@ -39,16 +40,28 @@ describe('PostsService', () => {
     createAndEmit: jest.fn(),
   };
 
+  const postsCacheRepository = {
+    getFeed: jest.fn(),
+    setFeed: jest.fn(),
+    getSearch: jest.fn(),
+    setSearch: jest.fn(),
+    clearProfileCache: jest.fn(),
+  };
+
   let service: PostsService;
 
   beforeEach(() => {
     jest.clearAllMocks();
 
+    postsCacheRepository.getFeed.mockResolvedValue(null);
+    postsCacheRepository.getSearch.mockResolvedValue(null);
+
     service = new PostsService(
       postsRepository as unknown as PostsRepository,
       postAccess as unknown as PostAccessHelper,
       usersRepository as unknown as UsersRepository,
-      notificationsService as unknown as NotificationsService
+      notificationsService as unknown as NotificationsService,
+      postsCacheRepository as unknown as PostsCacheRepository
     );
   });
 
