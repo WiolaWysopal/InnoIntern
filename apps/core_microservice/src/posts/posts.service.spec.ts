@@ -212,4 +212,27 @@ describe('PostsService', () => {
       })
     ).rejects.toBeInstanceOf(BadRequestException);
   });
+
+  it('should return cached feed without querying repository', async () => {
+    postsCacheRepository.getFeed.mockResolvedValue({
+      items: [{ id: 'cached-post' }],
+      total: 1,
+      page: 1,
+      limit: 10,
+    });
+
+    const result = await service.feed(
+      { profileId: 'profile-1' },
+      { page: 1, limit: 10 }
+    );
+
+    expect(postsRepository.findFeedPosts).not.toHaveBeenCalled();
+
+    expect(result).toEqual({
+      items: [{ id: 'cached-post' }],
+      total: 1,
+      page: 1,
+      limit: 10,
+    });
+  });
 });
