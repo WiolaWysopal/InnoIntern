@@ -25,7 +25,10 @@ export interface UserDetailsResponse {
 }
 
 export async function getUserById(
-  userId: string
+  userId: string,
+  token: string
 ): Promise<UserDetailsResponse> {
-  return apiRequest<UserDetailsResponse>(`${CORE_API}/users/${userId}`);
+  return apiRequest<UserDetailsResponse>(`${CORE_API}/users/${userId}`, {
+    token,
+  });
 }

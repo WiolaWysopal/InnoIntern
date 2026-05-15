@@ -6,7 +6,7 @@ import { useAuth } from '../../hooks/use-auth';
 import { getUserById, UserDetailsResponse } from '../../lib/profile-api';
 
 export default function ProfilePage() {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
 
   const [profileData, setProfileData] = useState<UserDetailsResponse | null>(
     null
@@ -16,14 +16,14 @@ export default function ProfilePage() {
 
   useEffect(() => {
     async function fetchProfile() {
-      if (!user?.id) {
+      if (!user?.id || !token) {
         setIsLoading(false);
         return;
       }
 
       try {
         setError('');
-        const data = await getUserById(user.id);
+        const data = await getUserById(user.id, token);
         setProfileData(data);
       } catch {
         setError('Failed to load profile data.');
@@ -33,7 +33,7 @@ export default function ProfilePage() {
     }
 
     fetchProfile();
-  }, [user?.id]);
+  }, [user?.id, token]);
 
   const account = profileData?.accounts?.[0];
   const profile = profileData?.profiles?.[0];

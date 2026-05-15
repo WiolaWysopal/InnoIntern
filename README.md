@@ -2130,7 +2130,7 @@ Used for:
 - `Google OAuth`
 - get current user (`/me`)
 
-#### Core Microservice
+#### 🔥 Core Microservice
 
 ```bash
 http://localhost:3001
@@ -2140,32 +2140,71 @@ Used for:
 
 - fetching user data (`/users/:id`)
 
-🧠 Key Concepts
-Auth Context
+### 🧠 Key Concepts
+
+#### 🗝️ Auth Context
 
 Global authentication state:
 
-user
-accessToken
-login / signup / logout
-Protected Routes
+- `user`
+- `accessToken`
+- `login` / `signup` / `logout`
 
-Pages wrapped with ProtectedRoute:
+#### 🔐 Protected Routes
 
-/dashboard
-/profile
+- Pages wrapped with `ProtectedRoute`:
+  - `/dashboard`
+  - `/profile`
 
-Redirects unauthenticated users to /login.
+Redirects unauthenticated users to `/login`.
 
-API Client
+#### 🎯 API Client
 
-Reusable api-client.ts:
+Reusable `api-client.ts`:
 
-handles headers
-attaches token
-throws typed errors
-🧪 Example Routes
-/login → login form
-/signup → registration form
-/dashboard → protected page (after login)
-/profile → user data from backend
+- handles headers
+- attaches token
+- throws typed errors
+
+#### 🧪 Example Routes
+
+- `/login` → login form
+- `/signup` → registration form
+- `/dashboard` → protected page (after login)
+- `/profile` → user data from backend
+
+## PR #8: Feed and Posts UI
+
+### 🏷️ Client App Structure
+
+```bash
+app/
+└── feed/
+    └── page.tsx
+
+components/
+└── posts/
+    ├── PostCard.tsx
+    ├── PostList.tsx
+    ├── PostActions.tsx
+    ├── PostMediaGallery.tsx
+    └── CreatePostForm.tsx
+
+lib/
+└── posts-api.ts
+
+types/
+├── post.ts
+└── asset.ts
+```
+
+### ✨ Features
+
+- Feed page displaying posts from user and followed profiles
+- Post creation with support for image/video uploads
+- Post editing and deletion
+- Post interactions (like)
+- Media rendering (images and videos)
+- Search functionality (by post content)
+- Sorting (newest / oldest)
+- Filtering (all posts / only my posts)
