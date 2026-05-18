@@ -32,7 +32,7 @@ export default function PostSearch({ onSearch, onClear }: PostSearchProps) {
     >
       <input
         type="text"
-        placeholder="Search posts..."
+        placeholder="Search archive entries..."
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         className="flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm outline-none focus:border-gray-500"
