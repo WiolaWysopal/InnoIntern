@@ -4,8 +4,9 @@ import Navbar from '../components/layout/navbar';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Client App',
-  description: 'Social App',
+  title: 'delusse.me',
+  description:
+    'A collaborative digital archive dedicated to Charles DeLusse and musical discoveries.',
 };
 
 export default function RootLayout({
@@ -18,7 +19,7 @@ export default function RootLayout({
       <body>
         <AuthProvider>
           <Navbar />
-          {children}
+          <main>{children}</main>
         </AuthProvider>
       </body>
     </html>
