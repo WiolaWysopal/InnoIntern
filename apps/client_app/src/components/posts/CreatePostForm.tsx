@@ -22,7 +22,7 @@ export default function CreatePostForm({ onSubmit }: CreatePostFormProps) {
 
     if (!selectedFiles.length) return;
     if (!token) {
-      setError('You must be logged in to upload files.');
+      setError('You must be logged in to upload archive files.');
       return;
     }
 
@@ -47,7 +47,7 @@ export default function CreatePostForm({ onSubmit }: CreatePostFormProps) {
     const trimmedContent = content.trim();
 
     if (!trimmedContent) {
-      setError('Post content is required.');
+      setError('Archive entry content is required.');
       return;
     }
 
@@ -64,7 +64,7 @@ export default function CreatePostForm({ onSubmit }: CreatePostFormProps) {
       setUploadedAssets([]);
     } catch (err) {
       console.error(err);
-      setError('Failed to create post.');
+      setError('Failed to create archive entry.');
     } finally {
       setIsSubmitting(false);
     }
@@ -75,12 +75,14 @@ export default function CreatePostForm({ onSubmit }: CreatePostFormProps) {
       onSubmit={handleSubmit}
       className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
     >
-      <h2 className="mb-4 text-lg font-bold text-gray-900">Create post</h2>
+      <h2 className="mb-4 text-lg font-bold text-stone-900">
+        Add archive entry
+      </h2>
 
       <textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
-        placeholder="What’s on your mind?"
+        placeholder="Share a note, source reference, composition detail, or musical discovery..."
         rows={4}
         className="w-full resize-none rounded-2xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-gray-400 focus:bg-white"
       />
@@ -128,7 +130,7 @@ export default function CreatePostForm({ onSubmit }: CreatePostFormProps) {
           disabled={isSubmitting || isUploading}
           className="rounded-full bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isSubmitting ? 'Publishing...' : 'Publish'}
+          {isSubmitting ? 'Publishing entry...' : 'Publish entry'}
         </button>
       </div>
     </form>
