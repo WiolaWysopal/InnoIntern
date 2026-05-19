@@ -1,6 +1,6 @@
-# Intern Project — Social Media Platform
+# `delusse.me` — Collaborative Digital Archive
 
-Fullstack social media application built with:
+Collaborative digital archive platform built with:
 
 - Nx Monorepo
 - NestJS microservices
@@ -592,7 +592,7 @@ http://localhost:3000/notifications/health
 
 ### Request Logging
 
-**Request Logging** records incoming requests and their responses (method, URL, status code, duration), which helps with debugging, monitoring performance, and tracing issues in production when something is going wrong wrong.
+**Request Logging** records incoming requests and their responses (method, URL, status code, duration), which helps with debugging, monitoring performance, and tracing issues in production when something is going wrong.
 
 ### Global Error Handling
 
@@ -1891,8 +1891,8 @@ types/
 
 ### ✨ Features
 
-- Feed page displaying posts from user and followed profiles
-- Post creation with support for image/video uploads
+- Archive feed displaying entries from user and followed profiles
+- Archive entry creation with support for image/video uploads
 - Post editing and deletion
 - Post interactions (like)
 - Media rendering (images and videos)
@@ -2328,7 +2328,7 @@ The documentation includes:
 ### 🏗️ Architecture Overview
 
 ```bash
-intern_project/
+delusse.me/
 ├── apps/
 │   ├── auth_microservice
 │   ├── core_microservice
