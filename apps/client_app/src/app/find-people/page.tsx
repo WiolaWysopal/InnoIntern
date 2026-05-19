@@ -53,7 +53,7 @@ export default function FindPeoplePage() {
         setFollowing(followingData);
       } catch (err) {
         console.error(err);
-        setError('Failed to load users.');
+        setError('Failed to load contributors.');
       } finally {
         setLoading(false);
       }
@@ -93,7 +93,7 @@ export default function FindPeoplePage() {
       setFollowing((prev) => [newFollow, ...prev]);
     } catch (err) {
       console.error(err);
-      setError('Failed to update follow status.');
+      setError('Failed to update contributor follow status.');
     } finally {
       setActionLoadingId(null);
     }
@@ -104,15 +104,15 @@ export default function FindPeoplePage() {
       <main className="min-h-screen bg-gray-50 px-4 py-6">
         <div className="mx-auto max-w-3xl">
           <div className="mb-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
-            <h1 className="text-3xl font-bold text-gray-900">Find people</h1>
+            <h1 className="text-3xl font-bold text-gray-900">Contributors</h1>
             <p className="mt-2 text-sm text-gray-600">
-              Discover profiles and follow users in the app.
+              Discover contributors and follow their archive activity.
             </p>
           </div>
 
           {loading ? (
             <div className="rounded-2xl bg-white p-5 text-sm text-gray-500 shadow-sm">
-              Loading users...
+              Loading contributors...
             </div>
           ) : null}
 
@@ -124,7 +124,7 @@ export default function FindPeoplePage() {
 
           {!loading && profiles.length === 0 ? (
             <div className="rounded-2xl bg-white p-5 text-sm text-gray-500 shadow-sm">
-              No users found.
+              No contributors found.
             </div>
           ) : null}
 
@@ -192,7 +192,7 @@ export default function FindPeoplePage() {
                       ? 'Request sent'
                       : isFollowing
                       ? 'Unfollow'
-                      : 'Follow'}
+                      : 'Follow contributor'}
                   </button>
                 </div>
               );
