@@ -46,8 +46,8 @@ describe('PostCard', () => {
 
     expect(screen.getByText('John Doe')).toBeInTheDocument();
     expect(screen.getByText('Hello world')).toBeInTheDocument();
-    expect(screen.getByText('Like (2)')).toBeInTheDocument();
-    expect(screen.getByText('Comment (3)')).toBeInTheDocument();
+    expect(screen.getByText('Appreciate (2)')).toBeInTheDocument();
+    expect(screen.getByText('Discuss (3)')).toBeInTheDocument();
   });
 
   it('should call onLike when like button is clicked', () => {
@@ -55,7 +55,7 @@ describe('PostCard', () => {
 
     render(<PostCard post={post} onLike={onLike} />);
 
-    fireEvent.click(screen.getByText('Like (2)'));
+    fireEvent.click(screen.getByText('Appreciate (2)'));
 
     expect(onLike).toHaveBeenCalledWith('post-1');
   });
@@ -63,7 +63,7 @@ describe('PostCard', () => {
   it('should show comments after clicking comment button', () => {
     render(<PostCard post={post} />);
 
-    fireEvent.click(screen.getByText('Comment (3)'));
+    fireEvent.click(screen.getByText('Discuss (3)'));
 
     expect(screen.getByTestId('comments-section')).toBeInTheDocument();
   });
