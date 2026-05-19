@@ -103,7 +103,7 @@ export default function NotificationsPage() {
         }
       } catch (err) {
         console.error(err);
-        setError('Failed to load notifications.');
+        setError('Failed to load updates.');
       } finally {
         setIsLoading(false);
       }
@@ -130,7 +130,7 @@ export default function NotificationsPage() {
       refreshNotificationsBadge();
     } catch (err) {
       console.error(err);
-      setError('Failed to update notification.');
+      setError('Failed to update archive update.');
     }
   };
 
@@ -145,7 +145,7 @@ export default function NotificationsPage() {
       );
     } catch (err) {
       console.error(err);
-      setError('Failed to delete notification.');
+      setError('Failed to delete update.');
     }
   };
 
@@ -212,10 +212,12 @@ export default function NotificationsPage() {
     <ProtectedRoute>
       <main className="page-center">
         <div className="form-card">
-          <h1 className="page-title">Notifications</h1>
+          <h1 className="page-title">Updates</h1>
 
           <div className="mb-6 rounded-xl border border-gray-200 bg-white p-4">
-            <h2 className="text-sm font-semibold text-gray-900">Preferences</h2>
+            <h2 className="text-sm font-semibold text-gray-900">
+              Update preferences
+            </h2>
 
             <div className="mt-3 space-y-3">
               <label className="flex items-center justify-between gap-3 text-sm text-gray-700">
@@ -234,7 +236,7 @@ export default function NotificationsPage() {
               </label>
 
               <label className="flex items-center justify-between gap-3 text-sm text-gray-700">
-                <span>Other notifications</span>
+                <span>Other updates</span>
                 <input
                   type="checkbox"
                   checked={preferences.other}
@@ -276,7 +278,7 @@ export default function NotificationsPage() {
             </button>
           </div>
 
-          {isLoading ? <p>Loading notifications...</p> : null}
+          {isLoading ? <p>Loading updates...</p> : null}
           {error ? <p className="error-text">{error}</p> : null}
 
           {!isLoading && !error ? (
