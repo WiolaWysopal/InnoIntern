@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useAuth } from '../hooks/use-auth';
 import { APP_ROUTES } from '../constants/routes';
+import Image from 'next/image';
 
 export default function HomePage() {
   const { isAuthenticated } = useAuth();
@@ -14,9 +15,20 @@ export default function HomePage() {
           Collaborative Musical Archive
         </p>
 
-        <h1 className="max-w-3xl text-5xl font-bold tracking-tight text-stone-950 md:text-7xl">
-          delusse.me
-        </h1>
+        <div className="flex flex-wrap items-center gap-6">
+          <h1 className="text-5xl font-bold tracking-tight text-stone-950 md:text-7xl">
+            delusse.me
+          </h1>
+
+          <Image
+            src="/icon.png"
+            alt="Delusse.me logo"
+            width={90}
+            height={90}
+            priority
+            className="rounded-2xl"
+          />
+        </div>
 
         <p className="mt-6 max-w-2xl text-lg leading-8 text-stone-700">
           A digital archive for collecting, organizing, and discussing knowledge
