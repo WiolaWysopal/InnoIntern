@@ -151,9 +151,17 @@ export default function NotificationsPage() {
 
   const getNotificationHref = (notification: INotificationItem) => {
     const data = notification.data as
-      | { postId?: string; commentId?: string }
+      | {
+          postId?: string;
+          commentId?: string;
+          chatId?: string;
+        }
       | null
       | undefined;
+
+    if (notification.type === 'chat_message' && data?.chatId) {
+      return `/chats?chatId=${data.chatId}`;
+    }
 
     if (notification.type === 'follow_request') {
       return APP_ROUTES.profileRequests;

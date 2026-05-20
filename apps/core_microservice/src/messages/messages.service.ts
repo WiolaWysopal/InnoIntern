@@ -9,10 +9,14 @@ import { CreateMessageDto } from './dto/create-message.dto';
 import { UpdateMessageDto } from './dto/update-message.dto';
 import { TCtx } from './types/context.type';
 import { MessagesRepository } from './repository/messages.repository';
+import { NotificationsRepository } from '../notifications/repository/notifications.repository';
 
 @Injectable()
 export class MessagesService {
-  constructor(private readonly messagesRepository: MessagesRepository) {}
+  constructor(
+    private readonly messagesRepository: MessagesRepository,
+    private readonly notificationsRepository: NotificationsRepository
+  ) {}
 
   health() {
     return { ok: true, module: 'messages' };
@@ -73,6 +77,32 @@ export class MessagesService {
       updatedById: null,
     });
     await this.messagesRepository.bumpChatUpdatedAt(dto.chatId, now);
+
+    const recipients = await this.messagesRepository.findNotificationRecipients(
+      dto.chatId,
+      ctx.profileId
+    );
+
+    await Promise.all(
+      recipients.map((recipient) =>
+        this.notificationsRepository.create({
+          id: randomUUID(),
+          type: 'chat_message',
+          title: 'New message',
+          message: message.content || 'You received a new message.',
+          data: {
+            chatId: dto.chatId,
+            messageId: message.id,
+          },
+          isRead: false,
+          readAt: null,
+          createdAt: now,
+          updatedAt: now,
+          createdById: recipient.profile.userId,
+          updatedById: null,
+        })
+      )
+    );
 
     return message;
   }
