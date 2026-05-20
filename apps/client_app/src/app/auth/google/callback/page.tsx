@@ -22,7 +22,7 @@ function GoogleCallbackContent() {
     localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
     localStorage.setItem(REFRESH_TOKEN_KEY, refreshTokenId);
 
-    router.push('/dashboard');
+    window.location.replace('/dashboard');
   }, [router, searchParams]);
 
   return (
