@@ -101,7 +101,7 @@ export default function FindPeoplePage() {
 
   return (
     <ProtectedRoute>
-      <main className="min-h-screen bg-gray-50 px-4 py-6">
+      <main className="min-h-[calc(100vh-88px)] bg-[#faf7f0] px-4 py-4">
         <div className="mx-auto max-w-3xl">
           <div className="mb-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
             <h1 className="text-3xl font-bold text-gray-900">Contributors</h1>
