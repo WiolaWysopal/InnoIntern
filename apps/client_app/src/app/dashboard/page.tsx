@@ -10,7 +10,7 @@ export default function DashboardPage() {
 
   return (
     <ProtectedRoute>
-      <main className="min-h-screen bg-[#faf7f0] px-4 py-8">
+      <main className="min-h-[calc(100vh-88px)] bg-[#faf7f0] px-4 py-4">
         <div className="mx-auto max-w-5xl">
           <section className="mb-6 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
             <p className="text-sm font-semibold text-amber-700">
