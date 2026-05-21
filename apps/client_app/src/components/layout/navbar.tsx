@@ -8,6 +8,7 @@ import { APP_ROUTES } from '../../constants/routes';
 import { getNotifications } from '../../lib/notifications-api';
 import { getUserById } from '../../lib/profile-api';
 import { resolveAssetUrl } from '../../utils/resolve-asset-url';
+import Image from 'next/image';
 
 export default function Navbar() {
   const { isAuthenticated, logout, token, user } = useAuth();
@@ -70,11 +71,17 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-50 border-b border-stone-200 bg-stone-50/90 px-6 py-4 shadow-sm backdrop-blur">
       <div className="flex w-full items-center justify-between gap-6">
-        <Link
-          href={APP_ROUTES.home}
-          className="text-lg font-bold tracking-tight text-stone-950"
-        >
-          delusse.me
+        <Link href="/" className="flex items-center gap-3">
+          <Image
+            src="/delusse_me_navbar_logo.png"
+            alt="Delusse.me logo"
+            width={56}
+            height={56}
+            priority
+            className="rounded-full"
+          />
+
+          <span className="font-bold text-lg">delusse.me</span>
         </Link>
 
         {isAuthenticated && (
