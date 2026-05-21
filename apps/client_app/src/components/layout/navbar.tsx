@@ -69,8 +69,8 @@ export default function Navbar() {
   const avatarSrc = resolveAssetUrl(avatarUrl);
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-stone-200 bg-stone-50/90 px-6 py-4 shadow-sm backdrop-blur">
-      <div className="flex w-full items-center justify-between gap-6">
+    <nav className="sticky top-0 z-50 border-b border-stone-200 bg-stone-50/90 px-4 py-3 shadow-sm backdrop-blur">
+      <div className="flex w-full flex-wrap items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-3">
           <Image
             src="/delusse_me_navbar_logo.png"
@@ -119,7 +119,7 @@ export default function Navbar() {
           </div>
         )}
 
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-3">
           {isAuthenticated ? (
             <>
               <Link

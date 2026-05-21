@@ -9,7 +9,7 @@ export default function HomePage() {
   const { isAuthenticated } = useAuth();
 
   return (
-    <section className="min-h-[calc(100vh-80px)] bg-stone-50 px-6 py-20">
+    <section className="min-h-[calc(100vh-96px)] bg-stone-50 px-6 py-8">
       <div className="mx-auto max-w-5xl">
         <p className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-amber-700">
           Collaborative Musical Archive

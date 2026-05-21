@@ -10,6 +10,7 @@
 
 html,
 body {
+  overflow-x: hidden;
   font-family: Arial, sans-serif;
   background: #faf7f0;
   color: #1c1917;
@@ -36,7 +37,7 @@ body {
 }
 
 .page-center {
-  min-height: 100vh;
+  min-height: calc(100vh - 96px);
   display: flex;
   flex-direction: column;
   justify-content: center;
