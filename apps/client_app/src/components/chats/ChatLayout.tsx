@@ -89,33 +89,37 @@ export default function ChatLayout() {
   }
 
   return (
-    <div className="flex h-full">
-      <aside className="w-80 border-r border-gray-300">
-        <button
-          type="button"
-          onClick={loadChats}
-          className="m-4 rounded border border-gray-300 px-3 py-2 text-sm hover:bg-gray-100"
-        >
-          Refresh chats
-        </button>
+    <div className="flex h-full overflow-hidden">
+      <aside className="flex w-80 flex-col border-r border-gray-300 bg-white">
+        <div className="shrink-0">
+          <button
+            type="button"
+            onClick={loadChats}
+            className="m-4 rounded border border-gray-300 px-3 py-2 text-sm hover:bg-gray-100"
+          >
+            Refresh chats
+          </button>
 
-        {profileId && (
-          <CreateChatForm
-            userId={user.id}
-            profileId={profileId}
-            token={token}
-            onChatCreated={handleChatCreated}
+          {profileId && (
+            <CreateChatForm
+              userId={user.id}
+              profileId={profileId}
+              token={token}
+              onChatCreated={handleChatCreated}
+            />
+          )}
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+          <ChatList
+            chats={chats}
+            activeChatId={activeChat?.id ?? null}
+            onSelectChat={setActiveChat}
           />
-        )}
-
-        <ChatList
-          chats={chats}
-          activeChatId={activeChat?.id ?? null}
-          onSelectChat={setActiveChat}
-        />
+        </div>
       </aside>
 
-      <section className="flex-1">
+      <section className="min-w-0 flex-1">
         <ChatWindow
           chat={activeChat}
           userId={user.id}
