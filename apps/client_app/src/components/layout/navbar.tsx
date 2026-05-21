@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useAuth } from '../../hooks/use-auth';
 import Button from '../ui/button';
@@ -9,6 +9,7 @@ import { getNotifications } from '../../lib/notifications-api';
 import { getUserById } from '../../lib/profile-api';
 import { resolveAssetUrl } from '../../utils/resolve-asset-url';
 import Image from 'next/image';
+import { connectChatSocket } from '../../lib/chat-socket';
 
 export default function Navbar() {
   const { isAuthenticated, logout, token, user } = useAuth();
@@ -39,21 +40,21 @@ export default function Navbar() {
     fetchCurrentProfile();
   }, [isAuthenticated, token, user?.id]);
 
-  useEffect(() => {
-    async function fetchUnreadNotifications() {
-      if (!isAuthenticated || !token) {
-        setUnreadNotificationsCount(0);
-        return;
-      }
-
-      try {
-        const unreadNotifications = await getNotifications(token, false);
-        setUnreadNotificationsCount(unreadNotifications.length);
-      } catch (err) {
-        console.error(err);
-      }
+  const fetchUnreadNotifications = useCallback(async () => {
+    if (!isAuthenticated || !token) {
+      setUnreadNotificationsCount(0);
+      return;
     }
 
+    try {
+      const unreadNotifications = await getNotifications(token, false);
+      setUnreadNotificationsCount(unreadNotifications.length);
+    } catch (err) {
+      console.error(err);
+    }
+  }, [isAuthenticated, token]);
+
+  useEffect(() => {
     fetchUnreadNotifications();
 
     window.addEventListener('notifications-updated', fetchUnreadNotifications);
@@ -64,7 +65,19 @@ export default function Navbar() {
         fetchUnreadNotifications
       );
     };
-  }, [isAuthenticated, token]);
+  }, [fetchUnreadNotifications]);
+
+  useEffect(() => {
+    if (!token) return;
+
+    const socket = connectChatSocket(token);
+
+    socket.on('notification:new', fetchUnreadNotifications);
+
+    return () => {
+      socket.off('notification:new', fetchUnreadNotifications);
+    };
+  }, [token, fetchUnreadNotifications]);
 
   const avatarSrc = resolveAssetUrl(avatarUrl);
 

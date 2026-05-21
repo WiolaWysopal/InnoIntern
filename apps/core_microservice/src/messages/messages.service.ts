@@ -83,7 +83,7 @@ export class MessagesService {
       ctx.profileId
     );
 
-    await Promise.all(
+    const notifications = await Promise.all(
       recipients.map((recipient) =>
         this.notificationsRepository.create({
           id: randomUUID(),
@@ -104,7 +104,10 @@ export class MessagesService {
       )
     );
 
-    return message;
+    return {
+      message,
+      notifications,
+    };
   }
 
   async findAll(
