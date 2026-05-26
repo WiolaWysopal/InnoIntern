@@ -19,7 +19,7 @@ import { searchPosts } from '../../lib/posts-api';
 import PostSearch from '../../components/posts/PostSearch';
 import PostFilters from '../../components/posts/PostFilters';
 import { FeedFilterBy } from '../../../../../libs/shared/dto/src/enums/filter-by';
-import { FeedSortBy } from '../../enums/sort-by';
+import { FeedSortBy } from '../../../../../libs/shared/dto/src/enums/sort-by';
 
 function FeedPageContent() {
   const searchParams = useSearchParams();

@@ -34,7 +34,8 @@
     "../../apps/client_app/.next/types/**/*.ts",
     "../../dist/apps/client_app/.next/types/**/*.ts",
     "next-env.d.ts",
-    "../../libs/shared/dto/src/enums/filter-by.tsx"
+    "../../libs/shared/dto/src/enums/filter-by.tsx",
+    "../../libs/shared/dto/src/enums/sort-by.tsx"
   ],
   "exclude": [
     "out-tsc",

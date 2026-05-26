@@ -1,7 +1,7 @@
 'use client';
 
 import { FeedFilterBy } from '../../../../../libs/shared/dto/src/enums/filter-by';
-import { FeedSortBy } from '../../enums/sort-by';
+import { FeedSortBy } from '../../../../../libs/shared/dto/src/enums/sort-by';
 import { PostFiltersProps } from '../../interfaces/post-filters-pops';
 
 export default function PostFilters({
