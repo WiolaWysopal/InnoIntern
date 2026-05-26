@@ -1,6 +1,6 @@
 'use client';
 
-import { FeedFilterBy } from '../../enums/filter-by';
+import { FeedFilterBy } from '../../../../../libs/shared/dto/src/enums/filter-by';
 import { FeedSortBy } from '../../enums/sort-by';
 import { PostFiltersProps } from '../../interfaces/post-filters-pops';
 

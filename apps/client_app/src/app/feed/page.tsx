@@ -18,7 +18,7 @@ import { getUserById } from '../../lib/profile-api';
 import { searchPosts } from '../../lib/posts-api';
 import PostSearch from '../../components/posts/PostSearch';
 import PostFilters from '../../components/posts/PostFilters';
-import { FeedFilterBy } from '../../enums/filter-by';
+import { FeedFilterBy } from '../../../../../libs/shared/dto/src/enums/filter-by';
 import { FeedSortBy } from '../../enums/sort-by';
 
 function FeedPageContent() {

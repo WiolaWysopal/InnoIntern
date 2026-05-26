@@ -1,4 +1,4 @@
-import { FeedFilterBy } from '../enums/filter-by';
+import { FeedFilterBy } from '../../../../libs/shared/dto/src/enums/filter-by';
 import { FeedSortBy } from '../enums/sort-by';
 
 export interface PostFiltersProps {
