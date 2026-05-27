@@ -1,6 +1,3 @@
-export interface UpdateProfileDto {
-  displayName?: string;
-  bio?: string | null;
-  isPublic?: boolean;
-  avatarUrl?: string | null;
-}
+import { ProfileDto } from '../../../../libs/shared/dto/src/interfaces/profile.dto';
+
+export type UpdateProfileDto = Partial<ProfileDto>;
