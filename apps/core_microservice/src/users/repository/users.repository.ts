@@ -183,4 +183,38 @@ export class UsersRepository {
       },
     });
   }
+
+  async deleteUserWithRelations(id: string) {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.asset.deleteMany({
+        where: {
+          createdById: id,
+        },
+      });
+
+      await tx.post.deleteMany({
+        where: {
+          createdById: id,
+        },
+      });
+
+      await tx.profile.deleteMany({
+        where: {
+          userId: id,
+        },
+      });
+
+      await tx.account.deleteMany({
+        where: {
+          userId: id,
+        },
+      });
+
+      return tx.user.delete({
+        where: {
+          id,
+        },
+      });
+    });
+  }
 }
