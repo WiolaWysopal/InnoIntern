@@ -1,4 +1,6 @@
-const CORE_API = process.env.NEXT_PUBLIC_CORE_API_URL;
+import { env } from './env';
+
+const CORE_API = env.CORE_API_URL;
 
 export interface UploadedAsset {
   id: string;
