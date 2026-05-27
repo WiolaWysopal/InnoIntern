@@ -1,9 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { AuthProvider, UserRole } from '@prisma/client';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersRepository } from './repository/users.repository';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class UsersService {
@@ -44,20 +49,31 @@ export class UsersService {
       updatedById: null,
     });
 
-    await this.usersRepository.createProfile({
-      id: profileId,
-      userId,
-      username: dto.username,
-      displayName: dto.displayName,
-      birthday: new Date(dto.birthday),
-      bio: dto.bio ?? null,
-      avatarUrl: dto.avatarUrl ?? null,
-      isPublic: dto.isPublic ?? true,
-      deleted: false,
-      updatedAt: now,
-      createdById,
-      updatedById: null,
-    });
+    try {
+      await this.usersRepository.createProfile({
+        id: profileId,
+        userId,
+        username: dto.username,
+        displayName: dto.displayName,
+        birthday: new Date(dto.birthday),
+        bio: dto.bio ?? null,
+        avatarUrl: dto.avatarUrl ?? null,
+        isPublic: dto.isPublic ?? true,
+        deleted: false,
+        updatedAt: now,
+        createdById,
+        updatedById: null,
+      });
+    } catch (err) {
+      if (
+        err instanceof Prisma.PrismaClientKnownRequestError &&
+        err.code === 'P2002'
+      ) {
+        throw new ConflictException('Username already exists');
+      }
+
+      throw err;
+    }
 
     return this.findOne(userId);
   }

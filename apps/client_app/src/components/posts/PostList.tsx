@@ -7,6 +7,8 @@ interface PostListProps {
   onLike?: (postId: string) => void;
   onDelete?: (postId: string) => void;
   onEdit?: (postId: string, content: string) => Promise<void>;
+  highlightedPostId?: string;
+  highlightedCommentId?: string;
 }
 
 export default function PostList({
@@ -15,6 +17,8 @@ export default function PostList({
   onLike,
   onDelete,
   onEdit,
+  highlightedPostId,
+  highlightedCommentId,
 }: PostListProps) {
   if (!posts.length) {
     return (
@@ -34,6 +38,12 @@ export default function PostList({
           onDelete={onDelete}
           onEdit={onEdit}
           isOwnPost={post.profileId === currentProfileId}
+          isHighlighted={post.id === highlightedPostId}
+          initialShowComments={
+            post.id === highlightedPostId && Boolean(highlightedCommentId)
+          }
+          highlightedCommentId={highlightedCommentId}
+          currentProfileId={currentProfileId}
         />
       ))}
     </div>

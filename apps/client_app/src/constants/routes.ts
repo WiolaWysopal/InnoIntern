@@ -1,0 +1,16 @@
+export const APP_ROUTES = {
+  home: '/',
+  login: '/login',
+  signup: '/signup',
+  dashboard: '/dashboard',
+  feed: '/feed',
+  profile: '/profile',
+  profileEdit: '/profile/edit',
+  profileFollow: '/profile/follow',
+  profileFollowers: '/profile/followers',
+  profileFollowing: '/profile/following',
+  profileRequests: '/profile/requests',
+  notifications: '/notifications',
+  findPeople: '/find-people',
+  profileById: (profileId: string) => `/profile/${profileId}`,
+};

@@ -154,6 +154,17 @@ export class UsersRepository {
     });
   }
 
+  async findProfileById(profileId: string) {
+    return this.prisma.profile.findUnique({
+      where: { id: profileId },
+      select: {
+        id: true,
+        isPublic: true,
+        deleted: true,
+      },
+    });
+  }
+
   async findProfilesByUsernames(usernames: string[]) {
     if (!usernames.length) {
       return [];
@@ -161,8 +172,8 @@ export class UsersRepository {
 
     return this.prisma.profile.findMany({
       where: {
-        username: { in: usernames },
         deleted: false,
+        username: { in: usernames },
       },
       select: {
         id: true,

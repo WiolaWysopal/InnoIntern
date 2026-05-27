@@ -10,12 +10,16 @@ import { UpdatePostDto } from './dto/update-post.dto';
 import { PostsRepository } from './repository/posts.repository';
 import { TCtx } from './types/context.type';
 import { PostAccessHelper } from './helpers/post-access.helper';
+import { UsersRepository } from '../users/repository/users.repository';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class PostsService {
   constructor(
     private readonly postsRepository: PostsRepository,
-    private readonly postAccess: PostAccessHelper
+    private readonly postAccess: PostAccessHelper,
+    private readonly usersRepository: UsersRepository,
+    private readonly notificationsService: NotificationsService
   ) {}
 
   health() {
@@ -80,7 +84,7 @@ export class PostsService {
     const now = new Date();
     const assetIds = await this.validateOwnedAssets(dto.assetIds, ctx.userId);
 
-    return this.postsRepository.create({
+    const createdPost = await this.postsRepository.create({
       id: randomUUID(),
       profileId: ctx.profileId,
       content: dto.content,
@@ -91,6 +95,15 @@ export class PostsService {
       updatedById: null,
       assetIds,
     });
+
+    await this.notifyMentionedUsers({
+      content: dto.content,
+      authorUserId: ctx.userId,
+      authorProfileId: ctx.profileId,
+      postId: createdPost.id,
+    });
+
+    return createdPost;
   }
 
   async findAll(
@@ -98,6 +111,31 @@ export class PostsService {
     opts?: { includeArchived?: boolean }
   ) {
     return this.postsRepository.findManyByProfileId(ctx.profileId, opts);
+  }
+
+  async findByProfile(profileId: string, ctx: Pick<TCtx, 'profileId'>) {
+    const profile = await this.usersRepository.findProfileById(profileId);
+
+    if (!profile || profile.deleted) {
+      throw new NotFoundException('Profile not found');
+    }
+
+    const isOwnProfile = profile.id === ctx.profileId;
+
+    if (!isOwnProfile && !profile.isPublic) {
+      const isFollower = await this.postsRepository.isAcceptedFollower(
+        ctx.profileId,
+        profile.id
+      );
+
+      if (!isFollower) {
+        return [];
+      }
+    }
+
+    return this.postsRepository.findManyByProfileId(profileId, {
+      includeArchived: isOwnProfile,
+    });
   }
 
   async findOne(id: string, ctx: Pick<TCtx, 'profileId'>) {
@@ -134,6 +172,15 @@ export class PostsService {
       updatedAt: new Date(),
       updatedById: ctx.userId,
     });
+
+    if (dto.content !== undefined) {
+      await this.notifyMentionedUsers({
+        content: dto.content,
+        authorUserId: ctx.userId,
+        authorProfileId: ctx.profileId,
+        postId: updatedPost.id,
+      });
+    }
 
     if (assetIds !== undefined) {
       return this.postsRepository.replacePostAssets(id, assetIds, {
@@ -272,5 +319,48 @@ export class PostsService {
     }
 
     return this.postsRepository.deletePostLike(id, ctx.profileId);
+  }
+
+  private extractMentionedUsernames(content: string): string[] {
+    const matches = content.match(/@([a-zA-Z0-9_]+)/g) ?? [];
+
+    return Array.from(new Set(matches.map((match) => match.slice(1))));
+  }
+
+  private async notifyMentionedUsers(params: {
+    content: string;
+    authorUserId: string;
+    authorProfileId: string;
+    postId: string;
+  }) {
+    const usernames = this.extractMentionedUsernames(params.content);
+
+    if (!usernames.length) {
+      return;
+    }
+
+    const profiles = await this.usersRepository.findProfilesByUsernames(
+      usernames
+    );
+
+    const recipients = profiles.filter(
+      (profile) => profile.id !== params.authorProfileId
+    );
+
+    for (const profile of recipients) {
+      await this.notificationsService.createAndEmit(
+        {
+          type: 'mention',
+          title: 'You were mentioned',
+          message: `You were mentioned in a post`,
+          data: {
+            postId: params.postId,
+            mentionedProfileId: profile.id,
+            mentionedUsername: profile.username,
+          },
+        },
+        { userId: profile.userId }
+      );
+    }
   }
 }

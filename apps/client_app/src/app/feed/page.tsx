@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useAuth } from '../../context/auth-context';
 import { PostItem } from '../../types/post';
 import {
   createPost,
   deletePost,
   getFeed,
+  getPostById,
   likePost,
   updatePost,
 } from '../../lib/posts-api';
@@ -16,8 +18,14 @@ import { getUserById } from '../../lib/profile-api';
 import { searchPosts } from '../../lib/posts-api';
 import PostSearch from '../../components/posts/PostSearch';
 import PostFilters from '../../components/posts/PostFilters';
+import { FeedFilterBy } from '../../enums/filter-by';
+import { FeedSortBy } from '../../enums/sort-by';
 
-export default function FeedPage() {
+function FeedPageContent() {
+  const searchParams = useSearchParams();
+  const targetPostId = searchParams.get('postId');
+  const targetCommentId = searchParams.get('commentId');
+
   const { token, isLoading: authLoading, isAuthenticated, user } = useAuth();
   const [currentProfileId, setCurrentProfileId] = useState<string | undefined>(
     undefined
@@ -27,12 +35,12 @@ export default function FeedPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string | null>(null);
-  const [sortBy, setSortBy] = useState<'newest' | 'oldest'>('newest');
-  const [filterBy, setFilterBy] = useState<'all' | 'mine'>('all');
+  const [sortBy, setSortBy] = useState<FeedSortBy>(FeedSortBy.NEWEST);
+  const [filterBy, setFilterBy] = useState<FeedFilterBy>(FeedFilterBy.ALL);
 
   const visiblePosts = [...posts]
     .filter((post) => {
-      if (filterBy === 'mine') {
+      if (filterBy === FeedFilterBy.MINE) {
         return post.profileId === currentProfileId;
       }
 
@@ -42,7 +50,7 @@ export default function FeedPage() {
       const first = new Date(a.createdAt).getTime();
       const second = new Date(b.createdAt).getTime();
 
-      return sortBy === 'newest' ? second - first : first - second;
+      return sortBy === FeedSortBy.NEWEST ? second - first : first - second;
     });
 
   const handleEdit = async (postId: string, content: string) => {
@@ -80,7 +88,25 @@ export default function FeedPage() {
         token: accessToken,
       });
 
-      setPosts(response.items);
+      let nextPosts = response.items;
+
+      if (targetPostId) {
+        try {
+          const targetPost = await getPostById(targetPostId, accessToken);
+
+          const alreadyExists = nextPosts.some(
+            (post) => post.id === targetPost.id
+          );
+
+          if (!alreadyExists) {
+            nextPosts = [targetPost, ...nextPosts];
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      setPosts(nextPosts);
     } catch (err) {
       console.error(err);
       setError('Failed to load feed.');
@@ -98,7 +124,7 @@ export default function FeedPage() {
     }
 
     fetchFeed(token);
-  }, [token, authLoading]);
+  }, [token, authLoading, targetPostId]);
 
   useEffect(() => {
     const fetchCurrentProfile = async () => {
@@ -115,6 +141,16 @@ export default function FeedPage() {
 
     fetchCurrentProfile();
   }, [user, token]);
+
+  useEffect(() => {
+    if (!targetPostId || loading) return;
+
+    const element = document.getElementById(`post-${targetPostId}`);
+
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [targetPostId, loading, posts]);
 
   const handleCreatePost = async (content: string, assetIds?: string[]) => {
     if (!token) return;
@@ -223,51 +259,76 @@ export default function FeedPage() {
       </main>
     );
   }
-
   return (
-    <main className="mx-auto max-w-3xl p-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Feed</h1>
-        {searchQuery && (
-          <p className="mb-4 text-sm text-gray-500">
-            Showing results for: "{searchQuery}"
+    <main className="min-h-screen bg-gray-50">
+      <div className="mx-auto max-w-3xl px-4 py-6">
+        <div className="mb-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
+          <h1 className="text-3xl font-bold text-gray-900">Feed</h1>
+
+          {searchQuery && (
+            <p className="mt-2 text-sm text-gray-500">
+              Showing results for: "{searchQuery}"
+            </p>
+          )}
+
+          <p className="mt-2 text-sm text-gray-600">
+            Latest posts from you and followed profiles.
           </p>
-        )}
-        <p className="mt-2 text-gray-600">
-          Latest posts from you and followed profiles.
-        </p>
+        </div>
+
+        <div className="space-y-4">
+          <PostSearch onSearch={handleSearch} onClear={handleClearSearch} />
+
+          <PostFilters
+            sortBy={sortBy}
+            filterBy={filterBy}
+            onSortChange={setSortBy}
+            onFilterChange={setFilterBy}
+          />
+
+          <CreatePostForm onSubmit={handleCreatePost} />
+
+          {loading && (
+            <div className="rounded-2xl border border-gray-200 bg-white p-6 text-gray-500 shadow-sm">
+              Loading feed...
+            </div>
+          )}
+
+          {error && (
+            <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              {error}
+            </div>
+          )}
+
+          {!loading && !error && (
+            <PostList
+              posts={visiblePosts}
+              currentProfileId={currentProfileId}
+              onLike={handleLike}
+              onDelete={handleDelete}
+              onEdit={handleEdit}
+              highlightedPostId={targetPostId ?? undefined}
+              highlightedCommentId={targetCommentId ?? undefined}
+            />
+          )}
+        </div>
       </div>
-
-      <PostSearch onSearch={handleSearch} onClear={handleClearSearch} />
-      <PostFilters
-        sortBy={sortBy}
-        filterBy={filterBy}
-        onSortChange={setSortBy}
-        onFilterChange={setFilterBy}
-      />
-      <CreatePostForm onSubmit={handleCreatePost} />
-
-      {loading && (
-        <div className="rounded-xl border border-gray-200 bg-white p-6 text-gray-500">
-          Loading feed...
-        </div>
-      )}
-
-      {error && (
-        <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
-          {error}
-        </div>
-      )}
-
-      {!loading && !error && (
-        <PostList
-          posts={visiblePosts}
-          currentProfileId={currentProfileId}
-          onLike={handleLike}
-          onDelete={handleDelete}
-          onEdit={handleEdit}
-        />
-      )}
     </main>
+  );
+}
+
+export default function FeedPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto max-w-3xl p-6">
+          <div className="rounded-xl border border-gray-200 bg-white p-6 text-gray-500">
+            Loading feed...
+          </div>
+        </main>
+      }
+    >
+      <FeedPageContent />
+    </Suspense>
   );
 }

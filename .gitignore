@@ -51,3 +51,8 @@ out
 .env
 .env.docker
 .env.local
+
+# Docker
+.dockerignore
+# uploads (user files)
+uploads

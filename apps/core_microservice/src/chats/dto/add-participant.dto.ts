@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsString } from 'class-validator';
-import { ParticipantRole } from '../enums/participant-role.enum';
+import { ParticipantRole } from '@org/shared-dto';
 
 export class AddParticipantDto {
   @ApiProperty()

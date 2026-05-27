@@ -11,6 +11,26 @@ import { randomUUID } from 'crypto';
 export class PostsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  private readonly postInclude = {
+    profile: {
+      select: {
+        id: true,
+        username: true,
+        displayName: true,
+        avatarUrl: true,
+      },
+    },
+    assets: {
+      include: {
+        asset: true,
+      },
+      orderBy: {
+        orderIndex: 'asc' as const,
+      },
+    },
+    _count: { select: { likes: true, comments: true } },
+  };
+
   async create(data: TCreatePostRecordInput) {
     const { assetIds = [], ...postData } = data;
 
@@ -31,17 +51,7 @@ export class PostsRepository {
             }
           : undefined,
       },
-      include: {
-        assets: {
-          include: {
-            asset: true,
-          },
-          orderBy: {
-            orderIndex: 'asc',
-          },
-        },
-        _count: { select: { likes: true, comments: true } },
-      },
+      include: this.postInclude,
     });
   }
 
@@ -52,34 +62,14 @@ export class PostsRepository {
         ...(opts?.includeArchived ? {} : { isArchived: false }),
       },
       orderBy: { createdAt: 'desc' },
-      include: {
-        assets: {
-          include: {
-            asset: true,
-          },
-          orderBy: {
-            orderIndex: 'asc',
-          },
-        },
-        _count: { select: { likes: true, comments: true } },
-      },
+      include: this.postInclude,
     });
   }
 
   async findById(id: string) {
     return this.prisma.post.findUnique({
       where: { id },
-      include: {
-        assets: {
-          include: {
-            asset: true,
-          },
-          orderBy: {
-            orderIndex: 'asc',
-          },
-        },
-        _count: { select: { likes: true, comments: true } },
-      },
+      include: this.postInclude,
     });
   }
 
@@ -97,17 +87,7 @@ export class PostsRepository {
     return this.prisma.post.update({
       where: { id },
       data,
-      include: {
-        assets: {
-          include: {
-            asset: true,
-          },
-          orderBy: {
-            orderIndex: 'asc',
-          },
-        },
-        _count: { select: { likes: true, comments: true } },
-      },
+      include: this.postInclude,
     });
   }
 
@@ -140,17 +120,7 @@ export class PostsRepository {
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: paging.skip,
         take: paging.take,
-        include: {
-          assets: {
-            include: {
-              asset: true,
-            },
-            orderBy: {
-              orderIndex: 'asc',
-            },
-          },
-          _count: { select: { likes: true, comments: true } },
-        },
+        include: this.postInclude,
       }),
       this.prisma.post.count({ where }),
     ]);

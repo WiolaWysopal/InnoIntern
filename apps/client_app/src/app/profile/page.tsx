@@ -4,6 +4,19 @@ import { useEffect, useState } from 'react';
 import ProtectedRoute from '../../components/layout/protected-route';
 import { useAuth } from '../../hooks/use-auth';
 import { getUserById, UserDetailsResponse } from '../../lib/profile-api';
+import { ProfileItem } from '../../types/profile';
+import ProfileHeader from '../../components/profile/ProfileHeader';
+import {
+  deletePost,
+  getPosts,
+  likePost,
+  updatePost,
+} from '../../lib/posts-api';
+import PostList from '../../components/posts/PostList';
+import { PostItem } from '../../types/post';
+import { getFollowers, getFollowing } from '../../lib/follows-api';
+import Link from 'next/link';
+import { APP_ROUTES } from '../../constants/routes';
 
 export default function ProfilePage() {
   const { user, token } = useAuth();
@@ -13,6 +26,9 @@ export default function ProfilePage() {
   );
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [posts, setPosts] = useState<PostItem[]>([]);
+  const [followersCount, setFollowersCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
 
   useEffect(() => {
     async function fetchProfile() {
@@ -23,8 +39,40 @@ export default function ProfilePage() {
 
       try {
         setError('');
+
         const data = await getUserById(user.id, token);
         setProfileData(data);
+
+        const allPosts = await getPosts(token, false);
+        const currentProfileId = data.profiles?.[0]?.id;
+
+        if (currentProfileId) {
+          const [followers, following] = await Promise.all([
+            getFollowers(currentProfileId, token),
+            getFollowing(currentProfileId, token),
+          ]);
+
+          setFollowersCount(followers.length);
+          setFollowingCount(following.length);
+        }
+
+        const rawProfile = data.profiles?.[0];
+
+        const myPosts = currentProfileId
+          ? allPosts
+              .filter((post) => post.profileId === currentProfileId)
+              .map((post) => ({
+                ...post,
+                profile: post.profile ?? {
+                  id: rawProfile?.id ?? post.profileId,
+                  username: rawProfile?.username,
+                  displayName: rawProfile?.displayName,
+                  avatarUrl: rawProfile?.avatarUrl ?? null,
+                },
+              }))
+          : [];
+
+        setPosts(myPosts);
       } catch {
         setError('Failed to load profile data.');
       } finally {
@@ -35,8 +83,80 @@ export default function ProfilePage() {
     fetchProfile();
   }, [user?.id, token]);
 
-  const account = profileData?.accounts?.[0];
-  const profile = profileData?.profiles?.[0];
+  const rawProfile = profileData?.profiles?.[0];
+
+  const profile: ProfileItem | null = rawProfile
+    ? {
+        id: rawProfile.id,
+        username: rawProfile.username,
+        displayName: rawProfile.displayName,
+        birthday: rawProfile.birthday,
+        bio: rawProfile.bio,
+        avatarUrl: rawProfile.avatarUrl,
+        isPublic: rawProfile.isPublic,
+        deleted: rawProfile.deleted,
+      }
+    : null;
+
+  const handleEdit = async (postId: string, content: string) => {
+    if (!token) return;
+
+    try {
+      setError('');
+      const updatedPost = await updatePost(
+        postId,
+        {
+          content,
+        },
+        token
+      );
+
+      setPosts((prev) =>
+        prev.map((post) => (post.id === postId ? updatedPost : post))
+      );
+    } catch (err) {
+      console.error(err);
+      setError('Failed to update post.');
+      throw err;
+    }
+  };
+
+  const handleDelete = async (postId: string) => {
+    if (!token) return;
+
+    try {
+      await deletePost(postId, token);
+      setPosts((prev) => prev.filter((post) => post.id !== postId));
+    } catch (err) {
+      console.error(err);
+      setError('Failed to delete post.');
+    }
+  };
+
+  const handleLike = async (postId: string) => {
+    if (!token) return;
+
+    try {
+      await likePost(postId, token);
+
+      setPosts((prev) =>
+        prev.map((post) =>
+          post.id === postId
+            ? {
+                ...post,
+                _count: {
+                  ...post._count,
+                  likes: (post._count?.likes ?? post.likes?.length ?? 0) + 1,
+                },
+              }
+            : post
+        )
+      );
+    } catch (err) {
+      console.error(err);
+      setError('Failed to like post.');
+    }
+  };
 
   return (
     <ProtectedRoute>
@@ -48,38 +168,61 @@ export default function ProfilePage() {
           {error ? <p className="error-text">{error}</p> : null}
 
           {!isLoading && !error && profileData ? (
-            <div className="profile-box">
-              <p>
-                <strong>User ID:</strong> {profileData.id}
-              </p>
-              <p>
-                <strong>Email:</strong> {account?.email ?? '-'}
-              </p>
-              <p>
-                <strong>Username:</strong> {profile?.username ?? '-'}
-              </p>
-              <p>
-                <strong>Display name:</strong> {profile?.displayName ?? '-'}
-              </p>
-              <p>
-                <strong>Birthday:</strong> {profile?.birthday ?? '-'}
-              </p>
-              <p>
-                <strong>Bio:</strong> {profile?.bio ?? '-'}
-              </p>
-              <p>
-                <strong>Avatar URL:</strong> {profile?.avatarUrl ?? '-'}
-              </p>
-              <p>
-                <strong>Public profile:</strong>{' '}
-                {profile?.isPublic === undefined
-                  ? '-'
-                  : profile.isPublic
-                  ? 'Yes'
-                  : 'No'}
-              </p>
-            </div>
+            profile ? (
+              <ProfileHeader
+                profile={profile}
+                stats={{
+                  postsCount: posts.length,
+                  followersCount,
+                  followingCount,
+                }}
+              />
+            ) : (
+              <p>No profile found.</p>
+            )
           ) : null}
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <Link
+              href={APP_ROUTES.profileEdit}
+              className="rounded-full bg-gray-900 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-gray-800"
+            >
+              Edit profile
+            </Link>
+
+            <Link
+              href={APP_ROUTES.profileFollowers}
+              className="rounded-full bg-gray-100 px-4 py-2 text-center text-sm font-semibold text-gray-700 hover:bg-gray-200"
+            >
+              Followers
+            </Link>
+
+            <Link
+              href={APP_ROUTES.profileFollowing}
+              className="rounded-full bg-gray-100 px-4 py-2 text-center text-sm font-semibold text-gray-700 hover:bg-gray-200"
+            >
+              Following
+            </Link>
+
+            <Link
+              href={APP_ROUTES.profileRequests}
+              className="rounded-full bg-blue-50 px-4 py-2 text-center text-sm font-semibold text-blue-700 hover:bg-blue-100"
+            >
+              Follow requests
+            </Link>
+          </div>
+
+          <div className="mt-6">
+            <h2 className="mb-4 text-xl font-bold">My posts</h2>
+
+            <PostList
+              posts={posts}
+              currentProfileId={profile?.id}
+              onLike={handleLike}
+              onDelete={handleDelete}
+              onEdit={handleEdit}
+            />
+          </div>
         </div>
       </main>
     </ProtectedRoute>

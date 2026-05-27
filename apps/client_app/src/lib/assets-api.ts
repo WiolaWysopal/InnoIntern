@@ -6,6 +6,7 @@ export interface UploadedAsset {
   filePath: string;
   fileType: string;
   fileSize: number;
+  url?: string;
   orderIndex?: number;
   createdAt?: string;
   updatedAt?: string;

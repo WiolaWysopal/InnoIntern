@@ -1,6 +1,9 @@
+import { FeedFilterBy } from '../enums/filter-by';
+import { FeedSortBy } from '../enums/sort-by';
+
 export interface PostFiltersProps {
-  sortBy: 'newest' | 'oldest';
-  filterBy: 'all' | 'mine';
-  onSortChange: (value: 'newest' | 'oldest') => void;
-  onFilterChange: (value: 'all' | 'mine') => void;
+  sortBy: FeedSortBy;
+  filterBy: FeedFilterBy;
+  onSortChange: (value: FeedSortBy) => void;
+  onFilterChange: (value: FeedFilterBy) => void;
 }

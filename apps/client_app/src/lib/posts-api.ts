@@ -127,3 +127,25 @@ export async function unlikePost(postId: string, token: string) {
     token,
   });
 }
+
+export async function getPosts(
+  token: string,
+  includeArchived = false
+): Promise<PostItem[]> {
+  const params = new URLSearchParams({
+    includeArchived: String(includeArchived),
+  });
+
+  return apiRequest<PostItem[]>(`${CORE_API}/posts?${params.toString()}`, {
+    token,
+  });
+}
+
+export async function getPostsByProfile(
+  profileId: string,
+  token: string
+): Promise<PostItem[]> {
+  return apiRequest<PostItem[]>(`${CORE_API}/posts/profile/${profileId}`, {
+    token,
+  });
+}

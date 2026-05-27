@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '@org/db';
 import { randomUUID } from 'crypto';
-import { ParticipantRole } from '../enums/participant-role.enum';
+import { ParticipantRole } from '@org/shared-dto';
 import {
   TCreateChatRecordInput,
   TUpdateChatRecordInput,

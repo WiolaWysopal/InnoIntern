@@ -47,7 +47,7 @@ export class AssetsController {
     };
   }
 
-  @ApiOperation({ summary: 'Upload images/videos' })
+  @ApiOperation({ summary: 'Upload files' })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {

@@ -64,6 +64,14 @@ export class CommentsService {
         updatedById: null,
       },
       include: {
+        profile: {
+          select: {
+            id: true,
+            username: true,
+            displayName: true,
+            avatarUrl: true,
+          },
+        },
         _count: { select: { likes: true, replies: true } },
       },
     });
@@ -101,6 +109,14 @@ export class CommentsService {
       where,
       orderBy: { createdAt: 'asc' },
       include: {
+        profile: {
+          select: {
+            id: true,
+            username: true,
+            displayName: true,
+            avatarUrl: true,
+          },
+        },
         _count: { select: { likes: true, replies: true } },
       },
     });
@@ -126,11 +142,23 @@ export class CommentsService {
   async update(id: string, dto: UpdateCommentDto, ctx: TCtx) {
     const existing = await this.prisma.comment.findUnique({
       where: { id },
-      select: { id: true, profileId: true },
+      select: { id: true, profileId: true, postId: true },
     });
+
     if (!existing) throw new NotFoundException('Comment not found');
-    if (existing.profileId !== ctx.profileId)
+
+    const post = await this.prisma.post.findUnique({
+      where: { id: existing.postId },
+      select: { profileId: true },
+    });
+
+    if (!post) throw new NotFoundException('Post not found');
+
+    const isCommentAuthor = existing.profileId === ctx.profileId;
+
+    if (!isCommentAuthor) {
       throw new ForbiddenException('Access denied');
+    }
 
     const updatedComment = await this.prisma.comment.update({
       where: { id },
@@ -140,6 +168,14 @@ export class CommentsService {
         updatedById: ctx.userId,
       },
       include: {
+        profile: {
+          select: {
+            id: true,
+            username: true,
+            displayName: true,
+            avatarUrl: true,
+          },
+        },
         _count: { select: { likes: true, replies: true } },
       },
     });
@@ -160,14 +196,28 @@ export class CommentsService {
   async remove(id: string, ctx: TCtx) {
     const existing = await this.prisma.comment.findUnique({
       where: { id },
-      select: { id: true, profileId: true },
+      select: { id: true, profileId: true, postId: true },
     });
+
     if (!existing) throw new NotFoundException('Comment not found');
-    if (existing.profileId !== ctx.profileId)
+
+    const post = await this.prisma.post.findUnique({
+      where: { id: existing.postId },
+      select: { profileId: true },
+    });
+
+    if (!post) throw new NotFoundException('Post not found');
+
+    const isCommentAuthor = existing.profileId === ctx.profileId;
+    const isPostOwner = post.profileId === ctx.profileId;
+
+    if (!isCommentAuthor && !isPostOwner) {
       throw new ForbiddenException('Access denied');
+    }
 
     return this.prisma.comment.delete({ where: { id } });
   }
+
   async likeComment(id: string, ctx: TCtx) {
     const comment = await this.prisma.comment.findUnique({
       where: { id },
@@ -244,9 +294,7 @@ export class CommentsService {
   private extractMentionedUsernames(content: string): string[] {
     const matches = content.match(/@([a-zA-Z0-9_]+)/g) ?? [];
 
-    return Array.from(
-      new Set(matches.map((match) => match.slice(1).toLowerCase()))
-    );
+    return Array.from(new Set(matches.map((match) => match.slice(1))));
   }
 
   private async notifyMentionedUsers(params: {
@@ -271,7 +319,7 @@ export class CommentsService {
     );
 
     for (const profile of recipients) {
-      await this.notificationsService.create(
+      await this.notificationsService.createAndEmit(
         {
           type: 'mention',
           title: 'You were mentioned',
