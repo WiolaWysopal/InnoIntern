@@ -2314,3 +2314,153 @@ User is authenticated → redirect to /dashboard
 - Notifications redirect to related `post/comment`
 - `Follow requests` can be `accepted`/`rejected`
 - `Uploaded assets` (`images`, `videos`, `files`) are rendered or downloadable
+
+## PR #10: Chat and Real-time UI
+
+### 🏷️ Client App Structure
+
+```bash
+apps/client_app/src/
+├── app/
+│   └── chats/
+│       └── page.tsx
+│
+├── components/
+│   └── chats/
+│       ├── ChatLayout.tsx
+│       ├── ChatList.tsx
+│       ├── ChatWindow.tsx
+│       ├── MessageList.tsx
+│       ├── MessageItem.tsx
+│       ├── MessageComposer.tsx
+│       ├── ChatParticipants.tsx
+│       └── CreateGroupChatForm.tsx
+│
+├── lib/
+│   ├── chats-api.ts
+│   └── chat-socket.ts
+│
+├── interfaces/
+│   ├── chat-list-props.ts
+│   ├── chat-window-props.ts
+│   ├── create-chat-form-props.ts
+│   ├── message-composer-props.ts
+│   ├── message-item-props.ts
+│   └── message-list-props.ts
+│
+└── types/
+    ├── chat.ts
+    └── message.ts
+```
+
+### 🌐 Available Routes
+
+```bash
+/chats
+```
+
+#### Example:
+
+```bash
+http://localhost:3000/chats
+```
+
+### ✨ Features
+
+- `Real-time` chat interface using `Socket.IO`
+- `Real-time` message delivery
+- `Real-time` message editing and deletion
+- Typing indicators
+- Group chat creation
+- Chat participant management
+- File attachments support
+- Image preview inside chat messages
+- Downloadable file attachments
+- Automatic chat updates without page refresh
+- Chat list synchronization between participants
+
+### 🔌 Socket.IO Integration
+
+**Namespace:**
+
+```bash
+/chat
+```
+
+**Socket connection:**
+
+```bash
+io(`${CORE_API}/chat`, {
+  auth: {
+    token,
+  },
+});
+```
+
+### 📤 Client Events
+
+**Events emitted from frontend:**
+
+```bash
+chat:join
+chat:leave
+
+typing:start
+typing:stop
+
+message:send
+message:edit
+message:delete
+
+chat:create
+```
+
+### 📥 Server Events
+
+**Events received from backend:**
+
+```bash
+chat:joined
+chat:left
+
+typing:started
+typing:stopped
+
+message:created
+message:updated
+message:deleted
+
+chat:created
+
+notification:new
+```
+
+### 🧠 Key Behaviors
+
+- Users automatically join chat rooms after opening a chat
+- Messages appear instantly for all connected participants
+- Typing indicators are displayed in real time
+- Edited messages update without page refresh
+- Deleted messages are synchronized for all users
+- Newly created chats appear instantly for participants
+- File attachments support image preview and downloads
+- Uploaded files preserve original filenames
+- Chat state is synchronized across browser sessions
+
+### 🧪 Example Flow
+
+```bash
+User opens /chats
+        ↓
+Frontend connects to Socket.IO namespace (/chat)
+        ↓
+Socket authenticates using access token
+        ↓
+User joins selected chat room
+        ↓
+User sends message
+        ↓
+Backend emits message:created
+        ↓
+All participants receive message in real time
+```

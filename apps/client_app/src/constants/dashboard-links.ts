@@ -31,4 +31,10 @@ export const DASHBOARD_LINKS = [
     description: 'Accept or reject private profile requests.',
     href: APP_ROUTES.profileRequests,
   },
+
+  {
+    title: 'Chats',
+    description: 'Chat with users and groups in real time.',
+    href: APP_ROUTES.chats,
+  },
 ];
