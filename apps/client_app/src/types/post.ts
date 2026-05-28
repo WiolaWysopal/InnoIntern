@@ -14,6 +14,12 @@ export interface PostLike {
   profileId?: string;
 }
 
+export interface PostCount {
+  likes?: number;
+  comments?: number;
+  assets?: number;
+}
+
 export interface PostItem {
   id: string;
   content: string;
@@ -24,11 +30,7 @@ export interface PostItem {
   assets?: PostAsset[];
   profile?: PostAuthorProfile;
   likes?: PostLike[];
-  _count?: {
-    likes?: number;
-    comments?: number;
-    assets?: number;
-  };
+  _count?: PostCount;
 }
 
 export interface PaginatedPostsResponse {
