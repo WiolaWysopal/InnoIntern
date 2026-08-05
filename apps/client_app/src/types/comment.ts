@@ -11,6 +11,11 @@ export interface CommentLike {
   profileId?: string;
 }
 
+export interface CommentCount {
+  likes?: number;
+  replies?: number;
+}
+
 export interface ICommentItem {
   id: string;
   content: string;
@@ -21,10 +26,7 @@ export interface ICommentItem {
   updatedAt: string;
   profile?: CommentAuthor;
   likes?: CommentLike[];
-  _count?: {
-    likes?: number;
-    replies?: number;
-  };
+  _count?: CommentCount;
 }
 
 export interface CommentsSectionProps {

@@ -137,4 +137,26 @@ export class MessagesRepository {
       },
     });
   }
+
+  async findNotificationRecipients(chatId: string, senderProfileId: string) {
+    return this.prisma.chatParticipant.findMany({
+      where: {
+        chatId,
+        leftAt: null,
+        profileId: {
+          not: senderProfileId,
+        },
+      },
+      select: {
+        profileId: true,
+        profile: {
+          select: {
+            userId: true,
+            username: true,
+            displayName: true,
+          },
+        },
+      },
+    });
+  }
 }

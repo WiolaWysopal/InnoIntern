@@ -58,6 +58,10 @@ export default function CreateChatForm({
 
       const socket = connectChatSocket(token);
 
+      const timeoutId = window.setTimeout(() => {
+        setIsCreating(false);
+      }, 5000);
+
       socket.emit(
         'chat:create',
         {
@@ -68,6 +72,8 @@ export default function CreateChatForm({
             chatType === 'group' ? selectedProfileIds : undefined,
         },
         (response: { ok: boolean; chat?: ChatItem }) => {
+          window.clearTimeout(timeoutId);
+
           if (response.ok && response.chat) {
             onChatCreated(response.chat);
             setName('');

@@ -1,4 +1,4 @@
-const CORE_API = process.env.NEXT_PUBLIC_CORE_API_URL;
+import { apiClient } from './api-client';
 
 export interface UploadedAsset {
   id: string;
@@ -27,19 +27,15 @@ export async function uploadAssets(
     formData.append('files', file);
   });
 
-  const res = await fetch(`${CORE_API}/assets/upload`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-    body: formData,
-  });
-
-  const data = await res.json().catch(() => null);
-
-  if (!res.ok) {
-    throw new Error(data?.message || 'Failed to upload files.');
-  }
+  const { data } = await apiClient.post<UploadAssetsResponse>(
+    '/assets/upload',
+    formData,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
 
   return data;
 }

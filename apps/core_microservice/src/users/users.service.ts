@@ -173,7 +173,7 @@ export class UsersService {
   async remove(id: string) {
     await this.ensureExists(id);
 
-    await this.usersRepository.deleteUser(id);
+    await this.usersRepository.deleteUserWithRelations(id);
 
     return { ok: true, deletedUserId: id };
   }

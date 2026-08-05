@@ -1,7 +1,7 @@
 'use client';
 
-import { FeedFilterBy } from '../../enums/filter-by';
-import { FeedSortBy } from '../../enums/sort-by';
+import { FeedFilterBy } from '../../../../../libs/shared/dto/src/enums/filter-by';
+import { FeedSortBy } from '../../../../../libs/shared/dto/src/enums/sort-by';
 import { PostFiltersProps } from '../../interfaces/post-filters-pops';
 
 export default function PostFilters({
@@ -22,8 +22,8 @@ export default function PostFilters({
           onChange={(e) => onSortChange(e.target.value as FeedSortBy)}
           className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
         >
-          <option value="newest">Newest</option>
-          <option value="oldest">Oldest</option>
+          <option value="newest">Newest discoveries</option>
+          <option value="oldest">Oldest discoveries</option>
         </select>
       </div>
 
@@ -37,8 +37,8 @@ export default function PostFilters({
           onChange={(e) => onFilterChange(e.target.value as FeedFilterBy)}
           className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
         >
-          <option value="all">All posts</option>
-          <option value="mine">Only my posts</option>
+          <option value="all">All entries</option>
+          <option value="mine">My contributions</option>
         </select>
       </div>
     </div>

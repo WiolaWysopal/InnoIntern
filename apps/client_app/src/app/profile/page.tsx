@@ -74,7 +74,7 @@ export default function ProfilePage() {
 
         setPosts(myPosts);
       } catch {
-        setError('Failed to load profile data.');
+        setError('Failed to load contributor profile.');
       } finally {
         setIsLoading(false);
       }
@@ -116,7 +116,7 @@ export default function ProfilePage() {
       );
     } catch (err) {
       console.error(err);
-      setError('Failed to update post.');
+      setError('Failed to update archive entry.');
       throw err;
     }
   };
@@ -129,7 +129,7 @@ export default function ProfilePage() {
       setPosts((prev) => prev.filter((post) => post.id !== postId));
     } catch (err) {
       console.error(err);
-      setError('Failed to delete post.');
+      setError('Failed to delete archive entry.');
     }
   };
 
@@ -154,7 +154,7 @@ export default function ProfilePage() {
       );
     } catch (err) {
       console.error(err);
-      setError('Failed to like post.');
+      setError('Failed to appreciate archive entry.');
     }
   };
 
@@ -162,7 +162,7 @@ export default function ProfilePage() {
     <ProtectedRoute>
       <main className="page-center">
         <div className="form-card">
-          <h1 className="page-title">Profile</h1>
+          <h1 className="page-title">Contributor profile</h1>
 
           {isLoading ? <p>Loading profile...</p> : null}
           {error ? <p className="error-text">{error}</p> : null}
@@ -187,7 +187,7 @@ export default function ProfilePage() {
               href={APP_ROUTES.profileEdit}
               className="rounded-full bg-gray-900 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-gray-800"
             >
-              Edit profile
+              Edit contributor profile
             </Link>
 
             <Link
@@ -208,12 +208,12 @@ export default function ProfilePage() {
               href={APP_ROUTES.profileRequests}
               className="rounded-full bg-blue-50 px-4 py-2 text-center text-sm font-semibold text-blue-700 hover:bg-blue-100"
             >
-              Follow requests
+              Contribution requests
             </Link>
           </div>
 
           <div className="mt-6">
-            <h2 className="mb-4 text-xl font-bold">My posts</h2>
+            <h2 className="mb-4 text-xl font-bold">My archive entries</h2>
 
             <PostList
               posts={posts}

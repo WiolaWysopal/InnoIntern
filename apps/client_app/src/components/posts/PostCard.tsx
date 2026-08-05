@@ -50,7 +50,7 @@ export default function PostCard({
     const trimmedContent = editedContent.trim();
 
     if (!trimmedContent) {
-      setLocalError('Post content is required.');
+      setLocalError('Archive entry content is required.');
       return;
     }
 
@@ -63,7 +63,7 @@ export default function PostCard({
       setIsEditing(false);
     } catch (err) {
       console.error(err);
-      setLocalError('Failed to update post.');
+      setLocalError('Failed to update archive entry.');
     } finally {
       setIsSaving(false);
     }
@@ -114,7 +114,7 @@ export default function PostCard({
 
         {post.isArchived && (
           <span className="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-800">
-            Archived
+            In archive
           </span>
         )}
       </div>
@@ -265,7 +265,7 @@ export default function PostCard({
           onClick={() => onLike?.(post.id)}
           className="rounded-full bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-200"
         >
-          Like ({likeCount})
+          Appreciate ({likeCount})
         </button>
 
         <button
@@ -273,7 +273,7 @@ export default function PostCard({
           onClick={() => setShowComments((prev) => !prev)}
           className="rounded-full bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-200"
         >
-          Comment ({commentCount})
+          Discuss ({commentCount})
         </button>
 
         <button
@@ -281,7 +281,7 @@ export default function PostCard({
           onClick={() => void handleShare()}
           className="rounded-full bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-200"
         >
-          {shareStatus || 'Share'}
+          {shareStatus || 'Copy link'}
         </button>
 
         {isOwnPost && !isEditing && (

@@ -1,7 +1,8 @@
 import { UpdateProfileDto } from '../interfaces/update-profile';
 import { apiRequest } from './api-client';
+import { env } from './env';
 
-const CORE_API = process.env.NEXT_PUBLIC_CORE_API_URL;
+const CORE_API = env.CORE_API_URL;
 
 export interface UserDetailsResponse {
   id: string;

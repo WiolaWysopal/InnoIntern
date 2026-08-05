@@ -1,7 +1,8 @@
 import { apiRequest } from './api-client';
 import { INotificationItem } from '../types/notification';
+import { env } from './env';
 
-const CORE_API = process.env.NEXT_PUBLIC_CORE_API_URL;
+const CORE_API = env.CORE_API_URL;
 
 export async function getNotifications(
   token: string,

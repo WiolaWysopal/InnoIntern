@@ -18,8 +18,8 @@ import { getUserById } from '../../lib/profile-api';
 import { searchPosts } from '../../lib/posts-api';
 import PostSearch from '../../components/posts/PostSearch';
 import PostFilters from '../../components/posts/PostFilters';
-import { FeedFilterBy } from '../../enums/filter-by';
-import { FeedSortBy } from '../../enums/sort-by';
+import { FeedFilterBy } from '../../../../../libs/shared/dto/src/enums/filter-by';
+import { FeedSortBy } from '../../../../../libs/shared/dto/src/enums/sort-by';
 
 function FeedPageContent() {
   const searchParams = useSearchParams();
@@ -109,7 +109,7 @@ function FeedPageContent() {
       setPosts(nextPosts);
     } catch (err) {
       console.error(err);
-      setError('Failed to load feed.');
+      setError('Failed to load archive entries.');
     } finally {
       setLoading(false);
     }
@@ -169,7 +169,7 @@ function FeedPageContent() {
       setPosts((prev) => [newPost, ...prev]);
     } catch (err) {
       console.error(err);
-      setError('Failed to create post.');
+      setError('Failed to create archive entry.');
       throw err;
     }
   };
@@ -254,26 +254,33 @@ function FeedPageContent() {
     return (
       <main className="mx-auto max-w-3xl p-6">
         <div className="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-yellow-800">
-          Missing access token. Please log in first.
+          Please log in to access the archive.
         </div>
       </main>
     );
   }
   return (
-    <main className="min-h-screen bg-gray-50">
-      <div className="mx-auto max-w-3xl px-4 py-6">
-        <div className="mb-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100">
-          <h1 className="text-3xl font-bold text-gray-900">Feed</h1>
+    <main className="min-h-screen bg-[#faf7f0]">
+      <div className="mx-auto max-w-4xl px-4 py-8">
+        <div className="mb-6 rounded-3xl border border-stone-200 bg-white p-6 shadow-sm">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-amber-700">
+            Digital Archive
+          </p>
+
+          <h1 className="mt-3 text-4xl font-bold tracking-tight text-stone-950">
+            Archive Feed
+          </h1>
+
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-stone-600">
+            Browse recent notes, source references, musical discoveries, and
+            discussions contributed to the Charles DeLusse archive.
+          </p>
 
           {searchQuery && (
-            <p className="mt-2 text-sm text-gray-500">
-              Showing results for: "{searchQuery}"
+            <p className="mt-3 text-sm font-medium text-amber-800">
+              Showing archive results for: "{searchQuery}"
             </p>
           )}
-
-          <p className="mt-2 text-sm text-gray-600">
-            Latest posts from you and followed profiles.
-          </p>
         </div>
 
         <div className="space-y-4">
@@ -289,8 +296,8 @@ function FeedPageContent() {
           <CreatePostForm onSubmit={handleCreatePost} />
 
           {loading && (
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 text-gray-500 shadow-sm">
-              Loading feed...
+            <div className="rounded-2xl border border-stone-200 bg-white p-6 text-stone-500 shadow-sm">
+              Loading archive entries...
             </div>
           )}
 
@@ -323,7 +330,7 @@ export default function FeedPage() {
       fallback={
         <main className="mx-auto max-w-3xl p-6">
           <div className="rounded-xl border border-gray-200 bg-white p-6 text-gray-500">
-            Loading feed...
+            Loading archive...
           </div>
         </main>
       }

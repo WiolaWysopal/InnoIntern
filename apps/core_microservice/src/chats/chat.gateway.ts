@@ -257,19 +257,23 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
   ) {
     const user = this.requireUser(client);
 
-    const message = await this.messagesService.create(body, {
+    const result = await this.messagesService.create(body, {
       userId: user.userId,
       profileId: user.profileId,
     });
 
     const room = this.getChatRoom(body.chatId);
 
-    this.server.to(room).emit('message:created', message);
+    this.server.to(room).emit('message:created', result.message);
+
+    result.notifications.forEach((notification) => {
+      this.emitNotificationToUser(notification.createdById, notification);
+    });
 
     return {
       ok: true,
       event: 'message:send',
-      message,
+      message: result.message,
     };
   }
   @SubscribeMessage('message:edit')

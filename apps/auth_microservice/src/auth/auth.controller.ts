@@ -13,11 +13,15 @@ import type { GoogleUser } from './google.strategy';
 import { LogoutDto } from '@org/shared-dto';
 import { Res } from '@nestjs/common';
 import type { Response } from 'express';
+import { ConfigService } from '@nestjs/config';
 
 @ApiTags('auth')
 @Controller('internal/auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly configService: ConfigService
+  ) {}
 
   @ApiBearerAuth('access-token')
   @UseGuards(AuthGuard('jwt'))
@@ -30,10 +34,14 @@ export class AuthController {
   health() {
     return {
       ok: true,
-      port: process.env.PORT ?? null,
-      accessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN ?? null,
-      refreshTtlDays: process.env.REFRESH_TOKEN_TTL_DAYS ?? null,
-      hasAccessSecret: Boolean(process.env.JWT_ACCESS_SECRET),
+      port: this.configService.get<string>('PORT') ?? null,
+      accessExpiresIn:
+        this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') ?? null,
+      refreshTtlDays:
+        this.configService.get<string>('REFRESH_TOKEN_TTL_DAYS') ?? null,
+      hasAccessSecret: Boolean(
+        this.configService.get<string>('JWT_ACCESS_SECRET')
+      ),
     };
   }
 
@@ -74,7 +82,8 @@ export class AuthController {
   async googleCallback(@Req() req: { user: GoogleUser }, @Res() res: Response) {
     const tokens = await this.authService.googleLogin(req.user);
 
-    const frontendUrl = process.env.FRONTEND_URL ?? 'http://localhost:3000';
+    const frontendUrl =
+      this.configService.get<string>('FRONTEND_URL') ?? 'http://localhost:3000';
 
     return res.redirect(
       `${frontendUrl}/auth/google/callback?accessToken=${tokens.accessToken}&refreshTokenId=${tokens.refreshTokenId}`

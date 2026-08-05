@@ -1,3 +1,6 @@
+import axios from 'axios';
+import { env } from './env';
+
 export class ApiError extends Error {
   status: number;
 
@@ -6,6 +9,11 @@ export class ApiError extends Error {
     this.status = status;
   }
 }
+
+export const apiClient = axios.create({
+  baseURL: env.CORE_API_URL,
+  withCredentials: true,
+});
 
 interface RequestOptions {
   method?: string;
