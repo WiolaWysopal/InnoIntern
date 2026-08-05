@@ -2464,3 +2464,153 @@ Backend emits message:created
         ↓
 All participants receive message in real time
 ```
+
+## PR #11: Testing and Quality Assurance
+
+### 🧪 Test Commands
+
+```bash
+npm run test -- posts.service.spec.ts
+npm run test -- posts.controller.spec.ts
+npm run test -- PostCard.spec.tsx
+
+npm run test
+npm run e2e
+
+npm run test -- --coverage
+```
+
+### 📊 Coverage Results
+
+```bash
+PASS  apps/client_app/src/components/posts/PostCard.spec.tsx
+PASS  apps/core_microservice/src/posts/posts.service.spec.ts
+PASS  apps/core_microservice/src/posts/posts.controller.spec.ts
+
+Test Suites: 3 passed, 3 total
+Tests:       16 passed, 16 total
+```
+
+### ⚡ Performance Optimizations
+
+- Redis caching for feed endpoint
+- Redis caching for search endpoint
+- Feed pagination support
+- Search pagination support
+- Feed cache invalidation after mutations
+- Prisma query optimization using select/include
+- Optimized feed loading for followed profiles
+- File upload validation and limits
+- Request performance improvements
+- Reduced database load using Redis cache
+
+### 🧠 Redis Cache Strategy
+
+#### Cached endpoints:
+
+```bash
+GET /posts/feed
+GET /posts/search
+```
+
+#### Cache invalidation triggers:
+
+```bash
+POST   /posts
+PATCH  /posts/:id
+DELETE /posts/:id
+
+POST   /posts/:id/like
+DELETE /posts/:id/like
+
+POST   /posts/:id/archive
+POST   /posts/:id/unarchive
+```
+
+### 🗄️ Redis Cache Testing
+
+#### Open Redis CLI
+
+```bash
+docker ps
+
+docker exec -it <redis_container_name> redis-cli
+```
+
+#### Example
+
+```bash
+docker exec -it intern_project-redis-1 redis-cli
+```
+
+### 🔍 Cache Inspection
+
+#### List cache keys
+
+```bash
+KEYS posts:*
+```
+
+#### Example keys
+
+```bash
+posts:feed:<profileId>:1:10
+posts:search:<profileId>:test:1:10
+```
+
+#### Read cached value
+
+```bash
+GET posts:feed:<profileId>:1:10
+```
+
+#### Check TTL
+
+```bash
+TTL posts:feed:<profileId>:1:10
+```
+
+### 🚀 Performance Testing
+
+#### Feed endpoint benchmark
+
+```bash
+npx autocannon http://localhost:3001/posts/feed
+```
+
+### 🧪 E2E Testing
+
+####Implemented Playwright flow:
+
+```bash
+User opens /feed
+        ↓
+Application checks authentication token
+        ↓
+Unauthenticated user sees warning message
+        ↓
+Authenticated user loads feed
+        ↓
+Posts render successfully
+```
+
+### 🧩 Tested Components & Services
+
+```bash
+PostsService
+PostsController
+PostCard
+Feed page E2E flow
+```
+
+### ✨ Key Behaviors
+
+- Cached feed responses reduce database queries
+- Cached search responses improve response time
+- Cache automatically invalidates after post mutations
+- Feed supports pagination
+- Search supports pagination
+- File uploads validate MIME type and file size
+- Unit tests cover backend and frontend logic
+- E2E tests verify main application flow
+- Coverage reporting is enabled

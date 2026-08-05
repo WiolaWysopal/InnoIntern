@@ -6,11 +6,18 @@ import { PostsRepository } from './repository/posts.repository';
 import { PostAccessHelper } from './helpers/post-access.helper';
 import { UsersModule } from '../users/users.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { RedisModule } from '../redis/redis.module';
+import { PostsCacheRepository } from './repository/posts-cache.repository';
 
 @Module({
-  imports: [AuthModule, UsersModule, NotificationsModule],
+  imports: [AuthModule, UsersModule, NotificationsModule, RedisModule],
   controllers: [PostsController],
-  providers: [PostsService, PostsRepository, PostAccessHelper],
+  providers: [
+    PostsService,
+    PostsRepository,
+    PostAccessHelper,
+    PostsCacheRepository,
+  ],
   exports: [PostsService],
 })
 export class PostsModule {}

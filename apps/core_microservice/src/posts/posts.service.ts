@@ -12,6 +12,7 @@ import { TCtx } from './types/context.type';
 import { PostAccessHelper } from './helpers/post-access.helper';
 import { UsersRepository } from '../users/repository/users.repository';
 import { NotificationsService } from '../notifications/notifications.service';
+import { PostsCacheRepository } from './repository/posts-cache.repository';
 
 @Injectable()
 export class PostsService {
@@ -19,7 +20,8 @@ export class PostsService {
     private readonly postsRepository: PostsRepository,
     private readonly postAccess: PostAccessHelper,
     private readonly usersRepository: UsersRepository,
-    private readonly notificationsService: NotificationsService
+    private readonly notificationsService: NotificationsService,
+    private readonly postsCacheRepository: PostsCacheRepository
   ) {}
 
   health() {
@@ -95,6 +97,8 @@ export class PostsService {
       updatedById: null,
       assetIds,
     });
+
+    await this.postsCacheRepository.clearProfileCache(ctx.profileId);
 
     await this.notifyMentionedUsers({
       content: dto.content,
@@ -182,6 +186,8 @@ export class PostsService {
       });
     }
 
+    await this.postsCacheRepository.clearProfileCache(ctx.profileId);
+
     if (assetIds !== undefined) {
       return this.postsRepository.replacePostAssets(id, assetIds, {
         userId: ctx.userId,
@@ -202,7 +208,11 @@ export class PostsService {
       throw new ForbiddenException('Access denied');
     }
 
-    return this.postsRepository.delete(id);
+    const deletedPost = await this.postsRepository.delete(id);
+
+    await this.postsCacheRepository.clearProfileCache(ctx.profileId);
+
+    return deletedPost;
   }
 
   async setArchived(id: string, archived: boolean, ctx: TCtx) {
@@ -216,11 +226,15 @@ export class PostsService {
       throw new ForbiddenException('Access denied');
     }
 
-    return this.postsRepository.update(id, {
+    const updatedPost = await this.postsRepository.update(id, {
       isArchived: archived,
       updatedAt: new Date(),
       updatedById: ctx.userId,
     });
+
+    await this.postsCacheRepository.clearProfileCache(ctx.profileId);
+
+    return updatedPost;
   }
 
   async feed(
@@ -228,6 +242,16 @@ export class PostsService {
     paging?: { page?: number; limit?: number }
   ) {
     const { skip, take, page, limit } = this.normalizePaging(paging);
+
+    const cached = await this.postsCacheRepository.getFeed(
+      ctx.profileId,
+      page,
+      limit
+    );
+
+    if (cached) {
+      return cached;
+    }
 
     const followedIds = await this.postsRepository.findFollowedProfileIds(
       ctx.profileId
@@ -245,7 +269,11 @@ export class PostsService {
       take,
     });
 
-    return { items, total, page, limit };
+    const result = { items, total, page, limit };
+
+    await this.postsCacheRepository.setFeed(ctx.profileId, page, limit, result);
+
+    return result;
   }
 
   async search(
@@ -260,6 +288,17 @@ export class PostsService {
     }
 
     const { skip, take, page, limit } = this.normalizePaging(paging);
+
+    const cached = await this.postsCacheRepository.getSearch(
+      ctx.profileId,
+      query,
+      page,
+      limit
+    );
+
+    if (cached) {
+      return cached;
+    }
 
     const followedIds = await this.postsRepository.findFollowedProfileIds(
       ctx.profileId
@@ -278,7 +317,17 @@ export class PostsService {
       take,
     });
 
-    return { items, total, page, limit, q: query };
+    const result = { items, total, page, limit, q: query };
+
+    await this.postsCacheRepository.setSearch(
+      ctx.profileId,
+      query,
+      page,
+      limit,
+      result
+    );
+
+    return result;
   }
 
   async likePost(id: string, ctx: TCtx) {
@@ -295,7 +344,7 @@ export class PostsService {
 
     const now = new Date();
 
-    return this.postsRepository.createPostLike({
+    const like = await this.postsRepository.createPostLike({
       id: randomUUID(),
       postId: id,
       profileId: ctx.profileId,
@@ -304,6 +353,10 @@ export class PostsService {
       createdById: ctx.userId,
       updatedById: null,
     });
+
+    await this.postsCacheRepository.clearProfileCache(ctx.profileId);
+
+    return like;
   }
 
   async unlikePost(id: string, ctx: TCtx) {
@@ -318,7 +371,14 @@ export class PostsService {
       throw new NotFoundException('Post like not found');
     }
 
-    return this.postsRepository.deletePostLike(id, ctx.profileId);
+    const deletedLike = await this.postsRepository.deletePostLike(
+      id,
+      ctx.profileId
+    );
+
+    await this.postsCacheRepository.clearProfileCache(ctx.profileId);
+
+    return deletedLike;
   }
 
   private extractMentionedUsernames(content: string): string[] {
