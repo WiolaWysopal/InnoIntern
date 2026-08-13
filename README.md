@@ -12,9 +12,11 @@ Collaborative digital archive platform built with:
 
 ## 🎬 DEMO
 
-<p align="center">
-  <img src="docs/demos/authentication.gif" width="900" alt="delusse.me application demo">
-</p>
+
+
+https://github.com/user-attachments/assets/8597e3ea-7f92-4fa9-9d6d-56c61a6e5325
+
+
 
 ## PR#1: Project Setup and Infrastructure
 
