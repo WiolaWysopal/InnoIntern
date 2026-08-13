@@ -10,6 +10,12 @@ Collaborative digital archive platform built with:
 - Socket.IO
 - Docker
 
+## 🎬 DEMO
+
+<p align="center">
+  <img src="docs/demos/authentication.gif" width="900" alt="delusse.me application demo">
+</p>
+
 ## PR#1: Project Setup and Infrastructure
 
 1.  Create **Dockerfile** for nest microservices:
